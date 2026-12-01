@@ -1,6 +1,6 @@
 # Calculation mode engine status
 
-This is an implementation inventory, not a claim of full fx-580VN X compatibility. The official manual lists 12 calculation modes. Core calculation engines below are being built independently and are not all connected to the calculator screen yet.
+This is an implementation inventory, not a claim of full fx-580VN X compatibility. The official manual lists 12 calculation modes. The 12 mode workspaces are now connected to the calculator screen; this inventory tracks their current feature coverage and remaining fidelity work.
 
 | Official mode | Engine currently present | Remaining work before acceptance |
 |---|---|---|
@@ -12,8 +12,8 @@ This is an implementation inventory, not a claim of full fx-580VN X compatibilit
 | Statistics | Frequency-weighted descriptive statistics and linear regression | Browser data editor, 1-variable and linear regression workflows are connected; quadratic/log/exponential/power/inverse regressions, all model-specific commands and physical-device parity remain |
 | Distribution | Normal PDF/CDF/inverse, binomial and Poisson PMF/CDF | Seven official distribution types now have a browser workflow, including Variable/List input for binomial and Poisson; still needs hardware precision and key/menu parity validation |
 | Table | One- and two-function tables with x range, step and DEG/RAD | Browser editor for f(x), optional g(x), range, step and up to 200 computed rows is connected; keyboard navigation and device-specific edge cases remain |
-| Equation/Func | Exact linear systems up to 4 unknowns; quadratic roots including complex roots | Browser workflows for 2–4 unknown simultaneous equations and quadratic/linear polynomial solving are connected; cubic/quartic, function solver and physical-device parity remain |
-| Inequality | Exact linear inequality interval solver | Polynomial inequality modes and result-screen behavior |
+| Equation/Func | Exact linear systems up to 4 unknowns; polynomial roots for degrees 2–4, including complex roots | Browser workflows for simultaneous systems and degree 2–4 polynomials are connected; Function Solver, numerical edge cases and physical-device parity remain |
+| Inequality | Exact linear inequality interval solver | Higher-degree inequalities and physical-device result-screen parity remain |
 | Verify | Exact expression comparison for =, ≠, <, >, ≤, ≥ | Browser comparison editor, DEG/RAD, TRUE/FALSE result and evaluated operands are connected; hardware-specific syntax and key parity remain |
 | Ratio | Exact missing-term proportion solver for a:b = c:d | Browser editor supports selecting a/b/c/d as the unknown, dynamically maps the other three values, and returns exact rational results; hardware key/menu parity remains |
 
@@ -27,7 +27,7 @@ This is an implementation inventory, not a claim of full fx-580VN X compatibilit
 
 ## Explicit release blockers
 
-- Most mode engines are library-level modules; All 12 official MENU modes now have a user-facing calculator or workspace; several modes still have incomplete function coverage and require hardware parity testing.
+- All 12 official MENU modes have user-facing workspaces, but several still lack full model-specific functions and require hardware parity testing.
 - The complete per-key SHIFT/ALPHA/Complex/Base-N mapping is not complete.
 - MathI/MathO structural templates and Casio display rendering are not complete.
 - Several model-specific numeric limits and edge cases still need official-manual regression coverage.

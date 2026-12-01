@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Rational } from "../numeric/rational";
-import { solveLinearSystem, solveQuadratic } from "./equation";
+import { solveLinearSystem, solvePolynomial, solveQuadratic } from "./equation";
 
 describe("fx-580VN X equation engine", () => {
   it("solves exact simultaneous linear equations", () => {
@@ -28,6 +28,17 @@ describe("fx-580VN X equation engine", () => {
     );
     expect(four.map(value => value.toFractionString())).toEqual(["1","2","3","4"]);
   });
+  it("solves cubic and quartic polynomials with real and complex roots", () => {
+    solvePolynomial([1, -6, 11, -6]).forEach((root, index) => expect(root.re).toBeCloseTo([1, 2, 3][index], 7));
+    solvePolynomial([1, 0, -5, 0, 4]).forEach((root, index) => expect(root.re).toBeCloseTo([-2, -1, 1, 2][index], 7));
+    const complexRoots = solvePolynomial([1, 0, 0, 1]);
+    expect(complexRoots).toHaveLength(3);
+    expect(complexRoots.filter(root => root.im !== 0)).toHaveLength(2);
+  });
+  it("handles repeated cubic and quartic roots", () => {
+    solvePolynomial([1, -3, 3, -1]).forEach(root => expect(root.re).toBeCloseTo(1, 6));
+    solvePolynomial([1, -4, 6, -4, 1]).forEach(root => expect(root.re).toBeCloseTo(1, 5));
+  });
   it("returns complex roots for negative discriminants", () => {
     const roots = solveQuadratic(1, 0, 1);
     expect(roots[0].re).toBeCloseTo(0);
@@ -35,6 +46,8 @@ describe("fx-580VN X equation engine", () => {
   });
   it("handles linear equations and singular systems", () => {
     expect(solveQuadratic(0, 2, -8)[0].re).toBe(4);
+    solvePolynomial([0, 1, -5, 6]).forEach((root, index) => expect(root.re).toBeCloseTo([2, 3][index], 7));
+    expect(() => solvePolynomial([0, 0, 0])).toThrow("Math ERROR");
     expect(() => solveLinearSystem(
       [[new Rational(1n), new Rational(1n)], [new Rational(2n), new Rational(2n)]],
       [new Rational(1n), new Rational(2n)],
