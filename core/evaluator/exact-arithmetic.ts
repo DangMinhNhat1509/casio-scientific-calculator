@@ -5,7 +5,7 @@ export type ExpressionNode =
   | { type: "unary"; operator: "+" | "-"; operand: ExpressionNode }
   | { type: "binary"; operator: "+" | "-" | "*" | "/" | "^"; left: ExpressionNode; right: ExpressionNode }
   | { type: "factorial"; operand: ExpressionNode }
-  | { type: "call"; name: string; args: ExpressionNode[] };
+  | { type: "call"; name: string; args: ExpressionNode[] }\n  | { type: "variable"; name: string };
 
 type Token =
   | { type: "number"; value: string }
@@ -175,17 +175,17 @@ function evaluateCall(name: string, args: Rational[]): Rational {
   throw new Error("Unsupported exact operation");
 }
 
-export function evaluateExactNode(node: ExpressionNode): Rational {
-  if (node.type === "literal") return node.value;
+export type ExactVariables = Readonly<Record<string, Rational>>;\n\nexport function evaluateExactNode(node: ExpressionNode, variables: ExactVariables = {}): Rational {
+  if (node.type === "literal") return node.value;\n  if (node.type === "variable") {\n    const value = variables[node.name];\n    if (!value) throw new Error("Unsupported exact operation");\n    return value;\n  }
   if (node.type === "unary") {
-    const value = evaluateExactNode(node.operand);
+    const value = evaluateExactNode(node.operand, variables);
     return node.operator === "-" ? value.negate() : value;
   }
   if (node.type === "factorial") return factorial(evaluateExactNode(node.operand));
-  if (node.type === "call") return evaluateCall(node.name, node.args.map(evaluateExactNode));
+  if (node.type === "call") return evaluateCall(node.name, node.args.map(argument => evaluateExactNode(argument, variables)));
 
-  const left = evaluateExactNode(node.left);
-  const right = evaluateExactNode(node.right);
+  const left = evaluateExactNode(node.left, variables);
+  const right = evaluateExactNode(node.right, variables);
   switch (node.operator) {
     case "+": return left.add(right);
     case "-": return left.subtract(right);
