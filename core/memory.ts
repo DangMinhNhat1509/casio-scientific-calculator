@@ -1,13 +1,13 @@
 import { Rational } from "./numeric/rational";
 
-export const MEMORY_VARIABLES = ["a", "b", "c", "d", "e", "f", "x", "y", "z"] as const;
+export const MEMORY_VARIABLES = ["a", "b", "c", "d", "e", "f", "x", "y", "z", "m"] as const;
 export type MemoryVariable = typeof MEMORY_VARIABLES[number];
 export type MemoryState = Record<MemoryVariable, string>;
 export type MemoryInput = Partial<Record<MemoryVariable, string>> & { m?: string };
 
 export const EMPTY_MEMORY: MemoryState = {
   a: "0", b: "0", c: "0", d: "0", e: "0",
-  f: "0", x: "0", y: "0", z: "0",
+  f: "0", x: "0", y: "0", z: "0", m: "0",
 };
 
 export function parseMemoryValue(source: string): Rational {
@@ -25,7 +25,6 @@ export function toExactMemory(
   const result: Record<string, Rational> = {
     ans: parseMemoryValue(ans),
     preans: parseMemoryValue(preAns),
-    m: parseMemoryValue(memory.m ?? "0"),
   };
   for (const variable of MEMORY_VARIABLES) {
     result[variable] = parseMemoryValue(memory[variable] ?? "0");
