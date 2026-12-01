@@ -80,7 +80,7 @@ describe("fx-580VN X polynomial inequality engine", () => {
 
   it("reduces zero leading coefficients and handles constant polynomials", () => {
     expect(solvePolynomialInequality([0, 1, 0], ">=")).toEqual([
-      { lower: null, upper: null, lowerInclusive: false, upperInclusive: false },
+      { lower: 0, upper: null, lowerInclusive: true, upperInclusive: false },
     ]);
     expect(solvePolynomialInequality([0, 0, 1, 0], "<=")).toEqual([
       { lower: null, upper: 0, lowerInclusive: false, upperInclusive: true },
