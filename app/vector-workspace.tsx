@@ -14,9 +14,6 @@ const emptyVectors = (): StoredVectors => ({
 function parseVector(values: string[]): Vector {
   return values.map(value => Rational.fromDecimal(value.trim() || "0"));
 }
-function formatVector(values: Vector): string[] {
-  return values.map(value => value.toFractionString());
-}
 function formatNumber(value: number): string {
   if (!Number.isFinite(value)) return "Math ERROR";
   return Number(value.toPrecision(12)).toString();
@@ -102,6 +99,7 @@ export default function VectorWorkspace({ onBack }: { onBack: () => void }) {
       setError("");
     } catch (cause) {
       setScalarResult(null);
+      setVctAns(null);
       setError(cause instanceof Error ? cause.message : "Math ERROR");
     }
   }
@@ -163,14 +161,14 @@ export default function VectorWorkspace({ onBack }: { onBack: () => void }) {
           <div className="matrix-operand-row"><span>Véc-tơ hiện tại: <strong>{selected}</strong></span><label>Véc-tơ thứ hai <select value={rightOperand} onChange={event => setRightOperand(event.target.value as VectorName)}>{names.filter(name => name !== selected).map(name => <option key={name}>{name}</option>)}</select></label></div>
           <div className="matrix-extra-controls"><label>Hệ số nhân <input value={scalar} onChange={event => setScalar(event.target.value)} inputMode="decimal"/></label></div>
           <div className="operation-grid">
-            <button onClick={() => runVectorOperation(`${selected} + ${rightOperand}`, () => vectorAdd(parseVector(vectors[selected].slice(0, dimension)), parseVector(vectors[rightOperand].slice(0, dimension))))}>Cộng véc-tơ <small>A + B</small></button>
-            <button onClick={() => runVectorOperation(`${selected} − ${rightOperand}`, () => vectorSubtract(parseVector(vectors[selected].slice(0, dimension)), parseVector(vectors[rightOperand].slice(0, dimension))))}>Trừ véc-tơ <small>A − B</small></button>
-            <button onClick={() => runVectorOperation(`${scalar} × ${selected}`, () => vectorScale(parseVector(vectors[selected].slice(0, dimension)), Rational.fromDecimal(scalar)))}>Nhân vô hướng <small>k × A</small></button>
-            <button onClick={() => runScalarOperation(`${selected} · ${rightOperand}`, () => vectorDot(parseVector(vectors[selected].slice(0, dimension)), parseVector(vectors[rightOperand].slice(0, dimension))))}>Tích vô hướng <small>A · B</small></button>
-            <button disabled={dimension !== 3} onClick={() => runVectorOperation(`${selected} × ${rightOperand}`, () => vectorCross(parseVector(vectors[selected].slice(0, dimension)), parseVector(vectors[rightOperand].slice(0, dimension))))}>Tích có hướng <small>A × B · 3D</small></button>
-            <button onClick={() => runScalarOperation(`Abs(${selected})`, () => vectorMagnitude(parseVector(vectors[selected].slice(0, dimension))))}>Độ lớn <small>Abs(A)</small></button>
-            <button onClick={() => runVectorOperation(`UnitV(${selected})`, () => vectorUnit(parseVector(vectors[selected].slice(0, dimension))))}>Véc-tơ đơn vị <small>UnitV(A)</small></button>
-            <button onClick={() => runScalarOperation(`Angle(${selected}, ${rightOperand})`, () => vectorAngle(parseVector(vectors[selected].slice(0, dimension)), parseVector(vectors[rightOperand].slice(0, dimension)), angleUnit))}>Góc giữa hai véc-tơ <small>Angle(A, B)</small></button>
+            <button onClick={() => runVectorOperation(`${selected} + ${rightOperand}`, () => vectorAdd(parseVector(vectors[selected]), parseVector(vectors[rightOperand])))}>Cộng véc-tơ <small>A + B</small></button>
+            <button onClick={() => runVectorOperation(`${selected} − ${rightOperand}`, () => vectorSubtract(parseVector(vectors[selected]), parseVector(vectors[rightOperand])))}>Trừ véc-tơ <small>A − B</small></button>
+            <button onClick={() => runVectorOperation(`${scalar} × ${selected}`, () => vectorScale(parseVector(vectors[selected]), Rational.fromDecimal(scalar)))}>Nhân vô hướng <small>k × A</small></button>
+            <button onClick={() => runScalarOperation(`${selected} · ${rightOperand}`, () => vectorDot(parseVector(vectors[selected]), parseVector(vectors[rightOperand])))}>Tích vô hướng <small>A · B</small></button>
+            <button disabled={dimension !== 3} onClick={() => runVectorOperation(`${selected} × ${rightOperand}`, () => vectorCross(parseVector(vectors[selected]), parseVector(vectors[rightOperand])))}>Tích có hướng <small>A × B · 3D</small></button>
+            <button onClick={() => runScalarOperation(`Abs(${selected})`, () => vectorMagnitude(parseVector(vectors[selected])))}>Độ lớn <small>Abs(A)</small></button>
+            <button onClick={() => runVectorOperation(`UnitV(${selected})`, () => vectorUnit(parseVector(vectors[selected])))}>Véc-tơ đơn vị <small>UnitV(A)</small></button>
+            <button onClick={() => runScalarOperation(`Angle(${selected}, ${rightOperand})`, () => vectorAngle(parseVector(vectors[selected]), parseVector(vectors[rightOperand]), angleUnit))}>Góc giữa hai véc-tơ <small>Angle(A, B)</small></button>
           </div>
           {error && <p className="matrix-error" role="alert">{error}</p>}
         </div>
