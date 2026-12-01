@@ -41,6 +41,8 @@ A feature is accepted only when all relevant gates pass.
 - ÷R: exact divisions, negative operands, zero quotient and out-of-range operands fall back to ordinary division; division by zero returns Math ERROR.
 - SOLVE: f(x) = x² − 2 with initial guess 1.5 converges to √2 within 1e−9 and stores the root in X.
 - SOLVE: f(x) = sin(x), DEG, initial guess 3 converges to 0.
+- hyp + sin/cos/tan inserts sinh/cosh/tanh; SHIFT + hyp + sin/cos/tan inserts asinh/acosh/atanh.
+- sinh(0) = 0; cosh(0) = 1; asinh(1) matches the standard inverse-hyperbolic value.
 - CALC: for 3A + B, A = 5 and B = 10 returns 25; changing A = 10 and B = 20 returns 50.
 - CALC: for 2x + 3y, x = 5 and y = 10 returns 40; values are persisted to variable memory.
 - Variable extraction does not confuse lowercase e, function names or scientific notation such as 1E−3 with the uppercase E variable.
