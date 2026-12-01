@@ -21,6 +21,13 @@ A feature is accepted only when all relevant gates pass.
 - division by zero and invalid domains return mapped calculator errors
 - malformed expressions never crash the app
 
+## Matrix and Vector regression examples
+- Matrix: MatA = [[1, 2], [3, 4]], MatB = [[5, 6], [7, 8]]; verify A + B, A × B, det(A) = -2, A⁻¹, transpose, scalar multiply and A².
+- Matrix: determinant, inverse and trace reject non-square dimensions; singular inverse returns Math ERROR.
+- Vector: VctA = [1, 2, 3], VctB = [3, 2, 1]; verify A + B, A − B, A · B = 10, A × B = [-4, 8, -4].
+- Vector: [3, 4] magnitude = 5, unit vector = [0.6, 0.8], angle to [4, -3] = 90°; RAD mode returns π/2.
+- Vector: mismatched dimensions, 2D cross product and zero-vector normalization return mapped calculator errors.
+
 ## Phase plan
 - P0: repository, architecture, design tokens, responsive physical-keyboard shell.
 - P1: parser/AST, exact rational arithmetic, display formatting, core scientific functions.
