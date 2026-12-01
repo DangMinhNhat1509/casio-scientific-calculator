@@ -130,7 +130,7 @@ export default function Home() {
     if (k === "x⁻¹") insert = "^-1";
     if (k === "x^□") insert = "^";
     if (k === "×10ˣ") insert = "*10^";
-    if (k === "Ans") insert = result;
+    if (k === "Ans") insert = "ans";
     if (k === "sin" || k === "cos" || k === "tan" || k === "log" || k === "ln") insert = k + "(";
     if (k === "(-)") insert = "-";
     const insertionPoint = justEvaluated && /^[0-9.]$/.test(k) ? 0 : cursorPosition;
