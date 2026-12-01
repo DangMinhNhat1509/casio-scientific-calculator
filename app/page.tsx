@@ -322,8 +322,10 @@ export default function Home() {
         return;
       }
       const target = event.target;
-      if (target instanceof HTMLElement &&
-        (target.isContentEditable || target.closest("input, textarea, select, button, [role='textbox']"))) return;
+      if (target instanceof HTMLElement) {
+        if (target.isContentEditable || target.closest("input, textarea, select, [role='textbox']")) return;
+        if (event.key === "Enter" && target.closest("button")) return;
+      }
       if (event.key === "Shift") { press({ label: "SHIFT", kind: "shift" }); return; }
       if (event.key === "Alt") { event.preventDefault(); press({ label: "ALPHA", kind: "alpha" }); return; }
       if (event.key === "Enter" || event.key === "=") { event.preventDefault(); press({ label: "=", kind: "equals" }); }
