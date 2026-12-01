@@ -1,0 +1,94 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { AngleUnit, evaluateExpression, formatResult } from "@/core/evaluate";
+
+const keyRows = [
+  [{ label: "SHIFT", kind: "shift" }, { label: "ALPHA", kind: "alpha" }, { label: "MENU", kind: "function" }, { label: "ON", kind: "power" }],
+  [{ label: "OPTN", kind: "function" }, { label: "x", kind: "function" }, { label: "√", kind: "function" }, { label: "x²", kind: "function" }, { label: "x⁻¹", kind: "function" }],
+  [{ label: "log", kind: "function" }, { label: "ln", kind: "function" }, { label: "(-)", kind: "function" }, { label: "°′″", kind: "function" }, { label: "hyp", kind: "function" }],
+  [{ label: "sin", kind: "function" }, { label: "cos", kind: "function" }, { label: "tan", kind: "function" }, { label: "STO", kind: "function" }, { label: "∫", kind: "function" }],
+  [{ label: "↑", kind: "nav" }, { label: "→", kind: "nav" }, { label: "7", kind: "number" }, { label: "8", kind: "number" }, { label: "9", kind: "number" }, { label: "DEL", kind: "utility" }, { label: "AC", kind: "utility" }],
+  [{ label: "←", kind: "nav" }, { label: "↓", kind: "nav" }, { label: "4", kind: "number" }, { label: "5", kind: "number" }, { label: "6", kind: "number" }, { label: "×", kind: "operator" }, { label: "÷", kind: "operator" }],
+  [{ label: "MENU", kind: "function" }, { label: "OPTN", kind: "function" }, { label: "1", kind: "number" }, { label: "2", kind: "number" }, { label: "3", kind: "number" }, { label: "+", kind: "operator" }, { label: "−", kind: "operator" }],
+  [{ label: "ON", kind: "power" }, { label: "0", kind: "number" }, { label: ".", kind: "number" }, { label: "×10ˣ", kind: "function" }, { label: "Ans", kind: "function" }, { label: "=", kind: "equals" }]
+];
+
+type Key = { label: string; kind: string };
+export default function Home() {
+  const [expression, setExpression] = useState("");
+  const [result, setResult] = useState("0");
+  const [angle, setAngle] = useState<AngleUnit>("DEG");
+  const [error, setError] = useState("");
+  const [shift, setShift] = useState(false);
+  const [history, setHistory] = useState<string[]>([]);
+  const [justEvaluated, setJustEvaluated] = useState(false);
+
+  const press = useCallback((key: Key) => {
+    const k = key.label;
+    if (k === "SHIFT") { setShift(v => !v); return; }
+    if (k === "AC") { setExpression(""); setResult("0"); setError(""); setJustEvaluated(false); return; }
+    if (k === "DEL") { setExpression(v => v.slice(0, -1)); setError(""); return; }
+    if (k === "=") {
+      try {
+        const value = evaluateExpression(expression, angle);
+        const formatted = formatResult(value);
+        setResult(formatted); setHistory(v => [expression + " = " + formatted, ...v].slice(0, 30));
+        setError(""); setJustEvaluated(true);
+      } catch (e) { setError(e instanceof Error ? e.message : "Math ERROR"); }
+      return;
+    }
+    if (k === "ON") { setExpression(""); setResult("0"); setError(""); return; }
+    if (k === "DEG/RAD") { setAngle(v => v === "DEG" ? "RAD" : "DEG"); return; }
+    if (k === "↑" || k === "↓" || k === "←" || k === "→" || k === "MENU" || k === "OPTN" || k === "ALPHA" || k === "hyp" || k === "STO" || k === "°′″" || k === "∫") return;
+    let insert = k;
+    if (k === "×") insert = "*";
+    if (k === "÷") insert = "/";
+    if (k === "−") insert = "-";
+    if (k === "√") insert = "sqrt(";
+    if (k === "x²") insert = "^2";
+    if (k === "x⁻¹") insert = "^-1";
+    if (k === "×10ˣ") insert = "*10^";
+    if (k === "Ans") insert = result;
+    if (k === "sin" || k === "cos" || k === "tan" || k === "log" || k === "ln") insert = k + "(";
+    if (k === "(-)") insert = "-";
+    if (justEvaluated && /^[0-9.]$/.test(k)) setExpression("");
+    setExpression(v => v + insert); setError(""); setJustEvaluated(false);
+    if (shift) setShift(false);
+  }, [angle, expression, result, shift, justEvaluated]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Enter" || event.key === "=") { event.preventDefault(); press({ label: "=" , kind: "equals" }); }
+      else if (event.key === "Backspace") press({ label: "DEL", kind: "utility" });
+      else if (event.key === "Escape") press({ label: "AC", kind: "utility" });
+      else if (/^[0-9.+\-*/^()]$/.test(event.key)) press({ label: event.key, kind: "number" });
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [press]);
+
+  return <main className="page">
+    <header className="topbar"><div className="brand-mark">CASIO</div><div><strong>fx-580VN X</strong><span>Scientific Calculator</span></div><div className="top-spacer"/><button className="angle-toggle" onClick={() => setAngle(v => v === "DEG" ? "RAD" : "DEG")}>{angle}</button></header>
+    <section className="workspace">
+      <div className="calculator" aria-label="Máy tính khoa học fx-580VN X">
+        <div className="model-line"><span>CASIO</span><b>fx-580VN X</b><small>CLASSWIZ</small></div>
+        <div className="display-frame">
+          <div className="display-status"><span>{angle === "DEG" ? "D" : "R"}</span><span>{shift ? "SHIFT" : ""}</span><span>Math</span></div>
+          <div className="expression">{expression || " "}<i className="cursor"/></div>
+          <div className="result-line">{error ? <span className="error">{error}</span> : result}</div>
+        </div>
+        <div className="keypad">
+          {keyRows.map((row, ri) => <div className="key-row" key={ri}>{row.map((key, ki) => <button key={ri + "-" + ki} className={`key key-${key.kind} ${key.label === "SHIFT" && shift ? "active" : ""}`} onClick={() => press(key)}>{key.label}</button>)}</div>)}
+        </div>
+        <div className="calculator-foot"><span>Natural-V.P.A.M.</span><span>2nd edition</span></div>
+      </div>
+      <aside className="side-panel">
+        <div className="panel-heading"><div><span className="eyebrow">WORKSPACE</span><h1>Lịch sử tính toán</h1></div><button className="clear-history" onClick={() => setHistory([])}>Xóa</button></div>
+        {history.length ? <ol className="history-list">{history.map((item, i) => <li key={i}><button onClick={() => { setExpression(item.split(" = ")[0]); setError(""); }}><span>{item.split(" = ")[0]}</span><strong>{item.split(" = ")[1]}</strong></button></li>)}</ol> : <div className="empty-history"><div className="history-icon">↶</div><strong>Chưa có phép tính</strong><p>Các phép tính gần đây sẽ xuất hiện ở đây.</p></div>}
+        <div className="panel-note"><span className="note-dot"/> Bản nền tảng đang phát triển</div>
+      </aside>
+    </section>
+    <footer className="page-footer"><span>fx-580VN X · Bản mô phỏng trên trình duyệt</span><span>Không phải sản phẩm chính thức của CASIO</span></footer>
+  </main>;
+}
