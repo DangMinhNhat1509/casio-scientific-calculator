@@ -24,7 +24,7 @@ export function calculateExpression(source: string, angleUnit: AngleUnit = "DEG"
     return exact.toFractionString();
   } catch (error) {
     if (isUnsupportedExactOperation(error)) {
-      return formatResult(evaluateExpression(source, angleUnit));
+      return formatResult(evaluateExpression(source, angleUnit, Object.fromEntries(Object.entries(variables).map(([name, value]) => [name, value.toNumber()]))));
     }
     if (error instanceof RangeError && error.message === "Division by zero") {
       throw new Error("Math ERROR");
