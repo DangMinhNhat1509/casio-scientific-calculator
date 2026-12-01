@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Matrix, matrixAdd, matrixDeterminant, matrixIdentity, matrixInverse, matrixMultiply, matrixSubtract, matrixTrace, matrixTranspose } from "@/core/modes/matrix";
 import { Rational } from "@/core/numeric/rational";
 
@@ -61,9 +61,6 @@ export default function MatrixWorkspace({ onBack }: { onBack: () => void }) {
   }, [matrices, matAns, ready]);
 
   const current = matrices[selected];
-  const parsedCurrent = useMemo(() => {
-    try { return parseMatrix(current); } catch { return null; }
-  }, [current]);
 
   function resizeMatrix(name: MatrixName, nextRows: number, nextColumns: number) {
     setMatrices(previous => {
@@ -131,7 +128,7 @@ export default function MatrixWorkspace({ onBack }: { onBack: () => void }) {
           <div className="matrix-toolbar">
             <div className="matrix-tabs" role="tablist" aria-label="Chọn ma trận">
               {names.map(name => <button key={name} role="tab" aria-selected={selected === name} className={selected === name ? "selected" : ""} onClick={() => {
-                setSelected(name); setRows(matrices[name].length); setColumns(matrices[name][0]?.length ?? 1); setError("");
+                setSelected(name); setRows(matrices[name].length); setColumns(matrices[name][0]?.length ?? 1); if (rightOperand === name) setRightOperand(names.find(candidate => candidate !== name) ?? "MatB"); setError("");
               }}>{name}</button>)}
             </div>
             <div className="matrix-dimensions">
