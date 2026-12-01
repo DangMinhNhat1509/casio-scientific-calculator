@@ -33,6 +33,12 @@ describe("fx-580VN X matrix engine", () => {
     const inverse = matrixInverse(matrixFromNumbers([[1, 2], [3, 4]]));
     expect(values(inverse)).toEqual([["-2", "1"], ["3/2", "-1/2"]]);
   });
+  it("rejects rectangular input for square-only operations", () => {
+    const rectangular = matrixFromNumbers([[1, 2, 3], [4, 5, 6]]);
+    expect(() => matrixDeterminant(rectangular)).toThrow("Dimension ERROR");
+    expect(() => matrixInverse(rectangular)).toThrow("Dimension ERROR");
+    expect(() => matrixTrace(rectangular)).toThrow("Dimension ERROR");
+  });
   it("detects singular matrices and invalid dimensions", () => {
     expect(() => matrixInverse(matrixFromNumbers([[1, 2], [2, 4]]))).toThrow("Math ERROR");
     expect(() => matrixIdentity(5)).toThrow("Dimension ERROR");
