@@ -28,13 +28,13 @@ describe("fx-580VN X statistics engine", () => {
     expect(weighted.correlation).toBeCloseTo(expanded.correlation);
   });
   it("calculates quadratic regression and both inverse predictions", () => {
-    const result = calculateRegression("quadratic", [-2, -1, 0, 1, 2], [12, 3, 2, 9, 23]);
+    const result = calculateRegression("quadratic", [-2, -1, 0, 1, 2], [12, 3, 2, 9, 24]);
     expect(result.coefficients[0]).toBeCloseTo(2);
     expect(result.coefficients[1]).toBeCloseTo(3);
     expect(result.coefficients[2]).toBeCloseTo(4);
     expect(result.determination).toBeCloseTo(1);
     expect(predictRegressionY(result, 2)).toBeCloseTo(24);
-    expect(predictRegressionX(result, 2)).toHaveLength(1);
+    expect(predictRegressionX(result, 2)).toHaveLength(2);
   });
   it("calculates logarithmic, exponential, power and inverse regressions", () => {
     const logarithmic = calculateRegression("logarithmic", [1, Math.E, Math.E ** 2], [2, 4, 6]);
