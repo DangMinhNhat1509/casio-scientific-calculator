@@ -1,3 +1,5 @@
+import type { AngleUnit } from "../evaluate";
+
 export type ComplexNumber = Readonly<{ re: number; im: number }>;
 const finite = (value: number): number => {
   if (!Number.isFinite(value)) throw new RangeError("Math ERROR");
@@ -15,9 +17,9 @@ export function complexDivide(a: ComplexNumber, b: ComplexNumber): ComplexNumber
 }
 export const complexConjugate = (value: ComplexNumber) => complex(value.re, -value.im);
 export const complexMagnitude = (value: ComplexNumber) => Math.hypot(value.re, value.im);
-export const complexArgument = (value: ComplexNumber, unit: "DEG" | "RAD" = "RAD") => {
+export const complexArgument = (value: ComplexNumber, unit: AngleUnit = "RAD") => {
   const angle = Math.atan2(value.im, value.re);
-  return unit === "DEG" ? angle * 180 / Math.PI : angle;
+  return unit === "DEG" ? angle * 180 / Math.PI : unit === "GRA" ? angle * 200 / Math.PI : angle;
 };
 export function complexSqrt(value: ComplexNumber): ComplexNumber {
   const magnitude = complexMagnitude(value);
