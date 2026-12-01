@@ -6,6 +6,7 @@ import { Rational } from "@/core/numeric/rational";
 
 type VectorName = "VctA" | "VctB" | "VctC" | "VctD";
 type StoredVectors = Record<VectorName, string[]>;
+type VectorOperand = VectorName | "VctAns";
 const names: VectorName[] = ["VctA", "VctB", "VctC", "VctD"];
 const emptyVectors = (): StoredVectors => ({
   VctA: ["0", "0"], VctB: ["0", "0"], VctC: ["0", "0"], VctD: ["0", "0"],
@@ -22,7 +23,7 @@ function formatNumber(value: number): string {
 export default function VectorWorkspace({ onBack }: { onBack: () => void }) {
   const [vectors, setVectors] = useState<StoredVectors>(emptyVectors);
   const [selected, setSelected] = useState<VectorName>("VctA");
-  const [rightOperand, setRightOperand] = useState<VectorName>("VctB");
+  const [rightOperand, setRightOperand] = useState<VectorOperand>("VctB");
   const [dimension, setDimension] = useState<2 | 3>(2);
   const [angleUnit, setAngleUnit] = useState<"DEG" | "RAD">("DEG");
   const [scalar, setScalar] = useState("2");
@@ -59,6 +60,7 @@ export default function VectorWorkspace({ onBack }: { onBack: () => void }) {
   }, [vectors, vctAns, ready]);
 
   const current = vectors[selected].slice(0, dimension);
+  const operandValues = (name: VectorOperand): string[] => name === "VctAns" ? (vctAns ?? []) : vectors[name];
 
   function resizeVector(name: VectorName, nextDimension: 2 | 3) {
     setVectors(previous => ({
@@ -158,10 +160,10 @@ export default function VectorWorkspace({ onBack }: { onBack: () => void }) {
 
         <div className="matrix-operations-card">
           <div className="operation-heading"><div><span className="eyebrow">TÍNH TOÁN</span><h2>Phép toán véc-tơ</h2></div></div>
-          <div className="matrix-operand-row"><span>Véc-tơ hiện tại: <strong>{selected}</strong></span><label>Véc-tơ thứ hai <select value={rightOperand} onChange={event => setRightOperand(event.target.value as VectorName)}>{names.filter(name => name !== selected).map(name => <option key={name}>{name}</option>)}</select></label></div>
+          <div className="matrix-operand-row"><span>Véc-tơ hiện tại: <strong>{selected}</strong></span><label>Véc-tơ thứ hai <select value={rightOperand} onChange={event => setRightOperand(event.target.value as VectorOperand)}>{names.filter(name => name !== selected).map(name => <option key={name}>{name}</option>)}<option value="VctAns" disabled={!vctAns}>VctAns</option></select></label></div>
           <div className="matrix-extra-controls"><label>Hệ số nhân <input value={scalar} onChange={event => setScalar(event.target.value)} inputMode="decimal"/></label></div>
           <div className="operation-grid">
-            <button onClick={() => runVectorOperation(`${selected} + ${rightOperand}`, () => vectorAdd(parseVector(vectors[selected]), parseVector(vectors[rightOperand])))}>Cộng véc-tơ <small>A + B</small></button>
+            <button onClick={() => runVectorOperation(`${selected} + ${rightOperand}`, () => vectorAdd(parseVector(vectors[selected]), parseVector(operandValues(rightOperand))))}>Cộng véc-tơ <small>A + B</small></button>
             <button onClick={() => runVectorOperation(`${selected} − ${rightOperand}`, () => vectorSubtract(parseVector(vectors[selected]), parseVector(vectors[rightOperand])))}>Trừ véc-tơ <small>A − B</small></button>
             <button onClick={() => runVectorOperation(`${scalar} × ${selected}`, () => vectorScale(parseVector(vectors[selected]), Rational.fromDecimal(scalar)))}>Nhân vô hướng <small>k × A</small></button>
             <button onClick={() => runScalarOperation(`${selected} · ${rightOperand}`, () => vectorDot(parseVector(vectors[selected]), parseVector(vectors[rightOperand])))}>Tích vô hướng <small>A · B</small></button>
