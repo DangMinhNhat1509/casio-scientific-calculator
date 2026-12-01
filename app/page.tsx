@@ -334,7 +334,7 @@ export default function Home() {
       else if (event.key === "ArrowLeft") { event.preventDefault(); press({ label: "←", kind: "nav" }); }
       else if (event.key === "ArrowRight") { event.preventDefault(); press({ label: "→", kind: "nav" }); }
       else if (event.key === "Escape") { event.preventDefault(); press({ label: "AC", kind: "utility" }); }
-      else if (/^[0-9.+\\-*/^()]$/.test(event.key)) press({ label: event.key, kind: "number" });
+      else if (/^[0-9.+*^()\/-]$/.test(event.key)) press({ label: event.key, kind: "number" });
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
