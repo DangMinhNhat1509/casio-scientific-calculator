@@ -195,7 +195,7 @@ function evaluateCall(name: string, args: Rational[]): Rational {
   if ((name === "npr" || name === "ncr") && args.length === 2) {
     const n = integerArgument(args[0]);
     const r = integerArgument(args[1]);
-    if (r > n) throw new RangeError("Math ERROR");
+    if (n < 0n || n > 170n || r < 0n || r > 170n || r > n) throw new RangeError("Math ERROR");
     if (name === "npr") {
       let result = 1n;
       for (let i = 0n; i < r; i++) result *= n - i;
