@@ -2,7 +2,8 @@ import { Rational } from "./numeric/rational";
 
 export const MEMORY_VARIABLES = ["a", "b", "c", "d", "e", "f", "x", "y", "z"] as const;
 export type MemoryVariable = typeof MEMORY_VARIABLES[number];
-export type MemoryState = Record<MemoryVariable, string>;\nexport type MemoryInput = Partial<Record<MemoryVariable, string>> & { m?: string };
+export type MemoryState = Record<MemoryVariable, string>;
+export type MemoryInput = Partial<Record<MemoryVariable, string>> & { m?: string };
 
 export const EMPTY_MEMORY: MemoryState = {
   a: "0", b: "0", c: "0", d: "0", e: "0",
