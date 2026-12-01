@@ -96,7 +96,7 @@ export function parseExpression(source: string): ExpressionNode {
 }
 
 function factorial(value: Rational): Rational {
-  if (value.denominator !== 1n || value.numerator < 0n || value.numerator > 1000n) {
+  if (value.denominator !== 1n || value.numerator < 0n || value.numerator > 170n) {
     throw new RangeError("Math ERROR");
   }
   let result = 1n;
