@@ -19,12 +19,14 @@ import ConstantsConversionsPanel from "@/app/constants-conversions-panel";
 import CalcVariablePanel from "@/app/calc-variable-panel";
 import RemainderDivisionPanel from "@/app/remainder-division-panel";
 import SolvePanel from "@/app/solve-panel";
+import SetupPanel from "@/app/setup-panel";
 import { AngleUnit, formatResult } from "@/core/evaluate";
 import { type CoordinateOperation } from "@/core/modes/coordinates";
 import { calculateExpression } from "@/core/evaluator/calculate";
 import { primeFactorization } from "@/core/prime-factorization";
 import { toggleFractionDecimal } from "@/core/fraction-display";
 import { formatEngineeringNotation } from "@/core/engineering-display";
+import { DEFAULT_NUMBER_FORMAT, formatNumberDisplay, type NumberFormatMode } from "@/core/number-format";
 import { type CalculusOperation } from "@/core/modes/calculus";
 import { EMPTY_MEMORY, MEMORY_VARIABLES, MemoryState, storeMemoryValue, toExactMemory } from "@/core/memory";
 import {
@@ -45,7 +47,7 @@ const keyRows: Key[][] = [
     { label: "SHIFT", kind: "shift" }, { label: "ALPHA", kind: "alpha" },
     { label: "↑", kind: "nav" }, { label: "←", kind: "nav" },
     { label: "→", kind: "nav" }, { label: "↓", kind: "nav" },
-    { label: "MENU", kind: "function" }, { label: "ON", kind: "power" }
+    { label: "MENU", kind: "function", shift: "SETUP" }, { label: "ON", kind: "power" }
   ],
   [
     { label: "OPTN", kind: "function" }, { label: "CALC", kind: "function", shift: "SOLVE" },
@@ -118,6 +120,10 @@ export default function Home() {
   const [solvePanelOpen, setSolvePanelOpen] = useState(false);
   const [hyperbolicArmed, setHyperbolicArmed] = useState<"normal" | "inverse" | null>(null);
   const [engineeringOriginal, setEngineeringOriginal] = useState<string | null>(null);
+  const [numberFormat, setNumberFormat] = useState<NumberFormatMode>(DEFAULT_NUMBER_FORMAT.mode);
+  const [numberDigits, setNumberDigits] = useState(DEFAULT_NUMBER_FORMAT.digits);
+  const [numberFormatReady, setNumberFormatReady] = useState(false);
+  const [setupPanelOpen, setSetupPanelOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [mode, setMode] = useState<"Calculate" | "Base-N" | "Complex" | "Distribution" | "Equation" | "Inequality" | "Matrix" | "Statistics" | "Table" | "Vector" | "Verify" | "Ratio">("Calculate");
 
@@ -200,15 +206,17 @@ export default function Home() {
         setResult(factorizationValue); setFactorizationValue(null); setError(""); return;
       }
       try {
-        const formatted = calculateExpression(expression, angle, toExactMemory(memory, answerMemory, previousAnswer));
-        setPreviousAnswer(answerMemory); setAnswerMemory(formatted);
-        setResult(formatted); setHistory(v => [expression + " = " + formatted, ...v].slice(0, 30));
+        const rawResult = calculateExpression(expression, angle, toExactMemory(memory, answerMemory, previousAnswer));
+        const formatted = formatNumberDisplay(rawResult, { mode: numberFormat, digits: numberDigits });
+        setPreviousAnswer(answerMemory); setAnswerMemory(rawResult);
+        setResult(formatted); setHistory(v => [expression + " = " + rawResult, ...v].slice(0, 30));
         setError(""); setJustEvaluated(true); setEngineeringOriginal(null);
       } catch (e) { setError(e instanceof Error ? e.message : "Math ERROR"); }
       return;
     }
     if (k === "ON") { setExpression(""); setCursorPosition(0); setResult("0"); setError(""); setJustEvaluated(false); setFactorizationValue(null); setHyperbolicArmed(null); setEngineeringOriginal(null); return; }
     if (k === "DRG") { setAngle(v => v === "DEG" ? "RAD" : v === "RAD" ? "GRA" : "DEG"); return; }
+    if (k === "SETUP") { setSetupPanelOpen(true); return; }
     if (k === "MENU") { setMenuOpen(true); return; }
     if (k === "OPTN") { setFunctionPanelOperation("differentiate"); setFunctionPanelOpen(true); return; }
     if (k === "∫") { setFunctionPanelOperation("integrate"); setFunctionPanelOpen(true); return; }
@@ -275,8 +283,29 @@ export default function Home() {
   }, [memory, answerMemory, previousAnswer, memoryReady]);
 
   useEffect(() => {
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      try {
+        const saved = window.localStorage.getItem("fx580vnx-number-format-v1");
+        if (saved) {
+          const parsed = JSON.parse(saved) as { mode?: NumberFormatMode; digits?: number };
+          if (parsed.mode && ["NORM1", "NORM2", "FIX", "SCI"].includes(parsed.mode)) setNumberFormat(parsed.mode);
+          if (typeof parsed.digits === "number" && Number.isInteger(parsed.digits)) setNumberDigits(Math.max(0, Math.min(9, parsed.digits)));
+        }
+      } catch { /* Use the default number format. */ }
+      finally { setNumberFormatReady(true); }
+    });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (numberFormatReady) window.localStorage.setItem("fx580vnx-number-format-v1", JSON.stringify({ mode: numberFormat, digits: numberDigits }));
+  }, [numberFormat, numberDigits, numberFormatReady]);
+
+  useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (functionPanelOpen || coordinatePanelOpen || sexagesimalPanelOpen || constantsPanelOpen || calcPanelOpen || remainderPanelOpen || solvePanelOpen) { if (event.key === "Escape") { setFunctionPanelOpen(false); setCoordinatePanelOpen(false); setSexagesimalPanelOpen(false); setConstantsPanelOpen(false); setCalcPanelOpen(false); setRemainderPanelOpen(false); setSolvePanelOpen(false); } return; }
+      if (functionPanelOpen || coordinatePanelOpen || sexagesimalPanelOpen || constantsPanelOpen || calcPanelOpen || remainderPanelOpen || solvePanelOpen || setupPanelOpen) { if (event.key === "Escape") { setFunctionPanelOpen(false); setCoordinatePanelOpen(false); setSexagesimalPanelOpen(false); setConstantsPanelOpen(false); setCalcPanelOpen(false); setRemainderPanelOpen(false); setSolvePanelOpen(false); setSetupPanelOpen(false); } return; }
       if (event.key === "Shift") { press({ label: "SHIFT", kind: "shift" }); return; }
       if (event.key === "Alt") { event.preventDefault(); press({ label: "ALPHA", kind: "alpha" }); return; }
       if (event.key === "Enter" || event.key === "=") { event.preventDefault(); press({ label: "=" , kind: "equals" }); }
@@ -289,7 +318,7 @@ export default function Home() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [press, modifiers.alpha, functionPanelOpen, coordinatePanelOpen, sexagesimalPanelOpen, constantsPanelOpen, calcPanelOpen, remainderPanelOpen, solvePanelOpen]);
+  }, [press, modifiers.alpha, functionPanelOpen, coordinatePanelOpen, sexagesimalPanelOpen, constantsPanelOpen, calcPanelOpen, remainderPanelOpen, solvePanelOpen, setupPanelOpen]);
 
   if (mode === "Base-N") return <BaseNWorkspace onBack={() => setMode("Calculate")} />;
   if (mode === "Complex") return <ComplexWorkspace onBack={() => setMode("Calculate")} />;
@@ -329,9 +358,10 @@ export default function Home() {
     {coordinatePanelOpen && <CoordinateConversionPanel initialOperation={coordinatePanelOperation} angleUnit={angle} onClose={() => setCoordinatePanelOpen(false)} onStore={(x, y) => setMemory(current => storeMemoryValue(storeMemoryValue(current, "x", formatResult(x)), "y", formatResult(y)))} />}
     {sexagesimalPanelOpen && <SexagesimalConversionPanel onClose={() => setSexagesimalPanelOpen(false)} />}
     {constantsPanelOpen && <ConstantsConversionsPanel initialTab={constantsPanelTab} onClose={() => setConstantsPanelOpen(false)} onInsert={value => { const source = justEvaluated ? "" : expression; const point = justEvaluated ? 0 : cursorPosition; const edited = insertAtCursor(source, point, value); setExpression(edited.expression); setCursorPosition(edited.cursor); setJustEvaluated(false); setFactorizationValue(null); setError(""); setConstantsPanelOpen(false); }} />}
-    {calcPanelOpen && <CalcVariablePanel expression={expression} angleUnit={angle} memory={memory} answerMemory={answerMemory} previousAnswer={previousAnswer} onClose={() => setCalcPanelOpen(false)} onCalculate={(value, updatedMemory) => { setPreviousAnswer(answerMemory); setAnswerMemory(value); setResult(value); setMemory(updatedMemory); setHistory(current => [expression + " = " + value, ...current].slice(0, 30)); setJustEvaluated(true); setFactorizationValue(null); setError(""); setCalcPanelOpen(false); }} />}
+    {calcPanelOpen && <CalcVariablePanel expression={expression} angleUnit={angle} memory={memory} answerMemory={answerMemory} previousAnswer={previousAnswer} onClose={() => setCalcPanelOpen(false)} onCalculate={(value, updatedMemory) => { setPreviousAnswer(answerMemory); setAnswerMemory(value); setResult(formatNumberDisplay(value, { mode: numberFormat, digits: numberDigits })); setMemory(updatedMemory); setHistory(current => [expression + " = " + value, ...current].slice(0, 30)); setJustEvaluated(true); setFactorizationValue(null); setError(""); setCalcPanelOpen(false); }} />}
     {remainderPanelOpen && <RemainderDivisionPanel initialDividend={remainderInitialDividend} onClose={() => setRemainderPanelOpen(false)} onComplete={(display, answer, remainder, dividend, divisor) => { setPreviousAnswer(answerMemory); setAnswerMemory(answer); setResult(display); if (remainder !== undefined) setMemory(current => storeMemoryValue(storeMemoryValue(current, "e", answer), "f", remainder)); setHistory(current => [`${dividend} ÷R ${divisor} = ${display}`, ...current].slice(0, 30)); setJustEvaluated(true); setFactorizationValue(null); setError(""); setRemainderPanelOpen(false); }} />}
-    {solvePanelOpen && <SolvePanel expression={expression} angleUnit={angle} initialGuess={memory.x} onClose={() => setSolvePanelOpen(false)} onSolved={(root, display) => { setPreviousAnswer(answerMemory); setAnswerMemory(display); setResult(display); setMemory(current => storeMemoryValue(current, "x", display)); setHistory(current => [`${expression} SOLVE = ${display}`, ...current].slice(0, 30)); setJustEvaluated(true); setFactorizationValue(null); setError(""); setSolvePanelOpen(false); }} />}
+    {solvePanelOpen && <SolvePanel expression={expression} angleUnit={angle} initialGuess={memory.x} onClose={() => setSolvePanelOpen(false)} onSolved={(root, display) => { setPreviousAnswer(answerMemory); setAnswerMemory(display); setResult(formatNumberDisplay(display, { mode: numberFormat, digits: numberDigits })); setMemory(current => storeMemoryValue(current, "x", display)); setHistory(current => [`${expression} SOLVE = ${display}`, ...current].slice(0, 30)); setJustEvaluated(true); setFactorizationValue(null); setError(""); setSolvePanelOpen(false); }} />}
+    {setupPanelOpen && <SetupPanel initialMode={numberFormat} initialDigits={numberDigits} onClose={() => setSetupPanelOpen(false)} onApply={(format, digits) => { setNumberFormat(format); setNumberDigits(digits); setSetupPanelOpen(false); }} />}
     <footer className="page-footer"><span>fx-580VN X · Bản mô phỏng trên trình duyệt</span><span>Không phải sản phẩm chính thức của CASIO</span></footer>
   </main>;
 }
