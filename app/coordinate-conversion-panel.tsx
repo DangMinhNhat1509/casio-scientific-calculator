@@ -56,12 +56,12 @@ export default function CoordinateConversionPanel({
           <label>{firstLabel}<input value={first} onChange={event => { setFirst(event.target.value); setResult(null); setError(""); }} inputMode="decimal"/></label>
           <label>{secondLabel}<input value={second} onChange={event => { setSecond(event.target.value); setResult(null); setError(""); }} inputMode="decimal"/></label>
         </div>
-        <label className="coordinate-angle-field">Đơn vị góc<select value={angle} onChange={event => { setAngle(event.target.value as AngleUnit); setResult(null); setError(""); }}><option value="DEG">DEG</option><option value="RAD">RAD</option></select></label>
+        <label className="coordinate-angle-field">Đơn vị góc<select value={angle} onChange={event => { setAngle(event.target.value as AngleUnit); setResult(null); setError(""); }}><option value="DEG">DEG</option><option value="RAD">RAD</option><option value="GRA">GRA</option></select></label>
         <p className="coordinate-panel-hint">{operation === "pol" ? "Kết quả r và θ được lưu lần lượt vào biến X và Y." : "Kết quả x và y được lưu lần lượt vào biến X và Y."}</p>
         <button className="coordinate-panel-submit" onClick={calculate}>Chuyển đổi</button>
         {error && <p className="matrix-error" role="alert">{error}</p>}
         {result && <div className="coordinate-panel-result">
-          {operation === "pol" ? <><div><span>r · Bán kính</span><strong>{formatResult((result as PolarCoordinates).radius)}</strong></div><div><span>θ · Góc</span><strong>{formatResult((result as PolarCoordinates).angle)} {angle === "DEG" ? "°" : "rad"}</strong></div></> :
+          {operation === "pol" ? <><div><span>r · Bán kính</span><strong>{formatResult((result as PolarCoordinates).radius)}</strong></div><div><span>θ · Góc</span><strong>{formatResult((result as PolarCoordinates).angle)} {angle === "DEG" ? "°" : angle === "RAD" ? "rad" : "gon"}</strong></div></> :
             <><div><span>X · Hoành độ</span><strong>{formatResult((result as RectangularCoordinates).x)}</strong></div><div><span>Y · Tung độ</span><strong>{formatResult((result as RectangularCoordinates).y)}</strong></div></>}
           <button onClick={() => onStore(operation === "pol" ? (result as PolarCoordinates).radius : (result as RectangularCoordinates).x,
             operation === "pol" ? (result as PolarCoordinates).angle : (result as RectangularCoordinates).y)}>Lưu vào X, Y</button>
