@@ -6,12 +6,16 @@ const ONE = () => new Rational(1n);
 
 function validate(matrix: Matrix): void {
   if (!Array.isArray(matrix) || matrix.length < 1 || matrix.length > 4 ||
-    matrix.some(row => !Array.isArray(row) || row.length !== matrix.length || row.length > 4)) {
+    !Array.isArray(matrix[0]) || matrix[0].length < 1 || matrix[0].length > 4 ||
+    matrix.some(row => !Array.isArray(row) || row.length !== matrix[0].length)) {
     throw new RangeError("Dimension ERROR");
   }
 }
 
-function sameShape(a: Matrix, b: Matrix): void {
+function validateSquare(matrix: Matrix): void {
+  validate(matrix);
+  if (matrix.length !== matrix[0].length) throw new RangeError("Dimension ERROR");
+}\n\nfunction sameShape(a: Matrix, b: Matrix): void {
   validate(a); validate(b);
   if (a.length !== b.length || a[0].length !== b[0].length) throw new RangeError("Dimension ERROR");
 }
