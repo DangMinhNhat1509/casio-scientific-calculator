@@ -316,6 +316,11 @@ export default function Home() {
         }
         return;
       }
+      if (menuOpen && event.key === "Escape") {
+        event.preventDefault();
+        setMenuOpen(false);
+        return;
+      }
       const target = event.target;
       if (target instanceof HTMLElement &&
         (target.isContentEditable || target.closest("input, textarea, select, button, [role='textbox']"))) return;
