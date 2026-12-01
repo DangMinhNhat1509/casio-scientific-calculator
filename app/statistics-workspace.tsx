@@ -31,6 +31,7 @@ const statItems: { key: keyof SummaryStatistics; label: string }[] = [
 export default function StatisticsWorkspace({ onBack }: { onBack: () => void }) {
   const [type, setType] = useState<StatsType>("one");
   const [rows, setRows] = useState<DataRow[]>(emptyRows);
+  const [frequencyEnabled, setFrequencyEnabled] = useState(true);
   const [summaryX, setSummaryX] = useState<SummaryStatistics | null>(null);
   const [summaryY, setSummaryY] = useState<SummaryStatistics | null>(null);
   const [regression, setRegression] = useState<LinearRegression | null>(null);
@@ -47,9 +48,10 @@ export default function StatisticsWorkspace({ onBack }: { onBack: () => void }) 
       try {
         const saved = window.localStorage.getItem("fx580vnx-statistics-v1");
         if (saved) {
-          const parsed = JSON.parse(saved) as { type?: StatsType; rows?: DataRow[] };
+          const parsed = JSON.parse(saved) as { type?: StatsType; rows?: DataRow[]; frequencyEnabled?: boolean };
           setType(parsed.type ?? "one");
           setRows(parsed.rows?.length ? parsed.rows : emptyRows());
+          setFrequencyEnabled(parsed.frequencyEnabled ?? true);
         }
       } catch { setRows(emptyRows()); }
       finally { setReady(true); }
@@ -58,8 +60,8 @@ export default function StatisticsWorkspace({ onBack }: { onBack: () => void }) 
   }, []);
 
   useEffect(() => {
-    if (ready) window.localStorage.setItem("fx580vnx-statistics-v1", JSON.stringify({ type, rows }));
-  }, [type, rows, ready]);
+    if (ready) window.localStorage.setItem("fx580vnx-statistics-v1", JSON.stringify({ type, rows, frequencyEnabled }));
+  }, [type, rows, frequencyEnabled, ready]);
 
   function clearResults() {
     setSummaryX(null); setSummaryY(null); setRegression(null); setPrediction(""); setError("");
@@ -70,11 +72,12 @@ export default function StatisticsWorkspace({ onBack }: { onBack: () => void }) 
   }
   function calculate() {
     try {
+      if (rows.length > rowLimit) throw new RangeError("Data ERROR");
       const usedRows = rows.filter(row => type === "one" ? row.x.trim() !== "" : row.x.trim() !== "" || row.y.trim() !== "");
       if (!usedRows.length) throw new RangeError("Data ERROR");
       if (type === "linear" && usedRows.some(row => !row.x.trim() || !row.y.trim())) throw new RangeError("Data ERROR");
       const x = usedRows.map(row => parseNumber(row.x));
-      const frequencies = usedRows.map(row => parseFrequency(row.freq));
+      const frequencies = frequencyEnabled ? usedRows.map(row => parseFrequency(row.freq)) : usedRows.map(() => 1);
       const nextX = summarizeStatistics(x, frequencies);
       setSummaryX(nextX);
       if (type === "linear") {
@@ -109,8 +112,8 @@ export default function StatisticsWorkspace({ onBack }: { onBack: () => void }) 
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Math ERROR"); }
   }
 
-  const rowLimit = type === "one" ? 80 : 53;
-  const columns = type === "one" ? "minmax(0,1fr) 90px 32px" : "minmax(0,1fr) minmax(0,1fr) 90px 32px";
+  const rowLimit = type === "one" ? (frequencyEnabled ? 80 : 160) : (frequencyEnabled ? 53 : 80);
+  const columns = type === "one" ? (frequencyEnabled ? "minmax(0,1fr) 90px 32px" : "minmax(0,1fr) 32px") : (frequencyEnabled ? "minmax(0,1fr) minmax(0,1fr) 90px 32px" : "minmax(0,1fr) minmax(0,1fr) 32px");
 
   return <main className="page statistics-page">
     <header className="topbar">
@@ -124,7 +127,7 @@ export default function StatisticsWorkspace({ onBack }: { onBack: () => void }) 
       <div className="matrix-main">
         <div className="matrix-title-row">
           <div><span className="eyebrow">CHẾ ĐỘ 06</span><h1>Thống kê</h1><p>Nhập dữ liệu mẫu, tần số và tính các đại lượng thống kê.</p></div>
-          <div className="matrix-ans-badge">Freq ON</div>
+          <button className="matrix-ans-badge stats-freq-toggle" onClick={() => { setFrequencyEnabled(value => !value); clearResults(); }}>Freq {frequencyEnabled ? "ON" : "OFF"}</button>
         </div>
         <div className="matrix-editor-card">
           <div className="stats-type-tabs">
@@ -132,17 +135,17 @@ export default function StatisticsWorkspace({ onBack }: { onBack: () => void }) 
             <button className={type === "linear" ? "selected" : ""} onClick={() => { setType("linear"); clearResults(); }}>y = a + bx <small>Hồi quy tuyến tính</small></button>
           </div>
           <div className="stats-data-heading" style={{ gridTemplateColumns: columns }}>
-            <span>X</span>{type === "linear" && <span>Y</span>}<span>Freq</span><span/>
+            <span>X</span>{type === "linear" && <span>Y</span>}{frequencyEnabled && <span>Freq</span>}<span/>
           </div>
           <div className="stats-data-list">
             {rows.map((row, index) => <div className="stats-data-row" style={{ gridTemplateColumns: columns }} key={index}>
               <input aria-label={`X hàng ${index + 1}`} value={row.x} inputMode="decimal" onChange={event => updateRow(index, "x", event.target.value)}/>
               {type === "linear" && <input aria-label={`Y hàng ${index + 1}`} value={row.y} inputMode="decimal" onChange={event => updateRow(index, "y", event.target.value)}/>}
-              <input aria-label={`Freq hàng ${index + 1}`} value={row.freq} inputMode="numeric" onChange={event => updateRow(index, "freq", event.target.value)}/>
+              {frequencyEnabled && <input aria-label={`Freq hàng ${index + 1}`} value={row.freq} inputMode="numeric" onChange={event => updateRow(index, "freq", event.target.value)}/>}
               <button className="stats-remove-row" aria-label={`Xóa hàng ${index + 1}`} onClick={() => { setRows(previous => previous.length > 1 ? previous.filter((_, rowIndex) => rowIndex !== index) : emptyRows()); clearResults(); }}>×</button>
             </div>)}
           </div>
-          <div className="stats-editor-footer"><span>{rows.length}/{rowLimit} dòng · Freq là số lần xuất hiện</span><div><button disabled={rows.length >= rowLimit} onClick={() => { setRows(previous => [...previous, { x: "", y: "", freq: "1" }]); clearResults(); }}>+ Thêm dòng</button><button onClick={() => { setRows(emptyRows()); clearResults(); }}>Xóa dữ liệu</button></div></div>
+          <div className="stats-editor-footer"><span>{rows.length}/{rowLimit} dòng · {frequencyEnabled ? "Freq bật" : "Freq tắt"}</span><div><button disabled={rows.length >= rowLimit} onClick={() => { setRows(previous => [...previous, { x: "", y: "", freq: "1" }]); clearResults(); }}>+ Thêm dòng</button><button onClick={() => { setRows(emptyRows()); clearResults(); }}>Xóa dữ liệu</button></div></div>
           <div className="stats-calculate-row"><button onClick={calculate}>Tính thống kê</button><span>{type === "one" ? "Σx · x̄ · σx · sx · Q1 · Med · Q3" : "Thống kê 2 biến và hồi quy tuyến tính"}</span></div>
         </div>
         {type === "linear" && regression && <div className="matrix-operations-card stats-prediction-card">
@@ -162,7 +165,7 @@ export default function StatisticsWorkspace({ onBack }: { onBack: () => void }) 
             ["a · Hệ số chặn", regression.intercept], ["b · Độ dốc", regression.slope], ["r · Tương quan", regression.correlation], ["r² · Xác định", regression.determination],
           ].map(([label, value]) => <div key={String(label)}><span>{label}</span><strong>{fmt(Number(value))}</strong></div>)}</div></>}
         </div> : <div className="matrix-empty-result"><div>Σ</div><strong>Chưa có dữ liệu kết quả</strong><p>Nhập dữ liệu vào bảng rồi nhấn Tính thống kê.</p></div>}
-        <div className="matrix-result-note"><strong>Ghi nhớ</strong><p>Freq đang bật. 1 biến hỗ trợ tối đa 80 dòng; 2 biến hỗ trợ tối đa 53 dòng trong giao diện này.</p></div>
+        <div className="matrix-result-note"><strong>Ghi nhớ</strong><p>Freq {frequencyEnabled ? "bật" : "tắt"}. Giới hạn: 1 biến {frequencyEnabled ? "80" : "160"} dòng; 2 biến {frequencyEnabled ? "53" : "80"} dòng.</p></div>
       </aside>
     </section>
     <footer className="page-footer"><span>fx-580VN X · Statistics workspace</span><span>1-Variable · Linear Regression</span></footer>
