@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   INITIAL_KEYBOARD_MODIFIERS,
+  hyperbolicFunctionFor,
   pressModifier,
   resolveKeyFunction,
 } from "./controller";
@@ -41,6 +42,15 @@ describe("calculator keyboard modifier controller", () => {
   it("releases Alpha Lock when ALPHA is pressed again", () => {
     const locked = pressModifier("ALPHA", pressModifier("SHIFT", INITIAL_KEYBOARD_MODIFIERS));
     expect(pressModifier("ALPHA", locked)).toEqual(INITIAL_KEYBOARD_MODIFIERS);
+  });
+
+  it("resolves hyperbolic and inverse-hyperbolic secondary functions", () => {
+    expect(hyperbolicFunctionFor("sin")).toBe("sinh");
+    expect(hyperbolicFunctionFor("cos")).toBe("cosh");
+    expect(hyperbolicFunctionFor("tan")).toBe("tanh");
+    expect(hyperbolicFunctionFor("sin", true)).toBe("asinh");
+    expect(hyperbolicFunctionFor("cos", true)).toBe("acosh");
+    expect(hyperbolicFunctionFor("tan", true)).toBe("atanh");
   });
 
   it("does not invent alternate functions when a key has no marking", () => {
