@@ -25,6 +25,9 @@ describe("integrated calculator result formatting", () => {
   it("preserves scientific function evaluation in radians", () => {
     expect(Number(calculateExpression("sin(pi/6)", "RAD"))).toBeCloseTo(0.5);
   });
+  it("maps invalid combinations to calculator math error", () => {
+    expect(() => calculateExpression("nCr(5,7)")).toThrow("Math ERROR");
+  });
   it("maps division by zero to calculator math error", () => {
     expect(() => calculateExpression("1/0")).toThrow("Math ERROR");
   });
