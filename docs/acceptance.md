@@ -47,7 +47,7 @@ A feature is accepted only when all relevant gates pass.
 - SOLVE: f(x) = x² − 2 with initial guess 1.5 converges to √2 within 1e−9 and stores the root in X.
 - SOLVE: f(x) = sin(x), DEG, initial guess 3 converges to 0.
 - Angle mode cycles DEG → RAD → GRA → DEG; sin(100) in GRA = 1, cos(200) in GRA = −1, asin(1) in GRA = 100.
-- Complex Arg(i) in GRA = 100 gon; polar input r = 2, θ = 100 gon converts to −2i.
+- Complex Arg(i) in GRA = 100 gon; polar input r = 2, θ = 100 gon converts to 2i.
 - Table mode evaluates sin(100) in GRA = 1 and Verify mode confirms sin(100) = 1 in GRA.
 - Pol(1,1) in GRA returns r = √2 and θ = 50 gon; Rec(2,50) in GRA returns x = y = √2.
 - hyp + sin/cos/tan inserts sinh/cosh/tanh; SHIFT + hyp + sin/cos/tan inserts asinh/acosh/atanh.
