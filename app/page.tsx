@@ -208,7 +208,7 @@ export default function Home() {
       return;
     }
     if (k === "ON") { setExpression(""); setCursorPosition(0); setResult("0"); setError(""); setJustEvaluated(false); setFactorizationValue(null); setHyperbolicArmed(null); setEngineeringOriginal(null); return; }
-    if (k === "DEG/RAD") { setAngle(v => v === "DEG" ? "RAD" : "DEG"); return; }
+    if (k === "DRG") { setAngle(v => v === "DEG" ? "RAD" : v === "RAD" ? "GRA" : "DEG"); return; }
     if (k === "MENU") { setMenuOpen(true); return; }
     if (k === "OPTN") { setFunctionPanelOperation("differentiate"); setFunctionPanelOpen(true); return; }
     if (k === "∫") { setFunctionPanelOperation("integrate"); setFunctionPanelOpen(true); return; }
@@ -304,13 +304,13 @@ export default function Home() {
   if (mode === "Ratio") return <RatioWorkspace onBack={() => setMode("Calculate")} />;
 
   return <main className="page">
-    <header className="topbar"><div className="brand-mark">CASIO</div><div><strong>fx-580VN X</strong><span>Scientific Calculator</span></div><div className="top-spacer"/><button className="angle-toggle" onClick={() => setAngle(v => v === "DEG" ? "RAD" : "DEG")}>{angle}</button></header>
+    <header className="topbar"><div className="brand-mark">CASIO</div><div><strong>fx-580VN X</strong><span>Scientific Calculator</span></div><div className="top-spacer"/><button className="angle-toggle" onClick={() => setAngle(v => v === "DEG" ? "RAD" : v === "RAD" ? "GRA" : "DEG")}>{angle}</button></header>
     {menuOpen && <div className="mode-menu-backdrop" role="presentation" onClick={() => setMenuOpen(false)}><section className="mode-menu" role="dialog" aria-modal="true" aria-labelledby="mode-menu-title" onClick={event => event.stopPropagation()}><div className="mode-menu-heading"><div><span className="eyebrow">CHỌN CHẾ ĐỘ</span><h2 id="mode-menu-title">MENU</h2></div><button onClick={() => setMenuOpen(false)} aria-label="Đóng menu">×</button></div><div className="mode-menu-grid"><button onClick={() => setMenuOpen(false)}><span>01</span><strong>Tính toán</strong><small>Calculate</small></button><button className="available" onClick={() => { setMode("Complex"); setMenuOpen(false); }}><span>02</span><strong>Số phức</strong><small>Complex</small></button><button className="available" onClick={() => { setMode("Base-N"); setMenuOpen(false); }}><span>03</span><strong>Cơ số N</strong><small>Base-N</small></button><button className="available" onClick={() => { setMode("Matrix"); setMenuOpen(false); }}><span>04</span><strong>Ma trận</strong><small>Matrix</small></button><button className="available" onClick={() => { setMode("Vector"); setMenuOpen(false); }}><span>05</span><strong>Vector</strong><small>Vector</small></button><button className="available" onClick={() => { setMode("Statistics"); setMenuOpen(false); }}><span>06</span><strong>Thống kê</strong><small>Statistics</small></button><button className="available" onClick={() => { setMode("Distribution"); setMenuOpen(false); }}><span>07</span><strong>Phân phối</strong><small>Distribution</small></button><button className="available" onClick={() => { setMode("Table"); setMenuOpen(false); }}><span>08</span><strong>Bảng</strong><small>Table</small></button><button className="available" onClick={() => { setMode("Equation"); setMenuOpen(false); }}><span>09</span><strong>Phương trình</strong><small>Equation/Func</small></button><button className="available" onClick={() => { setMode("Inequality"); setMenuOpen(false); }}><span>10</span><strong>Bất phương trình</strong><small>Inequality</small></button><button className="available" onClick={() => { setMode("Verify"); setMenuOpen(false); }}><span>11</span><strong>Kiểm chứng</strong><small>Verify</small></button><button className="available" onClick={() => { setMode("Ratio"); setMenuOpen(false); }}><span>12</span><strong>Tỉ lệ</strong><small>Ratio</small></button></div></section></div>}
     <section className="workspace">
       <div className="calculator" aria-label="Máy tính khoa học fx-580VN X">
         <div className="model-line"><span>CASIO</span><b>fx-580VN X</b><small>CLASSWIZ</small></div>
         <div className="display-frame">
-          <div className="display-status"><span>{angle === "DEG" ? "D" : "R"}</span><span>{storeArmed ? "STO" : ""}</span><span>{shift ? "SHIFT" : modifiers.alpha ? (modifiers.alphaLock ? "A-LOCK" : "ALPHA") : ""}</span><span>Math</span></div>
+          <div className="display-status"><span>{angle === "DEG" ? "D" : angle === "RAD" ? "R" : "G"}</span><span>{storeArmed ? "STO" : ""}</span><span>{shift ? "SHIFT" : modifiers.alpha ? (modifiers.alphaLock ? "A-LOCK" : "ALPHA") : ""}</span><span>Math</span></div>
           <div className="expression">{expression.slice(0, cursorPosition) || (expression.length === 0 ? " " : "")}<i className="cursor"/>{expression.slice(cursorPosition)}</div>
           <div className="result-line">{error ? <span className="error">{error}</span> : result}</div>
         </div>
