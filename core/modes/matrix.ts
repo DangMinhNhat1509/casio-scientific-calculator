@@ -62,7 +62,7 @@ export function matrixIdentity(size: number): Matrix {
 }
 
 export function matrixDeterminant(matrix: Matrix): Rational {
-  validate(matrix);
+  validateSquare(matrix);
   const n = matrix.length;
   const work = matrix.map(row => row.slice());
   let determinant = ONE();
@@ -89,7 +89,7 @@ export function matrixDeterminant(matrix: Matrix): Rational {
 }
 
 export function matrixInverse(matrix: Matrix): Matrix {
-  validate(matrix);
+  validateSquare(matrix);
   const n = matrix.length;
   const left = matrix.map(row => row.slice());
   const right = matrixIdentity(n);
@@ -115,7 +115,7 @@ export function matrixInverse(matrix: Matrix): Matrix {
 }
 
 export function matrixTrace(matrix: Matrix): Rational {
-  validate(matrix);
+  validateSquare(matrix);
   let result = ZERO();
   for (let i = 0; i < matrix.length; i++) result = result.add(matrix[i][i]);
   return result;
