@@ -1,5 +1,6 @@
 import { type AngleUnit } from "../evaluate";
 
+export type CoordinateOperation = "pol" | "rec";
 export type PolarCoordinates = { radius: number; angle: number };
 export type RectangularCoordinates = { x: number; y: number };
 const MAX_COORDINATE = 9.999999999e99;
