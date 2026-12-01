@@ -39,3 +39,16 @@ export function storeMemoryValue(
 ): MemoryState {
   return { ...memory, [variable]: value };
 }
+
+/**
+ * Finds calculator variables used in an expression without mistaking function
+ * names, scientific notation exponents, or the lowercase e constant for E.
+ */
+export function extractExpressionVariables(expression: string): MemoryVariable[] {
+  const found = new Set<MemoryVariable>();
+  const pattern = /(?<![A-Za-z0-9_.])([A-F]|[XYZMxyzm])(?=$|[^A-Za-z0-9_])/g;
+  for (const match of expression.matchAll(pattern)) {
+    found.add(match[1].toLowerCase() as MemoryVariable);
+  }
+  return MEMORY_VARIABLES.filter(variable => found.has(variable));
+}
