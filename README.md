@@ -2,9 +2,18 @@
 
 An independent browser-based scientific calculator project using the Casio fx-580VN X as its behavioral reference. This is not an official Casio product.
 
-## Status
+## Current milestone
 
-**Foundation phase in progress.** The current branch contains the responsive calculator shell, initial keypad interaction, a small expression evaluator, and starter regression tests. It does not yet reproduce the full fx-580VN X feature set or guarantee device-level numerical/display parity.
+**Foundation + first exact-arithmetic slice.** The current feature branch includes:
+
+- Responsive handheld-style calculator shell and starter keypad interaction.
+- A tokenizer/AST parser for arithmetic expressions.
+- BigInt-backed rational arithmetic with exact decimal parsing and fraction reduction.
+- An exact evaluator for supported arithmetic, integer powers, implicit multiplication, and factorial.
+- A calculation router that uses exact arithmetic for supported expressions and falls back to the initial scientific evaluator for trigonometry and logarithms.
+- Initial regression coverage for parser rules, exact fractions, decimal inputs, DEG/RAD trigonometry, factorial, and error cases.
+
+This is not full fx-580VN X parity. The keypad layout, SHIFT/ALPHA behavior, display formatting, numerical range, and advanced modes still require implementation and validation against the official manual and reference hardware.
 
 ## Run locally
 
@@ -21,6 +30,7 @@ Open http://localhost:3000.
 npm test
 npm run typecheck
 npm run lint
+npm audit
 npm run build
 ```
 
@@ -33,8 +43,8 @@ npm run build
 
 - No backend or database; deploy as a static web app on Vercel.
 - Never use JavaScript `eval()` for expression parsing.
-- Keep parser/evaluator, exact numeric representation, display formatting, key controller, modes, and persistence separated.
+- Keep parser/AST, exact numeric representation, scientific evaluator, display formatting, key controller, modes, and persistence separated.
 - Treat the official manual as the specification and maintain regression tests for every implemented behavior.
-- Mark a feature complete only after behavior, numeric edge cases, input, display, tests, and production build all pass.
+- Mark a feature complete only after behavior, numeric edge cases, input, display, tests, dependency audit, and production build all pass.
 
 See [architecture](docs/architecture.md) and [acceptance gates](docs/acceptance.md).
