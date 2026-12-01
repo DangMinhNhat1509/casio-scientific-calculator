@@ -37,7 +37,7 @@ describe("exact arithmetic parser and AST evaluator", () => {
   });
   it("enforces the fx-580VN X factorial limit", () => {
     expect(() => evaluateExactArithmetic("70!")).toThrow("Math ERROR");
-    expect(evaluateExactArithmetic("69!").numerator.toString()).toBe("171122452428141311372468338881272839092270544893520369393648040923257030740809391065542881");
+    expect(evaluateExactArithmetic("69!").numerator.toString()).toBe("171122452428141311372468338881272839092270544893520369393648040923257279754140647424000000000000000");
   });
   it("rejects exact square-root inputs outside the calculator range", () => {
     expect(() => evaluateExactArithmetic("sqrt(1e100)")).toThrow("Math ERROR");
