@@ -43,22 +43,22 @@ const keyRows = [
     { label: "S⇔D", kind: "function" }, { label: "M+", kind: "function" }
   ],
   [
-    { label: "7", kind: "number", alpha: "a" }, { label: "8", kind: "number", alpha: "b" },
-    { label: "9", kind: "number", alpha: "c" }, { label: "DEL", kind: "utility" },
+    { label: "7", kind: "number", alpha: "A" }, { label: "8", kind: "number", alpha: "B" },
+    { label: "9", kind: "number", alpha: "C" }, { label: "DEL", kind: "utility" },
     { label: "AC", kind: "utility" }
   ],
   [
-    { label: "4", kind: "number", alpha: "d" }, { label: "5", kind: "number", alpha: "e" },
-    { label: "6", kind: "number", alpha: "f" }, { label: "×", kind: "operator" },
+    { label: "4", kind: "number", alpha: "D" }, { label: "5", kind: "number", alpha: "E" },
+    { label: "6", kind: "number", alpha: "F" }, { label: "×", kind: "operator" },
     { label: "÷", kind: "operator" }
   ],
   [
-    { label: "1", kind: "number", alpha: "x" }, { label: "2", kind: "number", alpha: "y" },
-    { label: "3", kind: "number", alpha: "z" }, { label: "+", kind: "operator" },
+    { label: "1", kind: "number", alpha: "X" }, { label: "2", kind: "number", alpha: "Y" },
+    { label: "3", kind: "number", alpha: "Z" }, { label: "+", kind: "operator" },
     { label: "−", kind: "operator" }
   ],
   [
-    { label: "0", kind: "number" }, { label: ".", kind: "number" },
+    { label: "0", kind: "number", alpha: "M" }, { label: ".", kind: "number" },
     { label: "×10ˣ", kind: "function" }, { label: "Ans", kind: "function" },
     { label: "=", kind: "equals" }
   ]
@@ -89,13 +89,20 @@ export default function Home() {
     const resolved = resolveKeyFunction({ primary: key.label, alpha: key.alpha, shift: key.shift }, modifiers);
     const k = resolved.value;
     setModifiers(resolved.modifiers);
-    if (storeArmed && MEMORY_VARIABLES.includes(k as typeof MEMORY_VARIABLES[number])) {
-      setMemory(current => storeMemoryValue(current, k as typeof MEMORY_VARIABLES[number], answerMemory));
+    if (storeArmed && MEMORY_VARIABLES.includes(k.toLowerCase() as typeof MEMORY_VARIABLES[number])) {
+      setMemory(current => storeMemoryValue(current, k.toLowerCase() as typeof MEMORY_VARIABLES[number], answerMemory));
       setStoreArmed(false);
       setError("");
       return;
     }
     if (k === "STO") { setStoreArmed(true); return; }
+    if (k === "M+") {
+      try {
+        const next = toExactMemory(memory).m.add(toExactMemory({}, answerMemory).ans).toFractionString();
+        setMemory(current => storeMemoryValue(current, "m", next));
+      } catch { setError("Math ERROR"); }
+      return;
+    }
     if (k === "AC") { setExpression(""); setCursorPosition(0); setResult("0"); setError(""); setJustEvaluated(false); return; }
     if (k === "DEL") {
       const edited = deleteBeforeCursor(expression, cursorPosition);
@@ -120,8 +127,8 @@ export default function Home() {
     }
     if (k === "ON") { setExpression(""); setCursorPosition(0); setResult("0"); setError(""); setJustEvaluated(false); return; }
     if (k === "DEG/RAD") { setAngle(v => v === "DEG" ? "RAD" : "DEG"); return; }
-    if (k === "↑" || k === "↓" || k === "MENU" || k === "OPTN" || k === "hyp" || k === "ENG" || k === "M+" || k === "S⇔D" || k === "a b/c" || k === "°′″" || k === "∫" || k === "CALC") return;
-    let insert = k;
+    if (k === "↑" || k === "↓" || k === "MENU" || k === "OPTN" || k === "hyp" || k === "ENG" || k === "S⇔D" || k === "a b/c" || k === "°′″" || k === "∫" || k === "CALC") return;
+    let insert = /^[A-FXYZM]$/.test(k) ? k : k;
     if (k === "×") insert = "*";
     if (k === "÷") insert = "/";
     if (k === "−") insert = "-";
