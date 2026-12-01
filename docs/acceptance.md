@@ -58,6 +58,9 @@ A feature is accepted only when all relevant gates pass.
 - x⁴ − 5x² + 4 = 0 returns roots −2, −1, 1 and 2.
 - x⁴ + 1 = 0 returns four complex roots with real/imaginary parts approximately ±0.70710678.
 - Repeated roots such as (x − 1)⁴ = 0 return four roots at x = 1 within numeric tolerance.
+- Function Solver: f(x) = x² − 2 with initial guess 1.5 converges to √2 within 1e−9.
+- Function Solver: f(x) = sin(x), DEG, initial guess 3 converges to 0.
+- Function Solver uses Newton iteration and returns Math ERROR for no convergence or unsupported real-root cases.
 - 2x − 8 = 0 is treated as a linear equation and returns x = 4.
 - Singular systems and equations with no valid degree return Math ERROR.
 
