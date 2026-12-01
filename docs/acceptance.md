@@ -28,6 +28,16 @@ A feature is accepted only when all relevant gates pass.
 - Vector: [3, 4] magnitude = 5, unit vector = [0.6, 0.8], angle to [4, -3] = 90°; RAD mode returns π/2.
 - Vector: mismatched dimensions, 2D cross product and zero-vector normalization return mapped calculator errors.
 
+## Distribution regression examples
+- Normal PD: x = 36, σ = 2, μ = 35 gives approximately 0.1760326634.
+- Normal CD: P(−1.96 ≤ X ≤ 1.96) for standard normal is approximately 0.95.
+- Inverse Normal: Area = 0.975, μ = 0, σ = 1 gives approximately 1.95996.
+- Binomial PD: N = 15, p = 0.6, x = 10 gives approximately 0.18594.
+- Binomial CD: N = 15, p = 0.6, x = 14 gives approximately 0.99952982.
+- Poisson PD: λ = 2, x = 2 gives approximately 0.270670566; CD gives approximately 0.676676416.
+- Binomial/Poisson List mode accepts up to 45 x values and reports per-row ERROR for invalid x values.
+- σ ≤ 0, invalid probability, non-integer x/N and invalid parameter ranges return calculator errors.
+
 ## Statistics regression examples
 - 1-Variable: enter values 1, 2, 3, 4, 5 with Freq 1; n = 5, Σx = 15, x̄ = 3.
 - Frequency weighting: [1, 2, 3] with Freq [2, 1, 2] must match repeated data [1, 1, 2, 3, 3].
