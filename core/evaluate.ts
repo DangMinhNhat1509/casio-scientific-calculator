@@ -1,6 +1,5 @@
 const MAX_CALCULATOR_MAGNITUDE = 9.999999999e99;
 const MAX_EXPONENT_INPUT = 230.2585092;
-const MAX_TEN_POWER_INPUT = 99.99999999;
 
 type Token = { kind: "number" | "name" | "operator" | "left" | "right" | "comma"; value: string };
 export type AngleUnit = "DEG" | "RAD" | "GRA";
