@@ -25,6 +25,7 @@ References:
 - The decimal-point key maps SHIFT → Ran# and ALPHA → RanInt#; the 0 key maps SHIFT → Rnd; the Ans key maps SHIFT → %; the equals key maps SHIFT → FACT.
 - OPTN opens the Function Calculations panel; the ∫ key opens its integration tab. ESC closes the panel.
 - SHIFT + ( opens Pol; SHIFT + ) opens Rec. Converted results can be stored into variables X and Y.
+- The °′″ key opens the decimal/sexagesimal conversion panel; ESC closes it.
 
 ## Explicitly not complete
 

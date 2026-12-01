@@ -14,6 +14,7 @@ import VectorWorkspace from "@/app/vector-workspace";
 import VerifyWorkspace from "@/app/verify-workspace";
 import FunctionCalculations from "@/app/function-calculations";
 import CoordinateConversionPanel from "@/app/coordinate-conversion-panel";
+import SexagesimalConversionPanel from "@/app/sexagesimal-conversion-panel";
 import { AngleUnit, formatResult } from "@/core/evaluate";
 import { type CoordinateOperation } from "@/core/modes/coordinates";
 import { calculateExpression } from "@/core/evaluator/calculate";
@@ -101,6 +102,7 @@ export default function Home() {
   const [functionPanelOperation, setFunctionPanelOperation] = useState<CalculusOperation>("differentiate");
   const [coordinatePanelOpen, setCoordinatePanelOpen] = useState(false);
   const [coordinatePanelOperation, setCoordinatePanelOperation] = useState<CoordinateOperation>("pol");
+  const [sexagesimalPanelOpen, setSexagesimalPanelOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [mode, setMode] = useState<"Calculate" | "Base-N" | "Complex" | "Distribution" | "Equation" | "Inequality" | "Matrix" | "Statistics" | "Table" | "Vector" | "Verify" | "Ratio">("Calculate");
 
@@ -183,6 +185,7 @@ export default function Home() {
     if (k === "OPTN") { setFunctionPanelOperation("differentiate"); setFunctionPanelOpen(true); return; }
     if (k === "∫") { setFunctionPanelOperation("integrate"); setFunctionPanelOpen(true); return; }
     if (k === "Pol" || k === "Rec") { setCoordinatePanelOperation(k === "Pol" ? "pol" : "rec"); setCoordinatePanelOpen(true); return; }
+    if (k === "°′″") { setSexagesimalPanelOpen(true); return; }
     if (k === "↑" || k === "↓" || k === "hyp" || k === "ENG" || k === "S⇔D" || k === "a b/c" || k === "°′″" || k === "CALC") return;
     let insert = /^[A-FXYZM]$/.test(k) ? k : k;
     if (k === "×") insert = "*";
@@ -236,7 +239,7 @@ export default function Home() {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (functionPanelOpen || coordinatePanelOpen) { if (event.key === "Escape") { setFunctionPanelOpen(false); setCoordinatePanelOpen(false); } return; }
+      if (functionPanelOpen || coordinatePanelOpen || sexagesimalPanelOpen) { if (event.key === "Escape") { setFunctionPanelOpen(false); setCoordinatePanelOpen(false); setSexagesimalPanelOpen(false); } return; }
       if (event.key === "Shift") { press({ label: "SHIFT", kind: "shift" }); return; }
       if (event.key === "Alt") { event.preventDefault(); press({ label: "ALPHA", kind: "alpha" }); return; }
       if (event.key === "Enter" || event.key === "=") { event.preventDefault(); press({ label: "=" , kind: "equals" }); }
@@ -249,7 +252,7 @@ export default function Home() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [press, modifiers.alpha, functionPanelOpen, coordinatePanelOpen]);
+  }, [press, modifiers.alpha, functionPanelOpen, coordinatePanelOpen, sexagesimalPanelOpen]);
 
   if (mode === "Base-N") return <BaseNWorkspace onBack={() => setMode("Calculate")} />;
   if (mode === "Complex") return <ComplexWorkspace onBack={() => setMode("Calculate")} />;
@@ -287,6 +290,7 @@ export default function Home() {
     </section>
     {functionPanelOpen && <FunctionCalculations initialOperation={functionPanelOperation} angleUnit={angle} onClose={() => setFunctionPanelOpen(false)} />}
     {coordinatePanelOpen && <CoordinateConversionPanel initialOperation={coordinatePanelOperation} angleUnit={angle} onClose={() => setCoordinatePanelOpen(false)} onStore={(x, y) => setMemory(current => storeMemoryValue(storeMemoryValue(current, "x", formatResult(x)), "y", formatResult(y)))} />}
+    {sexagesimalPanelOpen && <SexagesimalConversionPanel onClose={() => setSexagesimalPanelOpen(false)} />}
     <footer className="page-footer"><span>fx-580VN X · Bản mô phỏng trên trình duyệt</span><span>Không phải sản phẩm chính thức của CASIO</span></footer>
   </main>;
 }
