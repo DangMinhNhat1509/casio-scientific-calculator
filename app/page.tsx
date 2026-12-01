@@ -12,9 +12,11 @@ import RatioWorkspace from "@/app/ratio-workspace";
 import TableWorkspace from "@/app/table-workspace";
 import VectorWorkspace from "@/app/vector-workspace";
 import VerifyWorkspace from "@/app/verify-workspace";
+import FunctionCalculations from "@/app/function-calculations";
 import { AngleUnit } from "@/core/evaluate";
 import { calculateExpression } from "@/core/evaluator/calculate";
 import { primeFactorization } from "@/core/prime-factorization";
+import { type CalculusOperation } from "@/core/modes/calculus";
 import { EMPTY_MEMORY, MEMORY_VARIABLES, MemoryState, storeMemoryValue, toExactMemory } from "@/core/memory";
 import {
   INITIAL_KEYBOARD_MODIFIERS,
@@ -93,6 +95,8 @@ export default function Home() {
   const [memoryReady, setMemoryReady] = useState(false);
   const [justEvaluated, setJustEvaluated] = useState(false);
   const [factorizationValue, setFactorizationValue] = useState<string | null>(null);
+  const [functionPanelOpen, setFunctionPanelOpen] = useState(false);
+  const [functionPanelOperation, setFunctionPanelOperation] = useState<CalculusOperation>("differentiate");
   const [menuOpen, setMenuOpen] = useState(false);
   const [mode, setMode] = useState<"Calculate" | "Base-N" | "Complex" | "Distribution" | "Equation" | "Inequality" | "Matrix" | "Statistics" | "Table" | "Vector" | "Verify" | "Ratio">("Calculate");
 
@@ -172,7 +176,9 @@ export default function Home() {
     if (k === "ON") { setExpression(""); setCursorPosition(0); setResult("0"); setError(""); setJustEvaluated(false); setFactorizationValue(null); return; }
     if (k === "DEG/RAD") { setAngle(v => v === "DEG" ? "RAD" : "DEG"); return; }
     if (k === "MENU") { setMenuOpen(true); return; }
-    if (k === "↑" || k === "↓" || k === "OPTN" || k === "hyp" || k === "ENG" || k === "S⇔D" || k === "a b/c" || k === "°′″" || k === "∫" || k === "CALC") return;
+    if (k === "OPTN") { setFunctionPanelOperation("differentiate"); setFunctionPanelOpen(true); return; }
+    if (k === "∫") { setFunctionPanelOperation("integrate"); setFunctionPanelOpen(true); return; }
+    if (k === "↑" || k === "↓" || k === "hyp" || k === "ENG" || k === "S⇔D" || k === "a b/c" || k === "°′″" || k === "CALC") return;
     let insert = /^[A-FXYZM]$/.test(k) ? k : k;
     if (k === "×") insert = "*";
     if (k === "÷") insert = "/";
@@ -225,6 +231,7 @@ export default function Home() {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      if (functionPanelOpen) { if (event.key === "Escape") setFunctionPanelOpen(false); return; }
       if (event.key === "Shift") { press({ label: "SHIFT", kind: "shift" }); return; }
       if (event.key === "Alt") { event.preventDefault(); press({ label: "ALPHA", kind: "alpha" }); return; }
       if (event.key === "Enter" || event.key === "=") { event.preventDefault(); press({ label: "=" , kind: "equals" }); }
@@ -237,7 +244,7 @@ export default function Home() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [press, modifiers.alpha]);
+  }, [press, modifiers.alpha, functionPanelOpen]);
 
   if (mode === "Base-N") return <BaseNWorkspace onBack={() => setMode("Calculate")} />;
   if (mode === "Complex") return <ComplexWorkspace onBack={() => setMode("Calculate")} />;
@@ -273,6 +280,7 @@ export default function Home() {
         <div className="memory-panel"><strong>Bộ nhớ biến</strong><div className="memory-grid">{MEMORY_VARIABLES.map(variable => <div key={variable}><span>{variable.toUpperCase()}</span><b>{memory[variable]}</b></div>)}</div><small>Nhấn STO rồi ALPHA + phím có chữ đỏ để lưu kết quả hiện tại.</small></div><div className="panel-note"><span className="note-dot"/> Bản mô phỏng đang phát triển</div>
       </aside>
     </section>
+    {functionPanelOpen && <FunctionCalculations initialOperation={functionPanelOperation} angleUnit={angle} onClose={() => setFunctionPanelOpen(false)} />}
     <footer className="page-footer"><span>fx-580VN X · Bản mô phỏng trên trình duyệt</span><span>Không phải sản phẩm chính thức của CASIO</span></footer>
   </main>;
 }
