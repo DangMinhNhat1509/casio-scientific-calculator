@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { Rational } from "../numeric/rational";
 import {
-  matrixAdd, matrixDeterminant, matrixFromNumbers, matrixIdentity,
-  matrixInverse, matrixMultiply, matrixSubtract, matrixTrace, matrixTranspose,
+  matrixAbsolute, matrixAdd, matrixDeterminant, matrixFromNumbers, matrixIdentity,
+  matrixInverse, matrixMultiply, matrixPower, matrixScale, matrixSubtract, matrixTrace, matrixTranspose,
 } from "./matrix";
 
 const values = (matrix: ReturnType<typeof matrixFromNumbers>) =>
@@ -32,6 +33,13 @@ describe("fx-580VN X matrix engine", () => {
   it("calculates an exact inverse", () => {
     const inverse = matrixInverse(matrixFromNumbers([[1, 2], [3, 4]]));
     expect(values(inverse)).toEqual([["-2", "1"], ["3/2", "-1/2"]]);
+  });
+  it("scales, powers and takes element-wise absolute values", () => {
+    const a = matrixFromNumbers([[-1, 2], [3, 4]]);
+    expect(values(matrixScale(a, new Rational(2n)))).toEqual([["-2", "4"], ["6", "8"]]);
+    expect(values(matrixAbsolute(a))).toEqual([["1", "2"], ["3", "4"]]);
+    expect(values(matrixPower(matrixFromNumbers([[1, 2], [3, 4]]), 2))).toEqual([["7", "10"], ["15", "22"]]);
+    expect(values(matrixPower(matrixFromNumbers([[1, 2], [3, 4]]), 0))).toEqual([["1", "0"], ["0", "1"]]);
   });
   it("rejects rectangular input for square-only operations", () => {
     const rectangular = matrixFromNumbers([[1, 2, 3], [4, 5, 6]]);
