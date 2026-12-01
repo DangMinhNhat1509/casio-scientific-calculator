@@ -2,9 +2,7 @@
 
 import { useState } from "react";
 import { type AngleUnit, formatResult } from "@/core/evaluate";
-import { type RectangularCoordinates, type PolarCoordinates, toPolar, toRectangular } from "@/core/modes/coordinates";
-
-type CoordinateOperation = "pol" | "rec";
+import { type CoordinateOperation, type RectangularCoordinates, type PolarCoordinates, toPolar, toRectangular } from "@/core/modes/coordinates";
 export default function CoordinateConversionPanel({
   initialOperation,
   angleUnit,
