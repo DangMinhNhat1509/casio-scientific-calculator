@@ -47,4 +47,4 @@ npm run build
 - Treat the official manual as the specification and maintain regression tests for every implemented behavior.
 - Mark a feature complete only after behavior, numeric edge cases, input, display, tests, dependency audit, and production build all pass.
 
-See [architecture](docs/architecture.md) and [acceptance gates](docs/acceptance.md).
+See [architecture](docs/architecture.md), [acceptance gates](docs/acceptance.md), [keyboard controller status](docs/keyboard-controller.md), and [calculation mode engine status](docs/mode-engine-status.md).
