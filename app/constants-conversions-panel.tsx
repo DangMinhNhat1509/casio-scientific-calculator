@@ -15,13 +15,15 @@ const conversionCategories: ConversionCategory[] = [
   "Length", "Area", "Volume", "Mass", "Velocity", "Pressure", "Energy", "Power", "Temperature",
 ];
 export default function ConstantsConversionsPanel({
+  initialTab,
   onClose,
   onInsert,
 }: {
+  initialTab: DataTab;
   onClose: () => void;
   onInsert: (value: string) => void;
 }) {
-  const [tab, setTab] = useState<DataTab>("constants");
+  const [tab, setTab] = useState<DataTab>(initialTab);
   const [constantCategory, setConstantCategory] = useState<ScientificConstantCategory>("Universal");
   const [search, setSearch] = useState("");
   const [conversionCategory, setConversionCategory] = useState<ConversionCategory>("Length");
