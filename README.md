@@ -13,7 +13,7 @@ An independent browser-based scientific calculator project using the Casio fx-58
 - A calculation router that uses exact arithmetic for supported expressions and falls back to the initial scientific evaluator for trigonometry and logarithms.
 - Initial regression coverage for parser rules, exact fractions, decimal inputs, DEG/RAD trigonometry, factorial, and error cases.
 
-This is not full fx-580VN X parity. The keypad layout, SHIFT/ALPHA behavior, display formatting, numerical range, and advanced modes still require implementation and validation against the official manual and reference hardware.
+This is not full fx-580VN X parity. The current keyboard milestone now includes modifier-state handling and cursor-aware linear editing, but the full per-key SHIFT/ALPHA map, structural MathI/MathO editing, display formatting, numerical range, and advanced modes still require implementation and validation against the official manual and reference hardware. See [keyboard controller status](docs/keyboard-controller.md) for the implemented behavior and explicit gaps.
 
 ## Run locally
 
