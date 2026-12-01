@@ -1,0 +1,29 @@
+import { describe, expect, it } from "vitest";
+import {
+  binomialCdf, binomialPmf, inverseNormal, normalCdf, normalPdf,
+  poissonCdf, poissonPmf,
+} from "./distribution";
+
+describe("fx-580VN X distribution engine", () => {
+  it("calculates normal density and interval probability", () => {
+    expect(normalPdf(0)).toBeCloseTo(0.39894228, 7);
+    expect(normalCdf(-1.96, 1.96)).toBeCloseTo(0.95, 3);
+  });
+  it("calculates inverse normal quantiles", () => {
+    expect(inverseNormal(0.5)).toBeCloseTo(0, 8);
+    expect(inverseNormal(0.975)).toBeCloseTo(1.95996, 4);
+  });
+  it("calculates binomial probability and cumulative probability", () => {
+    expect(binomialPmf(5, 0.5, 2)).toBeCloseTo(0.3125);
+    expect(binomialCdf(5, 0.5, 2)).toBeCloseTo(0.5);
+  });
+  it("calculates Poisson probability and cumulative probability", () => {
+    expect(poissonPmf(2, 2)).toBeCloseTo(0.270670566);
+    expect(poissonCdf(2, 2)).toBeCloseTo(0.676676416);
+  });
+  it("rejects invalid distribution parameters", () => {
+    expect(() => normalPdf(0, 0, 0)).toThrow("Math ERROR");
+    expect(() => inverseNormal(1)).toThrow("Math ERROR");
+    expect(() => binomialPmf(5, 1.5, 2)).toThrow("Math ERROR");
+  });
+});
