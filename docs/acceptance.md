@@ -34,7 +34,7 @@ A feature is accepted only when all relevant gates pass.
 - Rec(√2, 45°) returns x = 1 and y = 1; results can be stored in variables X and Y.
 - 2.255° converts to 2° 15′ 18.00″.
 - 2° 15′ 18″ converts to 2.255°; negative sub-degree angles retain their sign.
-- S⇔D: 1/2 toggles to 0.5; 0.125 toggles to 1/8; 1/3 toggles to 0.3333333333 and does not convert to an oversized fraction.
+- S⇔D: 1/2 toggles to 0.5; 0.125 toggles to 1/8; 1/3 toggles to 0.333333333333 and does not convert to an oversized fraction.
 - The a b/c key inserts a fraction bar into the current expression.
 - ÷R: 5 ÷R 2 returns quotient 2 and remainder 1; E = 2 and F = 1.
 - ÷R: 5.5 ÷R 2 returns quotient 2 and remainder 1.5.
