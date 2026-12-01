@@ -15,7 +15,9 @@ function validate(matrix: Matrix): void {
 function validateSquare(matrix: Matrix): void {
   validate(matrix);
   if (matrix.length !== matrix[0].length) throw new RangeError("Dimension ERROR");
-}\n\nfunction sameShape(a: Matrix, b: Matrix): void {
+}
+
+function sameShape(a: Matrix, b: Matrix): void {
   validate(a); validate(b);
   if (a.length !== b.length || a[0].length !== b[0].length) throw new RangeError("Dimension ERROR");
 }
