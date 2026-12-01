@@ -38,7 +38,7 @@ describe("fx-580VN X calculation foundation", () => {
     expect(() => evaluateExpression("sinh(230.2585093)")).toThrow("Math ERROR");
     expect(() => evaluateExpression("acosh(0.999)")).toThrow("Math ERROR");
     expect(() => evaluateExpression("atanh(0.99999999995)")).toThrow("Math ERROR");
-    expect(evaluateExpression("atanh(0.9999999999)")).toBeFinite();
+    expect(Number.isFinite(evaluateExpression("atanh(0.9999999999)"))).toBe(true);
   });
   it("evaluates hyperbolic and inverse-hyperbolic functions", () => {
     expect(evaluateExpression("sinh(0)")).toBe(0);
