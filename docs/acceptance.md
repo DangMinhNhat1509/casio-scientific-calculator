@@ -37,6 +37,8 @@ A feature is accepted only when all relevant gates pass.
 - ÷R: 5 ÷R 2 returns quotient 2 and remainder 1; E = 2 and F = 1.
 - ÷R: 5.5 ÷R 2 returns quotient 2 and remainder 1.5.
 - ÷R: exact divisions, negative operands, zero quotient and out-of-range operands fall back to ordinary division; division by zero returns Math ERROR.
+- SOLVE: f(x) = x² − 2 with initial guess 1.5 converges to √2 within 1e−9 and stores the root in X.
+- SOLVE: f(x) = sin(x), DEG, initial guess 3 converges to 0.
 - CALC: for 3A + B, A = 5 and B = 10 returns 25; changing A = 10 and B = 20 returns 50.
 - CALC: for 2x + 3y, x = 5 and y = 10 returns 40; values are persisted to variable memory.
 - Variable extraction does not confuse lowercase e, function names or scientific notation such as 1E−3 with the uppercase E variable.
