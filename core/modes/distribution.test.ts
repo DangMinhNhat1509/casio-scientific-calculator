@@ -20,6 +20,8 @@ describe("fx-580VN X distribution engine", () => {
   it("calculates Poisson probability and cumulative probability", () => {
     expect(poissonPmf(2, 2)).toBeCloseTo(0.270670566);
     expect(poissonCdf(2, 2)).toBeCloseTo(0.676676416);
+    expect(poissonPmf(0, 0)).toBe(1);
+    expect(poissonCdf(0, 4)).toBe(1);
   });
   it("rejects invalid distribution parameters", () => {
     expect(() => normalPdf(0, 0, 0)).toThrow("Math ERROR");
