@@ -24,7 +24,12 @@ export function calculateExpression(source: string, angleUnit: AngleUnit = "DEG"
     return exact.toFractionString();
   } catch (error) {
     if (isUnsupportedExactOperation(error)) {
-      return formatResult(evaluateExpression(source, angleUnit, Object.fromEntries(Object.entries(variables).map(([name, value]) => [name, value.toNumber()]))));
+      try {
+        return formatResult(evaluateExpression(source, angleUnit, Object.fromEntries(Object.entries(variables).map(([name, value]) => [name, value.toNumber()]))));
+      } catch (fallbackError) {
+        if (fallbackError instanceof Error && fallbackError.message === "Syntax ERROR") throw new Error("Math ERROR");
+        throw fallbackError;
+      }
     }
     if (error instanceof RangeError && error.message === "Division by zero") {
       throw new Error("Math ERROR");
