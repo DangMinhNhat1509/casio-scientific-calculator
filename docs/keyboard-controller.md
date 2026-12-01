@@ -27,6 +27,7 @@ References:
 - SHIFT + ( opens Pol; SHIFT + ) opens Rec. Converted results can be stored into variables X and Y.
 - The °′″ key opens the decimal/sexagesimal conversion panel; ESC closes it.
 - SHIFT + 7 opens CONST (47 scientific constants); SHIFT + 8 opens CONV (40 measurement conversion commands).
+- CALC opens the variable-substitution dialog for the current expression; values are saved into variable memory.
 
 ## Explicitly not complete
 

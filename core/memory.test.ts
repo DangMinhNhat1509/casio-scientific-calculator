@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   EMPTY_MEMORY,
+  extractExpressionVariables,
   parseMemoryValue,
   storeMemoryValue,
   toExactMemory,
@@ -20,6 +21,13 @@ describe("calculator variable memory", () => {
     expect(values.ans.toFractionString()).toBe("9");
     expect(values.preans.toFractionString()).toBe("8");
     expect(values.z.toFractionString()).toBe("0");
+  });
+
+  it("extracts only calculator variables from expressions", () => {
+    expect(extractExpressionVariables("3A+B+sin(x)+sqrt(y)+M")).toEqual(["a", "b", "x", "y", "m"]);
+    expect(extractExpressionVariables("1E-3 + e + pi + cos(z)")).toEqual(["z"]);
+    expect(extractExpressionVariables("E + 1E-3 + F")).toEqual(["e", "f"]);
+    expect(extractExpressionVariables("Ans + PreAns + log(10)")).toEqual([]);
   });
 
   it("stores a variable without changing other values", () => {
