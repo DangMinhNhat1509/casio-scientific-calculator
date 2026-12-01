@@ -18,6 +18,8 @@ A feature is accepted only when all relevant gates pass.
 - sin(30) in DEG = 0.5
 - sin(π/6) in RAD = 0.5
 - 5! = 120; 10P3 = 720; 10C3 = 120
+- Ran# returns a decimal from 0.000 to 0.999; RanInt#(1,6) returns an integer in the inclusive range.
+- Rnd(10/3) rounds to 10 significant digits under the default Norm format; Int(−7/3) = −2 and Intg(−7/3) = −3.
 - division by zero and invalid domains return mapped calculator errors
 - malformed expressions never crash the app
 
