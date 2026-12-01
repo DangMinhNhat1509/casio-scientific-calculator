@@ -28,6 +28,7 @@ import { type CalculusOperation } from "@/core/modes/calculus";
 import { EMPTY_MEMORY, MEMORY_VARIABLES, MemoryState, storeMemoryValue, toExactMemory } from "@/core/memory";
 import {
   INITIAL_KEYBOARD_MODIFIERS,
+  hyperbolicFunctionFor,
   pressModifier,
   resolveKeyFunction,
 } from "@/core/keyboard/controller";
