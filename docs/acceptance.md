@@ -28,6 +28,13 @@ A feature is accepted only when all relevant gates pass.
 - Vector: [3, 4] magnitude = 5, unit vector = [0.6, 0.8], angle to [4, -3] = 90°; RAD mode returns π/2.
 - Vector: mismatched dimensions, 2D cross product and zero-vector normalization return mapped calculator errors.
 
+## Statistics regression examples
+- 1-Variable: enter values 1, 2, 3, 4, 5 with Freq 1; n = 5, Σx = 15, x̄ = 3.
+- Frequency weighting: [1, 2, 3] with Freq [2, 1, 2] must match repeated data [1, 1, 2, 3, 3].
+- Linear regression: x = [1, 2, 3, 4], y = [3, 5, 7, 9]; a = 1, b = 2, r = 1.
+- Regression prediction: x = 5 gives ŷ = 11; y = 11 gives x̂ = 5.
+- Empty data, mismatched x/y rows, negative/non-integer frequencies and zero total frequency return Data ERROR.
+
 ## Base-N regression examples
 - DEC 30 converts to BIN 11110, OCT 36 and HEX 1E.
 - HEX 1F + 1 = 20; OCT 7 + 1 = 10; BIN 1 + 1 = 10.
