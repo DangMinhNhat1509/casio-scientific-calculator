@@ -8,6 +8,12 @@ import {
   pressModifier,
   resolveKeyFunction,
 } from "@/core/keyboard/controller";
+import {
+  deleteAtCursor,
+  deleteBeforeCursor,
+  insertAtCursor,
+  moveCursor,
+} from "@/core/keyboard/editor";
 
 const keyRows = [
   [{ label: "SHIFT", kind: "shift" }, { label: "ALPHA", kind: "alpha" }, { label: "MENU", kind: "function" }, { label: "ON", kind: "power" }],
@@ -23,6 +29,7 @@ const keyRows = [
 type Key = { label: string; kind: string };
 export default function Home() {
   const [expression, setExpression] = useState("");
+  const [cursorPosition, setCursorPosition] = useState(0);
   const [result, setResult] = useState("0");
   const [angle, setAngle] = useState<AngleUnit>("DEG");
   const [error, setError] = useState("");
@@ -39,8 +46,19 @@ export default function Home() {
     const resolved = resolveKeyFunction({ primary: key.label }, modifiers);
     const k = resolved.value;
     setModifiers(resolved.modifiers);
-    if (k === "AC") { setExpression(""); setResult("0"); setError(""); setJustEvaluated(false); return; }
-    if (k === "DEL") { setExpression(v => v.slice(0, -1)); setError(""); return; }
+    if (k === "AC") { setExpression(""); setCursorPosition(0); setResult("0"); setError(""); setJustEvaluated(false); return; }
+    if (k === "DEL") {
+      const edited = deleteBeforeCursor(expression, cursorPosition);
+      setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); return;
+    }
+    if (k === "DELETE") {
+      const edited = deleteAtCursor(expression, cursorPosition);
+      setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); return;
+    }
+    if (k === "←" || k === "→") {
+      setCursorPosition(moveCursor(expression, cursorPosition, k === "←" ? "left" : "right"));
+      return;
+    }
     if (k === "=") {
       try {
         const formatted = calculateExpression(expression, angle);
@@ -51,7 +69,7 @@ export default function Home() {
     }
     if (k === "ON") { setExpression(""); setResult("0"); setError(""); return; }
     if (k === "DEG/RAD") { setAngle(v => v === "DEG" ? "RAD" : "DEG"); return; }
-    if (k === "↑" || k === "↓" || k === "←" || k === "→" || k === "MENU" || k === "OPTN" || k === "hyp" || k === "STO" || k === "°′″" || k === "∫") return;
+    if (k === "↑" || k === "↓" || k === "MENU" || k === "OPTN" || k === "hyp" || k === "STO" || k === "°′″" || k === "∫") return;
     let insert = k;
     if (k === "×") insert = "*";
     if (k === "÷") insert = "/";
@@ -63,8 +81,9 @@ export default function Home() {
     if (k === "Ans") insert = result;
     if (k === "sin" || k === "cos" || k === "tan" || k === "log" || k === "ln") insert = k + "(";
     if (k === "(-)") insert = "-";
-    if (justEvaluated && /^[0-9.]$/.test(k)) setExpression("");
-    setExpression(v => v + insert); setError(""); setJustEvaluated(false);
+    const insertionPoint = justEvaluated && /^[0-9.]$/.test(k) ? 0 : cursorPosition;
+    const edited = insertAtCursor(justEvaluated && /^[0-9.]$/.test(k) ? "" : expression, insertionPoint, insert);
+    setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setJustEvaluated(false);
 
   }, [angle, expression, result, modifiers, justEvaluated]);
 
@@ -74,6 +93,9 @@ export default function Home() {
       if (event.key === "Alt") { event.preventDefault(); press({ label: "ALPHA", kind: "alpha" }); return; }
       if (event.key === "Enter" || event.key === "=") { event.preventDefault(); press({ label: "=" , kind: "equals" }); }
       else if (event.key === "Backspace") press({ label: "DEL", kind: "utility" });
+      else if (event.key === "Delete") press({ label: "DELETE", kind: "utility" });
+      else if (event.key === "ArrowLeft") press({ label: "←", kind: "nav" });
+      else if (event.key === "ArrowRight") press({ label: "→", kind: "nav" });
       else if (event.key === "Escape") press({ label: "AC", kind: "utility" });
       else if (/^[0-9.+\-*/^()]$/.test(event.key)) press({ label: event.key, kind: "number" });
     };
@@ -88,7 +110,7 @@ export default function Home() {
         <div className="model-line"><span>CASIO</span><b>fx-580VN X</b><small>CLASSWIZ</small></div>
         <div className="display-frame">
           <div className="display-status"><span>{angle === "DEG" ? "D" : "R"}</span><span>{shift ? "SHIFT" : modifiers.alpha ? (modifiers.alphaLock ? "A-LOCK" : "ALPHA") : ""}</span><span>Math</span></div>
-          <div className="expression">{expression || " "}<i className="cursor"/></div>
+          <div className="expression">{expression.slice(0, cursorPosition) || (expression.length === 0 ? " " : "")}<i className="cursor"/>{expression.slice(cursorPosition)}</div>
           <div className="result-line">{error ? <span className="error">{error}</span> : result}</div>
         </div>
         <div className="keypad">
@@ -98,7 +120,7 @@ export default function Home() {
       </div>
       <aside className="side-panel">
         <div className="panel-heading"><div><span className="eyebrow">WORKSPACE</span><h1>Lịch sử tính toán</h1></div><button className="clear-history" onClick={() => setHistory([])}>Xóa</button></div>
-        {history.length ? <ol className="history-list">{history.map((item, i) => <li key={i}><button onClick={() => { setExpression(item.split(" = ")[0]); setError(""); }}><span>{item.split(" = ")[0]}</span><strong>{item.split(" = ")[1]}</strong></button></li>)}</ol> : <div className="empty-history"><div className="history-icon">↶</div><strong>Chưa có phép tính</strong><p>Các phép tính gần đây sẽ xuất hiện ở đây.</p></div>}
+        {history.length ? <ol className="history-list">{history.map((item, i) => <li key={i}><button onClick={() => { const recalled = item.split(" = ")[0]; setExpression(recalled); setCursorPosition(recalled.length); setError(""); }}><span>{item.split(" = ")[0]}</span><strong>{item.split(" = ")[1]}</strong></button></li>)}</ol> : <div className="empty-history"><div className="history-icon">↶</div><strong>Chưa có phép tính</strong><p>Các phép tính gần đây sẽ xuất hiện ở đây.</p></div>}
         <div className="panel-note"><span className="note-dot"/> Bản nền tảng đang phát triển</div>
       </aside>
     </section>
