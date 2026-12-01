@@ -3,6 +3,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { AngleUnit } from "@/core/evaluate";
 import { calculateExpression } from "@/core/evaluator/calculate";
+import {
+  INITIAL_KEYBOARD_MODIFIERS,
+  pressModifier,
+  resolveKeyFunction,
+} from "@/core/keyboard/controller";
 
 const keyRows = [
   [{ label: "SHIFT", kind: "shift" }, { label: "ALPHA", kind: "alpha" }, { label: "MENU", kind: "function" }, { label: "ON", kind: "power" }],
@@ -21,13 +26,19 @@ export default function Home() {
   const [result, setResult] = useState("0");
   const [angle, setAngle] = useState<AngleUnit>("DEG");
   const [error, setError] = useState("");
-  const [shift, setShift] = useState(false);
+  const [modifiers, setModifiers] = useState(INITIAL_KEYBOARD_MODIFIERS);
+  const shift = modifiers.shift;
   const [history, setHistory] = useState<string[]>([]);
   const [justEvaluated, setJustEvaluated] = useState(false);
 
   const press = useCallback((key: Key) => {
-    const k = key.label;
-    if (k === "SHIFT") { setShift(v => !v); return; }
+    if (key.label === "SHIFT" || key.label === "ALPHA") {
+      setModifiers(current => pressModifier(key.label as "SHIFT" | "ALPHA", current));
+      return;
+    }
+    const resolved = resolveKeyFunction({ primary: key.label }, modifiers);
+    const k = resolved.value;
+    setModifiers(resolved.modifiers);
     if (k === "AC") { setExpression(""); setResult("0"); setError(""); setJustEvaluated(false); return; }
     if (k === "DEL") { setExpression(v => v.slice(0, -1)); setError(""); return; }
     if (k === "=") {
@@ -40,7 +51,7 @@ export default function Home() {
     }
     if (k === "ON") { setExpression(""); setResult("0"); setError(""); return; }
     if (k === "DEG/RAD") { setAngle(v => v === "DEG" ? "RAD" : "DEG"); return; }
-    if (k === "↑" || k === "↓" || k === "←" || k === "→" || k === "MENU" || k === "OPTN" || k === "ALPHA" || k === "hyp" || k === "STO" || k === "°′″" || k === "∫") return;
+    if (k === "↑" || k === "↓" || k === "←" || k === "→" || k === "MENU" || k === "OPTN" || k === "hyp" || k === "STO" || k === "°′″" || k === "∫") return;
     let insert = k;
     if (k === "×") insert = "*";
     if (k === "÷") insert = "/";
@@ -54,11 +65,13 @@ export default function Home() {
     if (k === "(-)") insert = "-";
     if (justEvaluated && /^[0-9.]$/.test(k)) setExpression("");
     setExpression(v => v + insert); setError(""); setJustEvaluated(false);
-    if (shift) setShift(false);
-  }, [angle, expression, result, shift, justEvaluated]);
+
+  }, [angle, expression, result, modifiers, justEvaluated]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Shift") { press({ label: "SHIFT", kind: "shift" }); return; }
+      if (event.key === "Alt") { event.preventDefault(); press({ label: "ALPHA", kind: "alpha" }); return; }
       if (event.key === "Enter" || event.key === "=") { event.preventDefault(); press({ label: "=" , kind: "equals" }); }
       else if (event.key === "Backspace") press({ label: "DEL", kind: "utility" });
       else if (event.key === "Escape") press({ label: "AC", kind: "utility" });
@@ -74,7 +87,7 @@ export default function Home() {
       <div className="calculator" aria-label="Máy tính khoa học fx-580VN X">
         <div className="model-line"><span>CASIO</span><b>fx-580VN X</b><small>CLASSWIZ</small></div>
         <div className="display-frame">
-          <div className="display-status"><span>{angle === "DEG" ? "D" : "R"}</span><span>{shift ? "SHIFT" : ""}</span><span>Math</span></div>
+          <div className="display-status"><span>{angle === "DEG" ? "D" : "R"}</span><span>{shift ? "SHIFT" : modifiers.alpha ? (modifiers.alphaLock ? "A-LOCK" : "ALPHA") : ""}</span><span>Math</span></div>
           <div className="expression">{expression || " "}<i className="cursor"/></div>
           <div className="result-line">{error ? <span className="error">{error}</span> : result}</div>
         </div>
