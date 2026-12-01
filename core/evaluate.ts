@@ -2,7 +2,7 @@ type Token = { kind: "number" | "name" | "operator" | "left" | "right" | "comma"
 export type AngleUnit = "DEG" | "RAD";
 
 const functions: Record<string, (x: number) => number> = {
-  sin: Math.sin, cos: Math.cos, tan: Math.tan,
+  sin: Math.sin, cos: Math.cos, tan: Math.tan,\n  sinh: Math.sinh, cosh: Math.cosh, tanh: Math.tanh,\n  asinh: Math.asinh, acosh: Math.acosh, atanh: Math.atanh,
   asin: Math.asin, acos: Math.acos, atan: Math.atan,
   sqrt: Math.sqrt, cbrt: Math.cbrt, abs: Math.abs,
   log: Math.log10, ln: Math.log, exp: Math.exp
@@ -64,9 +64,24 @@ export function evaluateExpression(source: string, angleUnit: AngleUnit = "DEG",
       if (token.value.toLowerCase() === "e" && token.value === "e") return Math.E;
       const fn = functions[token.value.toLowerCase()];
       if (!fn) throw new Error("Syntax ERROR");
-      let arg: number;
-      if (peek()?.kind === "left") { take(); arg = expression(0); if (take()?.kind !== "right") throw new Error("Syntax ERROR"); }
-      else arg = primary();
+      const args: number[] = [];
+      if (peek()?.kind === "left") {
+        take();
+        args.push(expression(0));
+        while (peek()?.kind === "comma") {
+          take();
+          args.push(expression(0));
+        }
+        if (take()?.kind !== "right") throw new Error("Syntax ERROR");
+      } else {
+        args.push(primary());
+      }
+      if (token.value.toLowerCase() === "log" && args.length === 2) {
+        if (args[0] <= 0 || args[1] <= 0 || args[1] === 1) throw new Error("Math ERROR");
+        return Math.log(args[0]) / Math.log(args[1]);
+      }
+      if (args.length !== 1) throw new Error("Syntax ERROR");
+      let arg = args[0];
       if (["sin", "cos", "tan"].includes(token.value.toLowerCase())) arg = toRadians(arg);
       const result = fn(arg);
       return ["asin", "acos", "atan"].includes(token.value.toLowerCase()) ? fromRadians(result) : result;
