@@ -14,6 +14,7 @@ import VectorWorkspace from "@/app/vector-workspace";
 import VerifyWorkspace from "@/app/verify-workspace";
 import { AngleUnit } from "@/core/evaluate";
 import { calculateExpression } from "@/core/evaluator/calculate";
+import { primeFactorization } from "@/core/prime-factorization";
 import { EMPTY_MEMORY, MEMORY_VARIABLES, MemoryState, storeMemoryValue, toExactMemory } from "@/core/memory";
 import {
   INITIAL_KEYBOARD_MODIFIERS,
@@ -27,7 +28,7 @@ import {
   moveCursor,
 } from "@/core/keyboard/editor";
 
-const keyRows = [
+const keyRows: Key[][] = [
   [
     { label: "SHIFT", kind: "shift" }, { label: "ALPHA", kind: "alpha" },
     { label: "↑", kind: "nav" }, { label: "←", kind: "nav" },
@@ -71,7 +72,7 @@ const keyRows = [
   [
     { label: "0", kind: "number", alpha: "M", shift: "Rnd" }, { label: ".", kind: "number", shift: "Ran#", alpha: "RanInt#" },
     { label: "×10ˣ", kind: "function" }, { label: "Ans", kind: "function" },
-    { label: "=", kind: "equals" }
+    { label: "=", kind: "equals", shift: "FACT" }
   ]
 ];
 
@@ -91,6 +92,7 @@ export default function Home() {
   const [storeArmed, setStoreArmed] = useState(false);
   const [memoryReady, setMemoryReady] = useState(false);
   const [justEvaluated, setJustEvaluated] = useState(false);
+  const [factorizationValue, setFactorizationValue] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [mode, setMode] = useState<"Calculate" | "Base-N" | "Complex" | "Distribution" | "Equation" | "Inequality" | "Matrix" | "Statistics" | "Table" | "Vector" | "Verify" | "Ratio">("Calculate");
 
@@ -129,20 +131,36 @@ export default function Home() {
       } catch { setError("Math ERROR"); }
       return;
     }
-    if (k === "AC") { setExpression(""); setCursorPosition(0); setResult("0"); setError(""); setJustEvaluated(false); return; }
+    if (k === "AC") { setExpression(""); setCursorPosition(0); setResult("0"); setError(""); setJustEvaluated(false); setFactorizationValue(null); return; }
     if (k === "DEL") {
       const edited = deleteBeforeCursor(expression, cursorPosition);
-      setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); return;
+      setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setFactorizationValue(null); return;
     }
     if (k === "DELETE") {
       const edited = deleteAtCursor(expression, cursorPosition);
-      setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); return;
+      setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setFactorizationValue(null); return;
     }
     if (k === "←" || k === "→") {
       setCursorPosition(moveCursor(expression, cursorPosition, k === "←" ? "left" : "right"));
       return;
     }
+    if (k === "FACT") {
+      if (factorizationValue !== null) {
+        setResult(factorizationValue); setFactorizationValue(null); setError(""); return;
+      }
+      try {
+        const raw = calculateExpression(expression, angle, toExactMemory(memory, answerMemory, previousAnswer));
+        const formatted = primeFactorization(BigInt(raw));
+        setFactorizationValue(raw); setResult(formatted); setError(""); setJustEvaluated(true);
+      } catch (cause) {
+        setError("Math ERROR");
+      }
+      return;
+    }
     if (k === "=") {
+      if (factorizationValue !== null) {
+        setResult(factorizationValue); setFactorizationValue(null); setError(""); return;
+      }
       try {
         const formatted = calculateExpression(expression, angle, toExactMemory(memory, answerMemory, previousAnswer));
         setPreviousAnswer(answerMemory); setAnswerMemory(formatted);
@@ -151,7 +169,7 @@ export default function Home() {
       } catch (e) { setError(e instanceof Error ? e.message : "Math ERROR"); }
       return;
     }
-    if (k === "ON") { setExpression(""); setCursorPosition(0); setResult("0"); setError(""); setJustEvaluated(false); return; }
+    if (k === "ON") { setExpression(""); setCursorPosition(0); setResult("0"); setError(""); setJustEvaluated(false); setFactorizationValue(null); return; }
     if (k === "DEG/RAD") { setAngle(v => v === "DEG" ? "RAD" : "DEG"); return; }
     if (k === "MENU") { setMenuOpen(true); return; }
     if (k === "↑" || k === "↓" || k === "OPTN" || k === "hyp" || k === "ENG" || k === "S⇔D" || k === "a b/c" || k === "°′″" || k === "∫" || k === "CALC") return;
@@ -174,9 +192,9 @@ export default function Home() {
     if (k === "(-)") insert = "-";
     const insertionPoint = justEvaluated && /^[0-9.]$/.test(k) ? 0 : cursorPosition;
     const edited = insertAtCursor(justEvaluated && /^[0-9.]$/.test(k) ? "" : expression, insertionPoint, insert);
-    setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setJustEvaluated(false);
+    setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setJustEvaluated(false); setFactorizationValue(null);
 
-  }, [angle, expression, result, modifiers, justEvaluated, memory, answerMemory, previousAnswer, storeArmed, cursorPosition, menuOpen]);
+  }, [angle, expression, result, modifiers, justEvaluated, memory, answerMemory, previousAnswer, storeArmed, cursorPosition, menuOpen, factorizationValue]);
 
 
   useEffect(() => {
@@ -245,7 +263,7 @@ export default function Home() {
           <div className="result-line">{error ? <span className="error">{error}</span> : result}</div>
         </div>
         <div className="keypad">
-          {keyRows.map((row, ri) => <div className={`key-row key-row-${row.length}`} key={ri}>{row.map((key, ki) => <button key={ri + "-" + ki} className={`key key-${key.kind} ${(key.label === "SHIFT" && shift) || (key.label === "ALPHA" && modifiers.alpha) ? "active" : ""}`} onClick={() => press(key)}>{key.label}</button>)}</div>)}
+          {keyRows.map((row, ri) => <div className={`key-row key-row-${row.length}`} key={ri}>{row.map((key, ki) => <button key={ri + "-" + ki} className={`key key-${key.kind} ${(key.label === "SHIFT" && shift) || (key.label === "ALPHA" && modifiers.alpha) ? "active" : ""}`} onClick={() => press(key)}>{key.shift && <small className="key-shift-label">{key.shift}</small>}{key.alpha && <small className="key-alpha-label">{key.alpha}</small>}<span className="key-primary">{key.label}</span></button>)}</div>)}
         </div>
         <div className="calculator-foot"><span>Natural-V.P.A.M.</span><span>2nd edition</span></div>
       </div>

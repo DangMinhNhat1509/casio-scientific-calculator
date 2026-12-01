@@ -22,6 +22,9 @@ A feature is accepted only when all relevant gates pass.
 - 2% = 0.02; 150 × 20% = 30; 660 ÷ 880% = 75.
 - 2500 + 2500 × 15% = 2875; percentage calculations retain exact rational arithmetic.
 - Rnd(10/3) rounds to 10 significant digits under the default Norm format; Int(−7/3) = −2 and Intg(−7/3) = −3.
+- Prime factorization: 1014 → 2 × 3 × 13².
+- Prime factorization: 4104676 → 2² × (1026169), preserving the fx-580VN X residual-factor display limit.
+- Prime factorization accepts positive integers up to 9,999,999,999; zero, negative, decimal and larger inputs return Math ERROR.
 - division by zero and invalid domains return mapped calculator errors
 - malformed expressions never crash the app
 
