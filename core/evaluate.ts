@@ -31,7 +31,7 @@ function tokenize(source: string): Token[] {
   for (let j = 0; j < tokens.length; j++) {
     const a = tokens[j], b = tokens[j + 1];
     expanded.push(a);
-    if (b && (a.kind === "number" || a.kind === "name" || a.kind === "right" || (a.kind === "operator" && a.value === "!")) &&
+    if (b && (a.kind === "number" || (a.kind === "name" && !Object.prototype.hasOwnProperty.call(functions, a.value)) || a.kind === "right" || (a.kind === "operator" && a.value === "!")) &&
       (b.kind === "number" || b.kind === "name" || b.kind === "left")) expanded.push({ kind: "operator", value: "*" });
   }
   return expanded;
