@@ -167,6 +167,7 @@ export default function Home() {
     if (k === "10^") insert = "10^";
     if (k === "exp" || k === "asin" || k === "acos" || k === "atan" || k === "cbrt") insert = k + "(";
     if (k === "Ans") insert = "ans";
+    if (k === "%") insert = "%";
     if (k === "RanInt#") insert = "RanInt#(";
     if (k === "Rnd") insert = "Rnd(";
     if (k === "sin" || k === "cos" || k === "tan" || k === "log" || k === "ln") insert = k + "(";
