@@ -10,6 +10,11 @@ describe("fx-580VN X verify mode engine", () => {
     expect(verifyComparison("3", "≤", "3")).toBe(true);
     expect(verifyComparison("4", "≥", "3")).toBe(true);
   });
+  it("returns false when a comparison is not satisfied", () => {
+    expect(verifyComparison("2+3", "=", "6")).toBe(false);
+    expect(verifyComparison("2", ">=", "3")).toBe(false);
+    expect(verifyComparison("1/3", "=", "2/6")).toBe(true);
+  });
   it("parses complete verification expressions", () => {
     expect(parseAndVerify("2+3=5")).toBe(true);
     expect(parseAndVerify("sin(30)>0", "DEG")).toBe(true);
