@@ -24,6 +24,17 @@ describe("exact arithmetic parser and AST evaluator", () => {
     expect(evaluateExactArithmetic("2(3+4)").toFractionString()).toBe("14");
     expect(evaluateExactArithmetic("5!").toFractionString()).toBe("120");
   });
+  it("evaluates exact square roots and absolute values", () => {
+    expect(evaluateExactArithmetic("sqrt(81/16)").toFractionString()).toBe("9/4");
+    expect(evaluateExactArithmetic("abs(-3/2)").toFractionString()).toBe("3/2");
+  });
+  it("evaluates permutations and combinations exactly", () => {
+    expect(evaluateExactArithmetic("nPr(10,3)").toFractionString()).toBe("720");
+    expect(evaluateExactArithmetic("nCr(10,3)").toFractionString()).toBe("120");
+  });
+  it("rejects invalid combination arguments", () => {
+    expect(() => evaluateExactArithmetic("nCr(5,7)")).toThrow("Math ERROR");
+  });
   it("exposes an AST rather than evaluating source code", () => {
     expect(parseExpression("1+2").type).toBe("binary");
   });
