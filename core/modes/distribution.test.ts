@@ -16,12 +16,17 @@ describe("fx-580VN X distribution engine", () => {
   it("calculates binomial probability and cumulative probability", () => {
     expect(binomialPmf(5, 0.5, 2)).toBeCloseTo(0.3125);
     expect(binomialCdf(5, 0.5, 2)).toBeCloseTo(0.5);
+    expect(binomialPmf(15, 0.6, 10)).toBeCloseTo(0.18594, 5);
+    expect(binomialCdf(15, 0.6, 14)).toBeCloseTo(0.99952982, 7);
+    expect(binomialPmf(1000, 0.5, 500)).toBeGreaterThan(0);
   });
   it("calculates Poisson probability and cumulative probability", () => {
     expect(poissonPmf(2, 2)).toBeCloseTo(0.270670566);
     expect(poissonCdf(2, 2)).toBeCloseTo(0.676676416);
     expect(poissonPmf(0, 0)).toBe(1);
     expect(poissonCdf(0, 4)).toBe(1);
+    expect(poissonPmf(0, 1)).toBe(0);
+    expect(poissonPmf(200, 200)).toBeGreaterThan(0);
   });
   it("rejects invalid distribution parameters", () => {
     expect(() => normalPdf(0, 0, 0)).toThrow("Math ERROR");
