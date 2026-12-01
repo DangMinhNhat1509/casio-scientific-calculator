@@ -28,6 +28,12 @@ A feature is accepted only when all relevant gates pass.
 - Vector: [3, 4] magnitude = 5, unit vector = [0.6, 0.8], angle to [4, -3] = 90°; RAD mode returns π/2.
 - Vector: mismatched dimensions, 2D cross product and zero-vector normalization return mapped calculator errors.
 
+## Table regression examples
+- f(x) = x² + 1, start = −2, end = 2, step = 1 produces x = −2, −1, 0, 1, 2 and f(x) = 5, 2, 1, 2, 5.
+- f(x) = sin(x), g(x) = cos(x), 0 to 90 step 45 in DEG produces (0,0), (0.707106781187,0.707106781187), (1,0).
+- Negative step works only when start > end; zero step, wrong direction and more than 200 rows return range errors.
+- Invalid f(x) or g(x) expressions return calculator errors without crashing the editor.
+
 ## Distribution regression examples
 - Normal PD: x = 36, σ = 2, μ = 35 gives approximately 0.1760326634.
 - Normal CD: P(−1.96 ≤ X ≤ 1.96) for standard normal is approximately 0.95.
