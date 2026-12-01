@@ -23,12 +23,16 @@ export function parseBaseValue(source: string, base: NumericBase): bigint {
   validateBase(base);
   const input = source.trim();
   const explicitNegative = input.startsWith("-");
-  const text = input.replace(/^[+-]/, "").replace(/^0[xob]/i, "");
+  const unsignedInput = input.replace(/^[+-]/, "");
+  const prefix = /^0([xob])/i.exec(unsignedInput)?.[1]?.toLowerCase();
+  const expectedPrefix = base === 16 ? "x" : base === 2 ? "b" : base === 8 ? "o" : undefined;
+  if (prefix && prefix !== expectedPrefix) throw new RangeError("Syntax ERROR");
+  const text = prefix ? unsignedInput.slice(2) : unsignedInput;
   if (!text || !/^[0-9a-f]+$/i.test(text)) throw new RangeError("Syntax ERROR");
   let result = 0n;
   for (const character of text.toLowerCase()) {
     const digit = BigInt(parseInt(character, 16));
-    if (digit >= BigInt(base)) throw new RangeError("Math ERROR");
+    if (digit >= BigInt(base)) throw new RangeError("Syntax ERROR");
     result = result * BigInt(base) + digit;
   }
   if (explicitNegative) result = -result;
