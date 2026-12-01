@@ -28,7 +28,7 @@ import {
   moveCursor,
 } from "@/core/keyboard/editor";
 
-const keyRows = [
+const keyRows: Key[][] = [
   [
     { label: "SHIFT", kind: "shift" }, { label: "ALPHA", kind: "alpha" },
     { label: "↑", kind: "nav" }, { label: "←", kind: "nav" },
