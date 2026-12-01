@@ -43,6 +43,18 @@ describe("integrated calculator result formatting", () => {
   it("maps unknown variables to a calculator error", () => {
     expect(() => calculateExpression("a+1")).toThrow("Math ERROR");
   });
+  it("supports exact integer utilities and number theory", () => {
+    expect(calculateExpression("gcd(84,30)")).toBe("6");
+    expect(calculateExpression("lcm(12,18)")).toBe("36");
+    expect(calculateExpression("mod(-7,4)")).toBe("1");
+    expect(calculateExpression("int(-7/3)")).toBe("-2");
+    expect(calculateExpression("intg(-7/3)")).toBe("-3");
+  });
+  it("supports arbitrary-base logarithms and hyperbolic functions", () => {
+    expect(Number(calculateExpression("log(8,2)"))).toBeCloseTo(3);
+    expect(Number(calculateExpression("sinh(0)"))).toBe(0);
+    expect(Number(calculateExpression("atanh(0.5)"))).toBeCloseTo(Math.atanh(0.5));
+  });
   it("maps invalid combinations to calculator math error", () => {
     expect(() => calculateExpression("nCr(5,7)")).toThrow("Math ERROR");
   });
