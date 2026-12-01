@@ -136,7 +136,9 @@ export default function Home() {
     if (k === "x²") insert = "^2";
     if (k === "x⁻¹") insert = "^-1";
     if (k === "x^□") insert = "^";
-    if (k === "×10ˣ") insert = "*10^";\n    if (k === "10^") insert = "10^";\n    if (k === "exp" || k === "asin" || k === "acos" || k === "atan" || k === "cbrt") insert = k + "(";
+    if (k === "×10ˣ") insert = "*10^";
+    if (k === "10^") insert = "10^";
+    if (k === "exp" || k === "asin" || k === "acos" || k === "atan" || k === "cbrt") insert = k + "(";
     if (k === "Ans") insert = "ans";
     if (k === "sin" || k === "cos" || k === "tan" || k === "log" || k === "ln") insert = k + "(";
     if (k === "(-)") insert = "-";
