@@ -305,16 +305,36 @@ export default function Home() {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (functionPanelOpen || coordinatePanelOpen || sexagesimalPanelOpen || constantsPanelOpen || calcPanelOpen || remainderPanelOpen || solvePanelOpen || setupPanelOpen) { if (event.key === "Escape") { setFunctionPanelOpen(false); setCoordinatePanelOpen(false); setSexagesimalPanelOpen(false); setConstantsPanelOpen(false); setCalcPanelOpen(false); setRemainderPanelOpen(false); setSolvePanelOpen(false); setSetupPanelOpen(false); } return; }
+      const hasOpenPanel = functionPanelOpen || coordinatePanelOpen || sexagesimalPanelOpen ||
+        constantsPanelOpen || calcPanelOpen || remainderPanelOpen || solvePanelOpen || setupPanelOpen;
+      if (hasOpenPanel) {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          setFunctionPanelOpen(false); setCoordinatePanelOpen(false); setSexagesimalPanelOpen(false);
+          setConstantsPanelOpen(false); setCalcPanelOpen(false); setRemainderPanelOpen(false);
+          setSolvePanelOpen(false); setSetupPanelOpen(false);
+        }
+        return;
+      }
+      if (menuOpen && event.key === "Escape") {
+        event.preventDefault();
+        setMenuOpen(false);
+        return;
+      }
+      const target = event.target;
+      if (target instanceof HTMLElement) {
+        if (target.isContentEditable || target.closest("input, textarea, select, [role='textbox']")) return;
+        if (event.key === "Enter" && target.closest("button")) return;
+      }
       if (event.key === "Shift") { press({ label: "SHIFT", kind: "shift" }); return; }
       if (event.key === "Alt") { event.preventDefault(); press({ label: "ALPHA", kind: "alpha" }); return; }
-      if (event.key === "Enter" || event.key === "=") { event.preventDefault(); press({ label: "=" , kind: "equals" }); }
-      else if (event.key === "Backspace") press({ label: "DEL", kind: "utility" });
-      else if (event.key === "Delete") press({ label: "DELETE", kind: "utility" });
-      else if (event.key === "ArrowLeft") press({ label: "←", kind: "nav" });
-      else if (event.key === "ArrowRight") press({ label: "→", kind: "nav" });
-      else if (event.key === "Escape") press({ label: "AC", kind: "utility" });
-      else if (/^[0-9.+\-*/^()]$/.test(event.key)) press({ label: event.key, kind: "number" });
+      if (event.key === "Enter" || event.key === "=") { event.preventDefault(); press({ label: "=", kind: "equals" }); }
+      else if (event.key === "Backspace") { event.preventDefault(); press({ label: "DEL", kind: "utility" }); }
+      else if (event.key === "Delete") { event.preventDefault(); press({ label: "DELETE", kind: "utility" }); }
+      else if (event.key === "ArrowLeft") { event.preventDefault(); press({ label: "←", kind: "nav" }); }
+      else if (event.key === "ArrowRight") { event.preventDefault(); press({ label: "→", kind: "nav" }); }
+      else if (event.key === "Escape") { event.preventDefault(); press({ label: "AC", kind: "utility" }); }
+      else if (/^[0-9.+*^()\/-]$/.test(event.key)) press({ label: event.key, kind: "number" });
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
