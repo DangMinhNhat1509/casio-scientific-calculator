@@ -135,7 +135,7 @@ export function evaluateExpression(source: string, angleUnit: AngleUnit = "DEG",
         return Math.floor(Math.random() * (maximum - minimum + 1)) + minimum;
       }
       if (functionName === "log" && args.length === 2) {
-        if (args[0] <= 0 || args[1] <= 0 || args[1] === 1) throw new Error("Math ERROR");
+        if (args[0] <= 0 || args[0] > MAX_CALCULATOR_MAGNITUDE || args[1] <= 0 || args[1] === 1) throw new Error("Math ERROR");
         return Math.log(args[0]) / Math.log(args[1]);
       }
       if (args.length !== 1) throw new Error("Syntax ERROR");
