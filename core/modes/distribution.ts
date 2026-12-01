@@ -4,17 +4,33 @@ function validateProbability(p: number): void {
 function validateCount(n: number, x: number): void {
   if (!Number.isInteger(n) || !Number.isInteger(x) || n < 0 || n > 10000) throw new RangeError("Math ERROR");
 }
-function factorial(n: number): number {
-  let value = 1;
-  for (let i = 2; i <= n; i++) value *= i;
-  return value;
+const logFactorials = [0];
+function logFactorial(n: number): number {
+  for (let i = logFactorials.length; i <= n; i++) logFactorials.push(logFactorials[i - 1] + Math.log(i));
+  return logFactorials[n];
 }
-function combination(n: number, k: number): number {
-  if (k < 0 || k > n) return 0;
-  const r = Math.min(k, n - k);
-  let result = 1;
-  for (let i = 1; i <= r; i++) result = result * (n - r + i) / i;
-  return result;
+function logCombination(n: number, k: number): number {
+  if (k < 0 || k > n) return Number.NEGATIVE_INFINITY;
+  return logFactorial(n) - logFactorial(k) - logFactorial(n - k);
+}
+function logSumExp(values: number[]): number {
+  if (!values.length) return Number.NEGATIVE_INFINITY;
+  const max = Math.max(...values);
+  if (max === Number.NEGATIVE_INFINITY) return max;
+  return max + Math.log(values.reduce((sum, value) => sum + Math.exp(value - max), 0));
+}
+function logBinomialPmf(n: number, probability: number, x: number): number {
+  if (probability === 0) return x === 0 ? 0 : Number.NEGATIVE_INFINITY;
+  if (probability === 1) return x === n ? 0 : Number.NEGATIVE_INFINITY;
+  return logCombination(n, x) + x * Math.log(probability) + (n - x) * Math.log1p(-probability);
+}
+function validatePoisson(lambda: number, x: number): void {
+  if (!Number.isFinite(lambda) || lambda < 0 || lambda > 1_000_000 ||
+    !Number.isInteger(x) || x < 0 || x > 10000) throw new RangeError("Math ERROR");
+}
+function logPoissonPmf(lambda: number, x: number): number {
+  if (lambda === 0) return x === 0 ? 0 : Number.NEGATIVE_INFINITY;
+  return -lambda + x * Math.log(lambda) - logFactorial(x);
 }
 function erf(x: number): number {
   const sign = x < 0 ? -1 : 1;
@@ -24,6 +40,7 @@ function erf(x: number): number {
     0.284496736) * t + 0.254829592) * t;
   return sign * (1 - polynomial * Math.exp(-value * value));
 }
+
 export function normalPdf(x: number, mean = 0, standardDeviation = 1): number {
   if (!Number.isFinite(x) || !Number.isFinite(mean) || !Number.isFinite(standardDeviation) || standardDeviation <= 0) {
     throw new RangeError("Math ERROR");
@@ -67,22 +84,19 @@ export function inverseNormal(probability: number, mean = 0, standardDeviation =
 export function binomialPmf(n: number, probability: number, x: number): number {
   validateCount(n, x); validateProbability(probability);
   if (x < 0 || x > n) return 0;
-  return combination(n, x) * probability ** x * (1 - probability) ** (n - x);
+  return Math.exp(logBinomialPmf(n, probability, x));
 }
 export function binomialCdf(n: number, probability: number, x: number): number {
   validateCount(n, x); validateProbability(probability);
-  let total = 0;
-  for (let k = 0; k <= Math.min(n, x); k++) total += binomialPmf(n, probability, k);
-  return total;
+  if (x < 0) return 0;
+  if (x >= n) return 1;
+  return Math.exp(logSumExp(Array.from({ length: x + 1 }, (_, k) => logBinomialPmf(n, probability, k))));
 }
 export function poissonPmf(lambda: number, x: number): number {
-  if (!Number.isFinite(lambda) || lambda < 0 || !Number.isInteger(x) || x < 0 || x > 170) throw new RangeError("Math ERROR");
-  return Math.exp(-lambda) * lambda ** x / factorial(x);
+  validatePoisson(lambda, x);
+  return Math.exp(logPoissonPmf(lambda, x));
 }
 export function poissonCdf(lambda: number, x: number): number {
-  if (!Number.isInteger(x) || x < 0) throw new RangeError("Math ERROR");
-  if (lambda === 0) return 1;
-  let total = 0;
-  for (let k = 0; k <= x; k++) total += poissonPmf(lambda, k);
-  return total;
+  validatePoisson(lambda, x);
+  return Math.exp(logSumExp(Array.from({ length: x + 1 }, (_, k) => logPoissonPmf(lambda, k))));
 }
