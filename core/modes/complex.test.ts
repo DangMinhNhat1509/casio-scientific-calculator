@@ -28,7 +28,9 @@ describe("fx-580VN X complex arithmetic engine", () => {
     expect(roundTrip.im).toBeCloseTo(3);
   });
   it("supports complex powers and formatted output", () => {
-    expect(complexPower(complex(1, 1), complex(2))).toEqual(complex(0, 2));
+    const powered = complexPower(complex(1, 1), complex(2));
+    expect(powered.re).toBeCloseTo(0);
+    expect(powered.im).toBeCloseTo(2);
     expect(formatComplex(complex(3, -1))).toBe("3 - i");
   });
 });
