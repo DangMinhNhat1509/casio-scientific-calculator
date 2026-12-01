@@ -34,6 +34,10 @@ A feature is accepted only when all relevant gates pass.
 - Rec(√2, 45°) returns x = 1 and y = 1; results can be stored in variables X and Y.
 - 2.255° converts to 2° 15′ 18.00″.
 - 2° 15′ 18″ converts to 2.255°; negative sub-degree angles retain their sign.
+- The scientific constants catalogue contains all 47 fx-580VN X entries, including c₀ = 299792458 and NA = 6.022140857 × 10²³.
+- The metric conversion catalogue contains all 40 commands across Length, Area, Volume, Mass, Velocity, Pressure, Energy, Power and Temperature.
+- 5 cm → in is approximately 1.968503937; 100 g → oz is approximately 3.527396584.
+- −31°C → °F = −23.8°F; 32°F → °C = 0°C.
 - Σ uses integer bounds −1e10 < a ≤ b < 1e10; Π uses 0 ≤ a ≤ b < 1e10. Browser evaluation applies safety iteration caps.
 - division by zero and invalid domains return mapped calculator errors
 - malformed expressions never crash the app
