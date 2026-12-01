@@ -4,12 +4,14 @@ export type ExpressionNode =
   | { type: "literal"; value: Rational }
   | { type: "unary"; operator: "+" | "-"; operand: ExpressionNode }
   | { type: "binary"; operator: "+" | "-" | "*" | "/" | "^"; left: ExpressionNode; right: ExpressionNode }
-  | { type: "factorial"; operand: ExpressionNode };
+  | { type: "factorial"; operand: ExpressionNode }
+  | { type: "call"; name: string; args: ExpressionNode[] };
 
 type Token =
   | { type: "number"; value: string }
+  | { type: "name"; value: string }
   | { type: "operator"; value: string }
-  | { type: "left" | "right"; value: string };
+  | { type: "left" | "right" | "comma"; value: string };
 
 function tokenize(source: string): Token[] {
   const input = source.replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-");
@@ -23,10 +25,17 @@ function tokenize(source: string): Token[] {
       index += number[0].length;
       continue;
     }
+    const name = rest.match(/^[a-zA-Z]+/);
+    if (name) {
+      raw.push({ type: "name", value: name[0].toLowerCase() });
+      index += name[0].length;
+      continue;
+    }
     const character = input[index];
     if ("+-*/^!".includes(character)) raw.push({ type: "operator", value: character });
     else if (character === "(") raw.push({ type: "left", value: character });
     else if (character === ")") raw.push({ type: "right", value: character });
+    else if (character === ",") raw.push({ type: "comma", value: character });
     else if (!/\s/.test(character)) throw new SyntaxError("Syntax ERROR");
     index++;
   }
@@ -38,7 +47,7 @@ function tokenize(source: string): Token[] {
     tokens.push(current);
     const endsValue = current.type === "number" || current.type === "right" ||
       (current.type === "operator" && current.value === "!");
-    const startsValue = next?.type === "number" || next?.type === "left";
+    const startsValue = next?.type === "number" || next?.type === "left" || next?.type === "name";
     if (endsValue && startsValue) tokens.push({ type: "operator", value: "*" });
   }
   return tokens;
@@ -62,6 +71,19 @@ export function parseExpression(source: string): ExpressionNode {
       const value = expression(0);
       if (take()?.type !== "right") throw new SyntaxError("Syntax ERROR");
       return value;
+    }
+    if (token.type === "name" && peek()?.type === "left") {
+      take();
+      const args: ExpressionNode[] = [];
+      if (peek()?.type !== "right") {
+        while (true) {
+          args.push(expression(0));
+          if (peek()?.type !== "comma") break;
+          take();
+        }
+      }
+      if (take()?.type !== "right") throw new SyntaxError("Syntax ERROR");
+      return { type: "call", name: token.value, args };
     }
     throw new SyntaxError("Syntax ERROR");
   }
@@ -104,6 +126,55 @@ function factorial(value: Rational): Rational {
   return new Rational(result);
 }
 
+function integerArgument(value: Rational): bigint {
+  if (value.denominator !== 1n || value.numerator < 0n || value.numerator > 170n) {
+    throw new RangeError("Math ERROR");
+  }
+  return value.numerator;
+}
+
+function integerSquareRoot(value: bigint): bigint {
+  if (value < 0n) throw new RangeError("Math ERROR");
+  if (value < 2n) return value;
+  let previous = value;
+  let current = (previous + 1n) >> 1n;
+  while (current < previous) {
+    previous = current;
+    current = (previous + value / previous) >> 1n;
+  }
+  return previous;
+}
+
+function evaluateCall(name: string, args: Rational[]): Rational {
+  if (name === "abs" && args.length === 1) return args[0].abs();
+  if (name === "sqrt" && args.length === 1) {
+    const value = args[0];
+    if (value.numerator < 0n) throw new RangeError("Math ERROR");
+    const numeratorRoot = integerSquareRoot(value.numerator);
+    const denominatorRoot = integerSquareRoot(value.denominator);
+    if (numeratorRoot * numeratorRoot !== value.numerator ||
+      denominatorRoot * denominatorRoot !== value.denominator) {
+      throw new Error("Unsupported exact operation");
+    }
+    return new Rational(numeratorRoot, denominatorRoot);
+  }
+  if ((name === "npr" || name === "ncr") && args.length === 2) {
+    const n = integerArgument(args[0]);
+    const r = integerArgument(args[1]);
+    if (r > n) throw new RangeError("Math ERROR");
+    if (name === "npr") {
+      let result = 1n;
+      for (let i = 0n; i < r; i++) result *= n - i;
+      return new Rational(result);
+    }
+    const count = r > n - r ? n - r : r;
+    let result = 1n;
+    for (let i = 1n; i <= count; i++) result = (result * (n - count + i)) / i;
+    return new Rational(result);
+  }
+  throw new Error("Unsupported exact operation");
+}
+
 export function evaluateExactNode(node: ExpressionNode): Rational {
   if (node.type === "literal") return node.value;
   if (node.type === "unary") {
@@ -111,6 +182,7 @@ export function evaluateExactNode(node: ExpressionNode): Rational {
     return node.operator === "-" ? value.negate() : value;
   }
   if (node.type === "factorial") return factorial(evaluateExactNode(node.operand));
+  if (node.type === "call") return evaluateCall(node.name, node.args.map(evaluateExactNode));
 
   const left = evaluateExactNode(node.left);
   const right = evaluateExactNode(node.right);
