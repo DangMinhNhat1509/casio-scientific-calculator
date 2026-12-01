@@ -305,10 +305,9 @@ export default function Home() {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      const target = event.target;
-      if (target instanceof HTMLElement &&
-        (target.isContentEditable || target.closest("input, textarea, select, button, [role='textbox']"))) return;
-      if (functionPanelOpen || coordinatePanelOpen || sexagesimalPanelOpen || constantsPanelOpen || calcPanelOpen || remainderPanelOpen || solvePanelOpen || setupPanelOpen) {
+      const hasOpenPanel = functionPanelOpen || coordinatePanelOpen || sexagesimalPanelOpen ||
+        constantsPanelOpen || calcPanelOpen || remainderPanelOpen || solvePanelOpen || setupPanelOpen;
+      if (hasOpenPanel) {
         if (event.key === "Escape") {
           event.preventDefault();
           setFunctionPanelOpen(false); setCoordinatePanelOpen(false); setSexagesimalPanelOpen(false);
@@ -317,6 +316,9 @@ export default function Home() {
         }
         return;
       }
+      const target = event.target;
+      if (target instanceof HTMLElement &&
+        (target.isContentEditable || target.closest("input, textarea, select, button, [role='textbox']"))) return;
       if (event.key === "Shift") { press({ label: "SHIFT", kind: "shift" }); return; }
       if (event.key === "Alt") { event.preventDefault(); press({ label: "ALPHA", kind: "alpha" }); return; }
       if (event.key === "Enter" || event.key === "=") { event.preventDefault(); press({ label: "=", kind: "equals" }); }
