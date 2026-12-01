@@ -34,6 +34,10 @@ A feature is accepted only when all relevant gates pass.
 - Rec(√2, 45°) returns x = 1 and y = 1; results can be stored in variables X and Y.
 - 2.255° converts to 2° 15′ 18.00″.
 - 2° 15′ 18″ converts to 2.255°; negative sub-degree angles retain their sign.
+- Setup Norm1: 0.001 displays in scientific notation; Norm2 keeps 0.001 in normal notation.
+- Setup Fix 2: 2.3456 displays as 2.35; Fix 4: 2.3 displays as 2.3000.
+- Setup Sci 2: 12345 displays as 1.23e+4.
+- Number-format settings persist across reloads and apply to Calculate, CALC and SOLVE results.
 - ENG: 12345 displays as 12.345×10³; 0.000123 displays as 123×10⁻⁶. SHIFT + ENG restores the prior standard result display.
 - S⇔D: 1/2 toggles to 0.5; 0.125 toggles to 1/8; 1/3 toggles to 0.333333333333 and does not convert to an oversized fraction.
 - The a b/c key inserts a fraction bar into the current expression.
