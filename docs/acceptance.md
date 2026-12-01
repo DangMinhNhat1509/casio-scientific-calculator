@@ -84,6 +84,7 @@ A feature is accepted only when all relevant gates pass.
 ## Distribution regression examples
 - Normal PD: x = 36, σ = 2, μ = 35 gives approximately 0.1760326634.
 - Normal CD: P(−1.96 ≤ X ≤ 1.96) for standard normal is approximately 0.95.
+- Normal CD: P(8 ≤ Z ≤ 9) remains nonzero at approximately 6.2198319859 × 10⁻¹⁶; the symmetric negative-tail interval returns the same probability.
 - Inverse Normal: Area = 0.975, μ = 0, σ = 1 gives approximately 1.95996.
 - Binomial PD: N = 15, p = 0.6, x = 10 gives approximately 0.18594.
 - Binomial CD: N = 15, p = 0.6, x = 14 gives approximately 0.99952982.
