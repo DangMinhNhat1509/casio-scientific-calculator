@@ -15,7 +15,7 @@ This is an implementation inventory, not a claim of full fx-580VN X compatibilit
 | Equation/Func | Exact linear systems up to 4 unknowns; quadratic roots including complex roots | Browser workflows for 2–4 unknown simultaneous equations and quadratic/linear polynomial solving are connected; cubic/quartic, function solver and physical-device parity remain |
 | Inequality | Exact linear inequality interval solver | Polynomial inequality modes and result-screen behavior |
 | Verify | Exact expression comparison for =, ≠, <, >, ≤, ≥ | Browser comparison editor, DEG/RAD, TRUE/FALSE result and evaluated operands are connected; hardware-specific syntax and key parity remain |
-| Ratio | Exact missing-term proportion solver | Complete ratio type selection and result workflow |
+| Ratio | Exact missing-term proportion solver for a:b = c:d | Browser editor supports selecting a/b/c/d as the unknown, dynamically maps the other three values, and returns exact rational results; hardware key/menu parity remains |
 
 ## Shared behavior already implemented
 
@@ -27,12 +27,12 @@ This is an implementation inventory, not a claim of full fx-580VN X compatibilit
 
 ## Explicit release blockers
 
-- Most mode engines are library-level modules; Base-N, Complex, Distribution, Equation, Inequality, Matrix, Statistics, Table, Vector and Verify now have browser editors, while the remaining modes are not yet connected to their complete user-facing editors.
+- Most mode engines are library-level modules; All 12 official MENU modes now have a user-facing calculator or workspace; several modes still have incomplete function coverage and require hardware parity testing.
 - The complete per-key SHIFT/ALPHA/Complex/Base-N mapping is not complete.
 - MathI/MathO structural templates and Casio display rendering are not complete.
 - Several model-specific numeric limits and edge cases still need official-manual regression coverage.
 - No physical fx-580VN X comparison has been completed.
-- Base-N, Complex, Distribution, Equation, Inequality, Matrix, Statistics, Table, Vector and Verify web editors are implementation milestones, not a claim of full menu/key/display parity with the physical calculator.
-- A Vercel preview is generated from the feature branch; browser interaction and physical-device parity checks are still pending.
+- The mode workspaces are implementation milestones, not a claim of full menu/key/display parity with the physical calculator.
+- Vercel preview and production deployments are currently blocked by the project build-rate-limit response; resume after quota resets or the plan limit changes.
 
 Do not merge or publish this as a completed fx-580VN X emulator until these blockers are closed.
