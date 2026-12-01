@@ -12,6 +12,7 @@ describe("fx-580VN X Base-N engine", () => {
   it("parses and formats signed integer results", () => {
     expect(parseBaseValue("FF", 16)).toBe(255n);
     expect(formatBaseValue(-10n, 16)).toBe("-A");
+    expect(parseBaseValue("-A", 16)).toBe(-10n);
   });
   it("supports arithmetic and bitwise operations", () => {
     expect(calculateBaseOperation("add", 12n, 3n)).toBe(15n);
