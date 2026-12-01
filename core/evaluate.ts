@@ -2,7 +2,9 @@ type Token = { kind: "number" | "name" | "operator" | "left" | "right" | "comma"
 export type AngleUnit = "DEG" | "RAD";
 
 const functions: Record<string, (x: number) => number> = {
-  sin: Math.sin, cos: Math.cos, tan: Math.tan,\n  sinh: Math.sinh, cosh: Math.cosh, tanh: Math.tanh,\n  asinh: Math.asinh, acosh: Math.acosh, atanh: Math.atanh,
+  sin: Math.sin, cos: Math.cos, tan: Math.tan,
+  sinh: Math.sinh, cosh: Math.cosh, tanh: Math.tanh,
+  asinh: Math.asinh, acosh: Math.acosh, atanh: Math.atanh,
   asin: Math.asin, acos: Math.acos, atan: Math.atan,
   sqrt: Math.sqrt, cbrt: Math.cbrt, abs: Math.abs,
   log: Math.log10, ln: Math.log, exp: Math.exp
