@@ -160,7 +160,8 @@ export default function MatrixWorkspace({ onBack }: { onBack: () => void }) {
         <div className="matrix-operations-card">
           <div className="operation-heading"><div><span className="eyebrow">TÍNH TOÁN</span><h2>Phép toán ma trận</h2></div></div>
           <div className="matrix-operand-row"><span>Ma trận hiện tại: <strong>{selected}</strong></span><label>Ma trận thứ hai <select value={rightOperand} onChange={event => setRightOperand(event.target.value as MatrixName)}>{names.filter(name => name !== selected).map(name => <option key={name}>{name}</option>)}</select></label></div>
-          <div className="matrix-extra-controls"><label>Hệ số nhân <input value={scalar} onChange={event => setScalar(event.target.value)} inputMode="decimal" /></label><label>Lũy thừa <select value={power} onChange={event => setPower(event.target.value)}><option value="2">2</option><option value="3">3</option><option value="0">0</option><option value="-1">−1</option></select></label></div>\n          <div className="operation-grid">
+          <div className="matrix-extra-controls"><label>Hệ số nhân <input value={scalar} onChange={event => setScalar(event.target.value)} inputMode="decimal" /></label><label>Lũy thừa <select value={power} onChange={event => setPower(event.target.value)}><option value="2">2</option><option value="3">3</option><option value="0">0</option><option value="-1">−1</option></select></label></div>
+          <div className="operation-grid">
             <button onClick={() => runOperation(`det(${selected})`, () => matrixDeterminant(parseMatrix(matrices[selected])))}>Định thức <small>det(A)</small></button>
             <button onClick={() => runOperation(`${selected}⁻¹`, () => matrixInverse(parseMatrix(matrices[selected])))}>Ma trận nghịch đảo <small>A⁻¹</small></button>
             <button onClick={() => runOperation(`${selected}ᵀ`, () => matrixTranspose(parseMatrix(matrices[selected])))}>Chuyển vị <small>Trn(A)</small></button>
@@ -168,7 +169,10 @@ export default function MatrixWorkspace({ onBack }: { onBack: () => void }) {
             <button onClick={() => runOperation(`${selected} + ${rightOperand}`, () => matrixAdd(parseMatrix(matrices[selected]), parseMatrix(matrices[rightOperand])))}>Cộng <small>A + B</small></button>
             <button onClick={() => runOperation(`${selected} − ${rightOperand}`, () => matrixSubtract(parseMatrix(matrices[selected]), parseMatrix(matrices[rightOperand])))}>Trừ <small>A − B</small></button>
             <button onClick={() => runOperation(`${selected} × ${rightOperand}`, () => matrixMultiply(parseMatrix(matrices[selected]), parseMatrix(matrices[rightOperand])))}>Nhân <small>A × B</small></button>
-            <button onClick={() => runOperation("Identity", () => matrixIdentity(rows))}>Ma trận đơn vị <small>Identity</small></button>\n            <button onClick={() => runOperation(`${selected} × ${scalar}`, () => matrixScale(parseMatrix(matrices[selected]), Rational.fromDecimal(scalar)))}>Nhân vô hướng <small>k × A</small></button>\n            <button onClick={() => runOperation(`${selected}^${power}`, () => matrixPower(parseMatrix(matrices[selected]), Number(power)))}>Lũy thừa <small>Aⁿ</small></button>\n            <button onClick={() => runOperation(`Abs(${selected})`, () => matrixAbsolute(parseMatrix(matrices[selected])))}>Giá trị tuyệt đối <small>Abs(A)</small></button>
+            <button onClick={() => runOperation("Identity", () => matrixIdentity(rows))}>Ma trận đơn vị <small>Identity</small></button>
+            <button onClick={() => runOperation(`${selected} × ${scalar}`, () => matrixScale(parseMatrix(matrices[selected]), Rational.fromDecimal(scalar)))}>Nhân vô hướng <small>k × A</small></button>
+            <button onClick={() => runOperation(`${selected}^${power}`, () => matrixPower(parseMatrix(matrices[selected]), Number(power)))}>Lũy thừa <small>Aⁿ</small></button>
+            <button onClick={() => runOperation(`Abs(${selected})`, () => matrixAbsolute(parseMatrix(matrices[selected])))}>Giá trị tuyệt đối <small>Abs(A)</small></button>
           </div>
           {error && <p className="matrix-error" role="alert">{error}</p>}
         </div>
