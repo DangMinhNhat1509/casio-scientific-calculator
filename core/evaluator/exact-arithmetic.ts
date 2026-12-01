@@ -5,7 +5,8 @@ export type ExpressionNode =
   | { type: "unary"; operator: "+" | "-"; operand: ExpressionNode }
   | { type: "binary"; operator: "+" | "-" | "*" | "/" | "^"; left: ExpressionNode; right: ExpressionNode }
   | { type: "factorial"; operand: ExpressionNode }
-  | { type: "call"; name: string; args: ExpressionNode[] }\n  | { type: "variable"; name: string };
+  | { type: "call"; name: string; args: ExpressionNode[] }
+  | { type: "variable"; name: string };
 
 type Token =
   | { type: "number"; value: string }
@@ -84,6 +85,9 @@ export function parseExpression(source: string): ExpressionNode {
       }
       if (take()?.type !== "right") throw new SyntaxError("Syntax ERROR");
       return { type: "call", name: token.value, args };
+    }
+    if (token.type === "name" && token.value !== "pi" && token.value !== "e") {
+      return { type: "variable", name: token.value };
     }
     throw new SyntaxError("Syntax ERROR");
   }
@@ -175,13 +179,25 @@ function evaluateCall(name: string, args: Rational[]): Rational {
   throw new Error("Unsupported exact operation");
 }
 
-export type ExactVariables = Readonly<Record<string, Rational>>;\n\nexport function evaluateExactNode(node: ExpressionNode, variables: ExactVariables = {}): Rational {
-  if (node.type === "literal") return node.value;\n  if (node.type === "variable") {\n    const value = variables[node.name];\n    if (!value) throw new Error("Unsupported exact operation");\n    return value;\n  }
+export type ExactVariables = Readonly<Record<string, Rational>>;
+
+export function evaluateExactNode(node: ExpressionNode, variables: ExactVariables = {}): Rational {
+  if (node.type === "literal") return node.value;
+  if (node.type === "variable") {
+    const value = variables[node.name];
+    if (!value) throw new Error("Unsupported exact operation");
+    return value;
+  }
   if (node.type === "unary") {
     const value = evaluateExactNode(node.operand, variables);
     return node.operator === "-" ? value.negate() : value;
   }
-  if (node.type === "factorial") return factorial(evaluateExactNode(node.operand));
+  if (node.type === "variable") {
+    const value = variables[node.name];
+    if (!value) throw new Error("Unsupported exact operation");
+    return value;
+  }
+  if (node.type === "factorial") return factorial(evaluateExactNode(node.operand, variables));
   if (node.type === "call") return evaluateCall(node.name, node.args.map(argument => evaluateExactNode(argument, variables)));
 
   const left = evaluateExactNode(node.left, variables);
@@ -199,6 +215,6 @@ export type ExactVariables = Readonly<Record<string, Rational>>;\n\nexport funct
   }
 }
 
-export function evaluateExactArithmetic(source: string): Rational {
-  return evaluateExactNode(parseExpression(source));
+export function evaluateExactArithmetic(source: string, variables: ExactVariables = {}): Rational {
+  return evaluateExactNode(parseExpression(source), variables);
 }
