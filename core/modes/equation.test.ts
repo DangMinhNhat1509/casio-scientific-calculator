@@ -14,6 +14,19 @@ describe("fx-580VN X equation engine", () => {
     const roots = solveQuadratic(1, -5, 6);
     expect(roots.map(root => root.re)).toEqual([2, 3]);
     expect(roots.every(root => root.im === 0)).toBe(true);
+    expect(solveQuadratic(1, -2, 1).map(root => root.re)).toEqual([1, 1]);
+  });
+  it("solves 3- and 4-unknown systems exactly", () => {
+    const three = solveLinearSystem(
+      [[new Rational(1n),new Rational(0n),new Rational(0n)],[new Rational(0n),new Rational(1n),new Rational(0n)],[new Rational(0n),new Rational(0n),new Rational(1n)]],
+      [new Rational(1n),new Rational(2n),new Rational(3n)],
+    );
+    expect(three.map(value => value.toFractionString())).toEqual(["1","2","3"]);
+    const four = solveLinearSystem(
+      [[new Rational(1n),new Rational(0n),new Rational(0n),new Rational(0n)],[new Rational(0n),new Rational(1n),new Rational(0n),new Rational(0n)],[new Rational(0n),new Rational(0n),new Rational(1n),new Rational(0n)],[new Rational(0n),new Rational(0n),new Rational(0n),new Rational(1n)]],
+      [new Rational(1n),new Rational(2n),new Rational(3n),new Rational(4n)],
+    );
+    expect(four.map(value => value.toFractionString())).toEqual(["1","2","3","4"]);
   });
   it("returns complex roots for negative discriminants", () => {
     const roots = solveQuadratic(1, 0, 1);
