@@ -23,7 +23,8 @@ Browser-only scientific calculator modeled on Casio fx-580VN X. This is an indep
 - Never round intermediate values merely to make the display look tidy.
 - Separate internal numeric values from display formatting.
 - Define domain, overflow, underflow, and precision behavior in tests.
-- Current foundation evaluator uses JavaScript number only; it is explicitly not yet the final compatibility engine.
+- Exact arithmetic is implemented as a BigInt-backed Rational type and an AST evaluator for the supported arithmetic grammar. The UI calculation router uses it for supported expressions; trigonometric and logarithmic expressions still fall back to JavaScript number evaluation.
+- The initial scientific evaluator still uses JavaScript number for transcendental functions and is not the final compatibility engine.
 
 ## Compatibility rule
 Every modeled behavior must be linked to an official-manual section and a regression case. Hardware-derived expected outputs should be recorded separately from app outputs. Do not label a mode/function complete until input grammar, outputs, error cases, and UI interaction are tested.
