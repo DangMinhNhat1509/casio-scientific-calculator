@@ -192,11 +192,6 @@ export function evaluateExactNode(node: ExpressionNode, variables: ExactVariable
     const value = evaluateExactNode(node.operand, variables);
     return node.operator === "-" ? value.negate() : value;
   }
-  if (node.type === "variable") {
-    const value = variables[node.name];
-    if (!value) throw new Error("Unsupported exact operation");
-    return value;
-  }
   if (node.type === "factorial") return factorial(evaluateExactNode(node.operand, variables));
   if (node.type === "call") return evaluateCall(node.name, node.args.map(argument => evaluateExactNode(argument, variables)));
 
