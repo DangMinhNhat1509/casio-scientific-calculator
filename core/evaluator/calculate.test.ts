@@ -11,6 +11,14 @@ describe("integrated calculator result formatting", () => {
   it("keeps negative integer powers exact", () => {
     expect(calculateExpression("2^-3")).toBe("1/8");
   });
+  it("routes roots, permutations, and combinations through exact arithmetic", () => {
+    expect(calculateExpression("sqrt(81/16)")).toBe("9/4");
+    expect(calculateExpression("nPr(10,3)")).toBe("720");
+    expect(calculateExpression("nCr(10,3)")).toBe("120");
+  });
+  it("falls back to the scientific evaluator for non-rational roots", () => {
+    expect(Number(calculateExpression("sqrt(2)"))).toBeCloseTo(Math.SQRT2);
+  });
   it("falls back to the scientific evaluator for trigonometry", () => {
     expect(calculateExpression("sin(30)", "DEG")).toBe("0.5");
   });
