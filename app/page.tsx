@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import BaseNWorkspace from "@/app/base-n-workspace";
 import ComplexWorkspace from "@/app/complex-workspace";
 import DistributionWorkspace from "@/app/distribution-workspace";
+import EquationWorkspace from "@/app/equation-workspace";
 import MatrixWorkspace from "@/app/matrix-workspace";
 import StatisticsWorkspace from "@/app/statistics-workspace";
 import TableWorkspace from "@/app/table-workspace";
@@ -88,7 +89,7 @@ export default function Home() {
   const [memoryReady, setMemoryReady] = useState(false);
   const [justEvaluated, setJustEvaluated] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [mode, setMode] = useState<"Calculate" | "Base-N" | "Complex" | "Distribution" | "Matrix" | "Statistics" | "Table" | "Vector">("Calculate");
+  const [mode, setMode] = useState<"Calculate" | "Base-N" | "Complex" | "Distribution" | "Equation" | "Matrix" | "Statistics" | "Table" | "Vector">("Calculate");
 
   const press = useCallback((key: Key) => {
     if (key.label === "SHIFT" || key.label === "ALPHA") {
@@ -106,6 +107,7 @@ export default function Home() {
       if (k === "6") { setMode("Statistics"); setMenuOpen(false); return; }
       if (k === "7") { setMode("Distribution"); setMenuOpen(false); return; }
       if (k === "8") { setMode("Table"); setMenuOpen(false); return; }
+      if (k === "9") { setMode("Equation"); setMenuOpen(false); return; }
       if (k === "1" || k === "MENU" || k === "AC" || k === "=") { setMenuOpen(false); return; }
       if (/^[0-9]$/.test(k)) return;
     }
@@ -219,10 +221,11 @@ export default function Home() {
   if (mode === "Statistics") return <StatisticsWorkspace onBack={() => setMode("Calculate")} />;
   if (mode === "Distribution") return <DistributionWorkspace onBack={() => setMode("Calculate")} />;
   if (mode === "Table") return <TableWorkspace onBack={() => setMode("Calculate")} />;
+  if (mode === "Equation") return <EquationWorkspace onBack={() => setMode("Calculate")} />;
 
   return <main className="page">
     <header className="topbar"><div className="brand-mark">CASIO</div><div><strong>fx-580VN X</strong><span>Scientific Calculator</span></div><div className="top-spacer"/><button className="angle-toggle" onClick={() => setAngle(v => v === "DEG" ? "RAD" : "DEG")}>{angle}</button></header>
-    {menuOpen && <div className="mode-menu-backdrop" role="presentation" onClick={() => setMenuOpen(false)}><section className="mode-menu" role="dialog" aria-modal="true" aria-labelledby="mode-menu-title" onClick={event => event.stopPropagation()}><div className="mode-menu-heading"><div><span className="eyebrow">CHỌN CHẾ ĐỘ</span><h2 id="mode-menu-title">MENU</h2></div><button onClick={() => setMenuOpen(false)} aria-label="Đóng menu">×</button></div><div className="mode-menu-grid"><button onClick={() => setMenuOpen(false)}><span>01</span><strong>Tính toán</strong><small>Calculate</small></button><button className="available" onClick={() => { setMode("Complex"); setMenuOpen(false); }}><span>02</span><strong>Số phức</strong><small>Complex</small></button><button className="available" onClick={() => { setMode("Base-N"); setMenuOpen(false); }}><span>03</span><strong>Cơ số N</strong><small>Base-N</small></button><button className="available" onClick={() => { setMode("Matrix"); setMenuOpen(false); }}><span>04</span><strong>Ma trận</strong><small>Matrix</small></button><button className="available" onClick={() => { setMode("Vector"); setMenuOpen(false); }}><span>05</span><strong>Vector</strong><small>Vector</small></button><button className="available" onClick={() => { setMode("Statistics"); setMenuOpen(false); }}><span>06</span><strong>Thống kê</strong><small>Statistics</small></button><button className="available" onClick={() => { setMode("Distribution"); setMenuOpen(false); }}><span>07</span><strong>Phân phối</strong><small>Distribution</small></button><button className="available" onClick={() => { setMode("Table"); setMenuOpen(false); }}><span>08</span><strong>Bảng</strong><small>Table</small></button>{[["09","Phương trình","Equation"],["10","Bất phương trình","Inequality"],["11","Kiểm chứng","Verify"],["12","Tỉ lệ","Ratio"]].map(item => <button key={item[0]} disabled><span>{item[0]}</span><strong>{item[1]}</strong><small>{item[2]} · Sắp có</small></button>)}</div></section></div>}
+    {menuOpen && <div className="mode-menu-backdrop" role="presentation" onClick={() => setMenuOpen(false)}><section className="mode-menu" role="dialog" aria-modal="true" aria-labelledby="mode-menu-title" onClick={event => event.stopPropagation()}><div className="mode-menu-heading"><div><span className="eyebrow">CHỌN CHẾ ĐỘ</span><h2 id="mode-menu-title">MENU</h2></div><button onClick={() => setMenuOpen(false)} aria-label="Đóng menu">×</button></div><div className="mode-menu-grid"><button onClick={() => setMenuOpen(false)}><span>01</span><strong>Tính toán</strong><small>Calculate</small></button><button className="available" onClick={() => { setMode("Complex"); setMenuOpen(false); }}><span>02</span><strong>Số phức</strong><small>Complex</small></button><button className="available" onClick={() => { setMode("Base-N"); setMenuOpen(false); }}><span>03</span><strong>Cơ số N</strong><small>Base-N</small></button><button className="available" onClick={() => { setMode("Matrix"); setMenuOpen(false); }}><span>04</span><strong>Ma trận</strong><small>Matrix</small></button><button className="available" onClick={() => { setMode("Vector"); setMenuOpen(false); }}><span>05</span><strong>Vector</strong><small>Vector</small></button><button className="available" onClick={() => { setMode("Statistics"); setMenuOpen(false); }}><span>06</span><strong>Thống kê</strong><small>Statistics</small></button><button className="available" onClick={() => { setMode("Distribution"); setMenuOpen(false); }}><span>07</span><strong>Phân phối</strong><small>Distribution</small></button><button className="available" onClick={() => { setMode("Table"); setMenuOpen(false); }}><span>08</span><strong>Bảng</strong><small>Table</small></button><button className="available" onClick={() => { setMode("Equation"); setMenuOpen(false); }}><span>09</span><strong>Phương trình</strong><small>Equation/Func</small></button>{[["10","Bất phương trình","Inequality"],["11","Kiểm chứng","Verify"],["12","Tỉ lệ","Ratio"]].map(item => <button key={item[0]} disabled><span>{item[0]}</span><strong>{item[1]}</strong><small>{item[2]} · Sắp có</small></button>)}</div></section></div>}
     <section className="workspace">
       <div className="calculator" aria-label="Máy tính khoa học fx-580VN X">
         <div className="model-line"><span>CASIO</span><b>fx-580VN X</b><small>CLASSWIZ</small></div>
