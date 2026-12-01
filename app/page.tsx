@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import BaseNWorkspace from "@/app/base-n-workspace";
-import BaseNWorkspace from "@/app/base-n-workspace";
 import ComplexWorkspace from "@/app/complex-workspace";
 import MatrixWorkspace from "@/app/matrix-workspace";
 import VectorWorkspace from "@/app/vector-workspace";
@@ -98,7 +97,6 @@ export default function Home() {
     setModifiers(resolved.modifiers);
     if (menuOpen) {
       if (k === "2") { setMode("Complex"); setMenuOpen(false); return; }
-      if (k === "3") { setMode("Base-N"); setMenuOpen(false); return; }
       if (k === "3") { setMode("Base-N"); setMenuOpen(false); return; }
       if (k === "4") { setMode("Matrix"); setMenuOpen(false); return; }
       if (k === "5") { setMode("Vector"); setMenuOpen(false); return; }
@@ -208,7 +206,6 @@ export default function Home() {
     return () => window.removeEventListener("keydown", onKey);
   }, [press, modifiers.alpha]);
 
-  if (mode === "Base-N") return <BaseNWorkspace onBack={() => setMode("Calculate")} />;
   if (mode === "Base-N") return <BaseNWorkspace onBack={() => setMode("Calculate")} />;
   if (mode === "Complex") return <ComplexWorkspace onBack={() => setMode("Calculate")} />;
   if (mode === "Matrix") return <MatrixWorkspace onBack={() => setMode("Calculate")} />;
