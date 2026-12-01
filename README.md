@@ -9,7 +9,7 @@ An independent browser-based scientific calculator project using the Casio fx-58
 - Responsive handheld-style calculator shell and starter keypad interaction.
 - A tokenizer/AST parser for arithmetic expressions.
 - BigInt-backed rational arithmetic with exact decimal parsing and fraction reduction.
-- An exact evaluator for supported arithmetic, integer powers, implicit multiplication, and factorial.
+- An exact evaluator for supported arithmetic, integer powers, implicit multiplication, factorial, perfect-square roots, absolute values, permutations, and combinations.
 - A calculation router that uses exact arithmetic for supported expressions and falls back to the initial scientific evaluator for trigonometry and logarithms.
 - Initial regression coverage for parser rules, exact fractions, decimal inputs, DEG/RAD trigonometry, factorial, and error cases.
 
