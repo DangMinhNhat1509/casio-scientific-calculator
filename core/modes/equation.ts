@@ -180,6 +180,8 @@ function evaluateFunctionAt(expression: string, x: number, angleUnit: AngleUnit)
   const fraction = output.split("/");
   const value = fraction.length === 2
     ? Number(fraction[0]) / Number(fraction[1])
+    : Number(output);  const value = fraction.length === 2
+    ? Number(fraction[0]) / Number(fraction[1])
     : Number(output);
   if (!Number.isFinite(value)) throw new RangeError("Math ERROR");
   return value;
