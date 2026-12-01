@@ -25,6 +25,11 @@ A feature is accepted only when all relevant gates pass.
 - Prime factorization: 1014 → 2 × 3 × 13².
 - Prime factorization: 4104676 → 2² × (1026169), preserving the fx-580VN X residual-factor display limit.
 - Prime factorization accepts positive integers up to 9,999,999,999; zero, negative, decimal and larger inputs return Math ERROR.
+- d/dx(x³) at x = 2 is approximately 12; d/dx(sin x) at x = 0 in RAD is approximately 1.
+- ∫(x², 0, 3) is approximately 9; ∫(sin x, 0, π) in RAD is approximately 2.
+- Σ(x + 1, 1, 5) = 20; Σ(x², 1, 4) = 30.
+- Π(x + 1, 1, 5) = 720; Π(x, 1, 5) = 120.
+- Σ uses integer bounds −1e10 < a ≤ b < 1e10; Π uses 0 ≤ a ≤ b < 1e10. Browser evaluation applies safety iteration caps.
 - division by zero and invalid domains return mapped calculator errors
 - malformed expressions never crash the app
 
