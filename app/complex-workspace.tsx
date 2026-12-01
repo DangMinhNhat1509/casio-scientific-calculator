@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { type AngleUnit } from "@/core/evaluate";
 import {
   type ComplexNumber, complex, complexAdd, complexArgument, complexConjugate,
   complexDivide, complexExp, complexLog, complexMagnitude, complexMultiply,
@@ -8,7 +9,7 @@ import {
 } from "@/core/modes/complex";
 
 type Pair = { first: string; second: string };
-type StoredComplex = { a: Pair; b: Pair; angleUnit: "DEG" | "RAD"; inputFormat: "rect" | "polar"; outputFormat: "rect" | "polar" };
+type StoredComplex = { a: Pair; b: Pair; angleUnit: AngleUnit; inputFormat: "rect" | "polar"; outputFormat: "rect" | "polar" };
 const initial: StoredComplex = { a: { first: "2", second: "3" }, b: { first: "1", second: "-4" }, angleUnit: "DEG", inputFormat: "rect", outputFormat: "rect" };
 
 function numberValue(value: string): number {
@@ -16,19 +17,20 @@ function numberValue(value: string): number {
   if (!Number.isFinite(parsed)) throw new RangeError("Math ERROR");
   return parsed;
 }
-function fromPair(pair: Pair, format: "rect" | "polar", unit: "DEG" | "RAD"): ComplexNumber {
+function fromPair(pair: Pair, format: "rect" | "polar", unit: AngleUnit): ComplexNumber {
   const first = numberValue(pair.first);
   const second = numberValue(pair.second);
   if (format === "rect") return complex(first, second);
-  const radians = unit === "DEG" ? second * Math.PI / 180 : second;
+  const radians = unit === "DEG" ? second * Math.PI / 180 : unit === "GRA" ? second * Math.PI / 200 : second;
   return complex(first * Math.cos(radians), first * Math.sin(radians));
 }
-function formatPolar(value: ComplexNumber, unit: "DEG" | "RAD"): string {
+function formatPolar(value: ComplexNumber, unit: AngleUnit): string {
   const magnitude = complexMagnitude(value);
   let angle = complexArgument(value, unit);
-  const halfTurn = unit === "DEG" ? 180 : Math.PI;
+  const halfTurn = unit === "DEG" ? 180 : unit === "GRA" ? 200 : Math.PI;
   if (Math.abs(angle + halfTurn) < 1e-10) angle = halfTurn;
-  return `${Number(magnitude.toPrecision(12)).toString()}∠${Number(angle.toPrecision(12)).toString()}${unit === "DEG" ? "°" : ""}`;
+  const suffix = unit === "DEG" ? "°" : unit === "GRA" ? " gon" : "";
+  return `${Number(magnitude.toPrecision(12)).toString()}∠${Number(angle.toPrecision(12)).toString()}${suffix}`;
 }
 function formatNumber(value: number): string {
   if (!Number.isFinite(value)) throw new RangeError("Math ERROR");
@@ -38,7 +40,7 @@ function formatNumber(value: number): string {
 export default function ComplexWorkspace({ onBack }: { onBack: () => void }) {
   const [a, setA] = useState<Pair>(initial.a);
   const [b, setB] = useState<Pair>(initial.b);
-  const [angleUnit, setAngleUnit] = useState<"DEG" | "RAD">("DEG");
+  const [angleUnit, setAngleUnit] = useState<AngleUnit>("DEG");
   const [inputFormat, setInputFormat] = useState<"rect" | "polar">("rect");
   const [outputFormat, setOutputFormat] = useState<"rect" | "polar">("rect");
   const [resultValue, setResultValue] = useState<ComplexNumber | number | null>(null);
@@ -85,7 +87,7 @@ export default function ComplexWorkspace({ onBack }: { onBack: () => void }) {
 
   const result = resultValue === null ? "—" : typeof resultValue === "number" ? formatNumber(resultValue) : outputFormat === "rect" ? formatComplex(resultValue) : formatPolar(resultValue, angleUnit);
 
-  function changeAngleUnit(nextUnit: "DEG" | "RAD") {
+  function changeAngleUnit(nextUnit: AngleUnit) {
     if (nextUnit === angleUnit) return;
     if (inputFormat === "polar") {
       const convert = (pair: Pair): Pair => {
@@ -136,7 +138,7 @@ export default function ComplexWorkspace({ onBack }: { onBack: () => void }) {
               <button role="tab" aria-selected={inputFormat === "rect"} className={inputFormat === "rect" ? "selected" : ""} onClick={() => changeInputFormat("rect")}>a + bi</button>
               <button role="tab" aria-selected={inputFormat === "polar"} className={inputFormat === "polar" ? "selected" : ""} onClick={() => changeInputFormat("polar")}>r ∠ θ</button>
             </div>
-            <div className="vector-toolbar-options"><label>Đơn vị góc <select value={angleUnit} onChange={event => changeAngleUnit(event.target.value as "DEG" | "RAD")}><option value="DEG">DEG</option><option value="RAD">RAD</option></select></label></div>
+            <div className="vector-toolbar-options"><label>Đơn vị góc <select value={angleUnit} onChange={event => changeAngleUnit(event.target.value as AngleUnit)}><option value="DEG">DEG</option><option value="RAD">RAD</option><option value="GRA">GRA</option></select></label></div>
           </div>
           <div className="complex-input-grid">
             <section className="complex-input-group"><div className="complex-group-heading"><strong>Số phức A</strong><span>{inputFormat === "rect" ? "a + bi" : "r ∠ θ"}</span></div>
@@ -174,7 +176,7 @@ export default function ComplexWorkspace({ onBack }: { onBack: () => void }) {
         <div className="result-panel-heading"><div><span className="eyebrow">KẾT QUẢ</span><h2>{resultLabel}</h2></div><span className="result-symbol">＝</span></div>
         <div className="complex-output-settings"><span>Định dạng kết quả</span><div className="matrix-tabs"><button className={outputFormat === "rect" ? "selected" : ""} onClick={() => setOutputFormat("rect")}>a + bi</button><button className={outputFormat === "polar" ? "selected" : ""} onClick={() => setOutputFormat("polar")}>r ∠ θ</button></div></div>
         <div className="complex-result-value">{result}</div>
-        <div className="matrix-result-note"><strong>Ghi nhớ</strong><p>Định dạng chữ nhật và cực dùng chung đơn vị góc DEG/RAD. Góc kết quả được chuẩn hóa trong miền −180° đến 180°.</p></div>
+        <div className="matrix-result-note"><strong>Ghi nhớ</strong><p>Định dạng chữ nhật và cực dùng chung đơn vị góc DEG/RAD/GRA. Góc kết quả được chuẩn hóa trong miền ±180° hoặc ±200 gon.</p></div>
       </aside>
     </section>
     <footer className="page-footer"><span>fx-580VN X · Complex workspace</span><span>Rectangular / Polar form</span></footer>
