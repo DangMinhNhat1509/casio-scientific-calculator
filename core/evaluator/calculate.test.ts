@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateExpression } from "./calculate";
+import { calculateExpression } from "./calculate";\nimport { Rational } from "../numeric/rational";
 
 describe("integrated calculator result formatting", () => {
   it("keeps common fractions exact", () => {
@@ -28,7 +28,7 @@ describe("integrated calculator result formatting", () => {
   it("preserves scientific function evaluation in radians", () => {
     expect(Number(calculateExpression("sin(pi/6)", "RAD"))).toBeCloseTo(0.5);
   });
-  it("maps invalid combinations to calculator math error", () => {
+  it("evaluates stored variables exactly", () => {\n    const variables = { a: new Rational(7n, 3n), x: new Rational(4n) };\n    expect(calculateExpression("2a+x", "DEG", variables)).toBe("26/3");\n  });\n  it("resolves variables in scientific functions", () => {\n    expect(calculateExpression("sin(a)", "DEG", { a: new Rational(30n) })).toBe("0.5");\n  });\n  it("maps unknown variables to a calculator error", () => {\n    expect(() => calculateExpression("a+1")).toThrow("Math ERROR");\n  });\n  it("maps invalid combinations to calculator math error", () => {
     expect(() => calculateExpression("nCr(5,7)")).toThrow("Math ERROR");
   });
   it("maps division by zero to calculator math error", () => {
