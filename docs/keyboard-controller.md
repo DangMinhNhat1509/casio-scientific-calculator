@@ -26,6 +26,7 @@ References:
 - OPTN opens the Function Calculations panel; the ∫ key opens its integration tab. ESC closes the panel.
 - SHIFT + ( opens Pol; SHIFT + ) opens Rec. Converted results can be stored into variables X and Y.
 - The °′″ key opens the decimal/sexagesimal conversion panel; ESC closes it.
+- SHIFT + 7 opens CONST (47 scientific constants); SHIFT + 8 opens CONV (40 measurement conversion commands).
 
 ## Explicitly not complete
 
