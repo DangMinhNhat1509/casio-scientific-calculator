@@ -28,8 +28,16 @@ describe("integrated calculator result formatting", () => {
   it("preserves scientific function evaluation in radians", () => {
     expect(Number(calculateExpression("sin(pi/6)", "RAD"))).toBeCloseTo(0.5);
   });
-  it("evaluates stored variables exactly", () => {\n    const variables = { a: new Rational(7n, 3n), x: new Rational(4n) };\n    expect(calculateExpression("2a+x", "DEG", variables)).toBe("26/3");\n  });\n  it("resolves variables in scientific functions", () => {\n    expect(calculateExpression("sin(a)", "DEG", { a: new Rational(30n) })).toBe("0.5");\n  });\n  it("maps unknown variables to a calculator error", () => {\n    expect(() => calculateExpression("a+1")).toThrow("Math ERROR");\n  });\n  it("maps invalid combinations to calculator math error", () => {
+  it("evaluates stored variables exactly", () => {\n    const variables = { a: new Rational(7n, 3n), x: new Rational(4n) };\n    expect(calculateExpression("2a+x", "DEG", variables)).toBe("26/3");\n  });\n  it("distinguishes the stored E variable from Euler's constant", () => {
+    expect(calculateExpression("E+1", "DEG", { e: new Rational(4n) })).toBe("5");
+    expect(Number(calculateExpression("e"))).toBeCloseTo(Math.E);
+  });
+  it("resolves variables in scientific functions", () => {\n    expect(calculateExpression("sin(a)", "DEG", { a: new Rational(30n) })).toBe("0.5");\n  });\n  it("maps unknown variables to a calculator error", () => {\n    expect(() => calculateExpression("a+1")).toThrow("Math ERROR");\n  });\n  it("maps invalid combinations to calculator math error", () => {
     expect(() => calculateExpression("nCr(5,7)")).toThrow("Math ERROR");
+  });
+  it("evaluates Ans and independent M registers", () => {
+    const registers = { ans: new Rational(12n), m: new Rational(5n) };
+    expect(calculateExpression("ans+m", "DEG", registers)).toBe("17");
   });
   it("maps division by zero to calculator math error", () => {
     expect(() => calculateExpression("1/0")).toThrow("Math ERROR");
