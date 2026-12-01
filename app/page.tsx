@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import MatrixWorkspace from "@/app/matrix-workspace";
 import { AngleUnit } from "@/core/evaluate";
 import { calculateExpression } from "@/core/evaluator/calculate";
 import { EMPTY_MEMORY, MEMORY_VARIABLES, MemoryState, storeMemoryValue, toExactMemory } from "@/core/memory";
@@ -80,6 +81,8 @@ export default function Home() {
   const [storeArmed, setStoreArmed] = useState(false);
   const [memoryReady, setMemoryReady] = useState(false);
   const [justEvaluated, setJustEvaluated] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [mode, setMode] = useState<"Calculate" | "Matrix">("Calculate");
 
   const press = useCallback((key: Key) => {
     if (key.label === "SHIFT" || key.label === "ALPHA") {
@@ -89,6 +92,11 @@ export default function Home() {
     const resolved = resolveKeyFunction({ primary: key.label, alpha: key.alpha, shift: key.shift }, modifiers);
     const k = resolved.value;
     setModifiers(resolved.modifiers);
+    if (menuOpen) {
+      if (k === "4") { setMode("Matrix"); setMenuOpen(false); return; }
+      if (k === "1" || k === "MENU" || k === "AC" || k === "=") { setMenuOpen(false); return; }
+      if (/^[0-9]$/.test(k)) return;
+    }
     if (storeArmed && MEMORY_VARIABLES.includes(k.toLowerCase() as typeof MEMORY_VARIABLES[number])) {
       setMemory(current => storeMemoryValue(current, k.toLowerCase() as typeof MEMORY_VARIABLES[number], answerMemory));
       setStoreArmed(false);
@@ -127,7 +135,8 @@ export default function Home() {
     }
     if (k === "ON") { setExpression(""); setCursorPosition(0); setResult("0"); setError(""); setJustEvaluated(false); return; }
     if (k === "DEG/RAD") { setAngle(v => v === "DEG" ? "RAD" : "DEG"); return; }
-    if (k === "↑" || k === "↓" || k === "MENU" || k === "OPTN" || k === "hyp" || k === "ENG" || k === "S⇔D" || k === "a b/c" || k === "°′″" || k === "∫" || k === "CALC") return;
+    if (k === "MENU") { setMenuOpen(true); return; }
+    if (k === "↑" || k === "↓" || k === "OPTN" || k === "hyp" || k === "ENG" || k === "S⇔D" || k === "a b/c" || k === "°′″" || k === "∫" || k === "CALC") return;
     let insert = /^[A-FXYZM]$/.test(k) ? k : k;
     if (k === "×") insert = "*";
     if (k === "÷") insert = "/";
@@ -146,7 +155,7 @@ export default function Home() {
     const edited = insertAtCursor(justEvaluated && /^[0-9.]$/.test(k) ? "" : expression, insertionPoint, insert);
     setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setJustEvaluated(false);
 
-  }, [angle, expression, result, modifiers, justEvaluated, memory, answerMemory, previousAnswer, storeArmed, cursorPosition]);
+  }, [angle, expression, result, modifiers, justEvaluated, memory, answerMemory, previousAnswer, storeArmed, cursorPosition, menuOpen]);
 
 
   useEffect(() => {
@@ -191,8 +200,11 @@ export default function Home() {
     return () => window.removeEventListener("keydown", onKey);
   }, [press, modifiers.alpha]);
 
+  if (mode === "Matrix") return <MatrixWorkspace onBack={() => setMode("Calculate")} />;
+
   return <main className="page">
     <header className="topbar"><div className="brand-mark">CASIO</div><div><strong>fx-580VN X</strong><span>Scientific Calculator</span></div><div className="top-spacer"/><button className="angle-toggle" onClick={() => setAngle(v => v === "DEG" ? "RAD" : "DEG")}>{angle}</button></header>
+    {menuOpen && <div className="mode-menu-backdrop" role="presentation" onClick={() => setMenuOpen(false)}><section className="mode-menu" role="dialog" aria-modal="true" aria-labelledby="mode-menu-title" onClick={event => event.stopPropagation()}><div className="mode-menu-heading"><div><span className="eyebrow">CHỌN CHẾ ĐỘ</span><h2 id="mode-menu-title">MENU</h2></div><button onClick={() => setMenuOpen(false)} aria-label="Đóng menu">×</button></div><div className="mode-menu-grid"><button onClick={() => setMenuOpen(false)}><span>01</span><strong>Tính toán</strong><small>Calculate</small></button><button className="available" onClick={() => { setMode("Matrix"); setMenuOpen(false); }}><span>04</span><strong>Ma trận</strong><small>Matrix</small></button>{[["02","Số phức","Complex"],["03","Cơ số N","Base-N"],["05","Vector","Vector"],["06","Thống kê","Statistics"],["07","Phân phối","Distribution"],["08","Bảng","Table"],["09","Phương trình","Equation"],["10","Bất phương trình","Inequality"],["11","Kiểm chứng","Verify"],["12","Tỉ lệ","Ratio"]].map(item => <button key={item[0]} disabled><span>{item[0]}</span><strong>{item[1]}</strong><small>{item[2]} · Sắp có</small></button>)}</div></section></div>}
     <section className="workspace">
       <div className="calculator" aria-label="Máy tính khoa học fx-580VN X">
         <div className="model-line"><span>CASIO</span><b>fx-580VN X</b><small>CLASSWIZ</small></div>

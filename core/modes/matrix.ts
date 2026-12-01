@@ -62,7 +62,7 @@ export function matrixIdentity(size: number): Matrix {
 }
 
 export function matrixDeterminant(matrix: Matrix): Rational {
-  validate(matrix);
+  validateSquare(matrix);
   const n = matrix.length;
   const work = matrix.map(row => row.slice());
   let determinant = ONE();
@@ -89,7 +89,7 @@ export function matrixDeterminant(matrix: Matrix): Rational {
 }
 
 export function matrixInverse(matrix: Matrix): Matrix {
-  validate(matrix);
+  validateSquare(matrix);
   const n = matrix.length;
   const left = matrix.map(row => row.slice());
   const right = matrixIdentity(n);
@@ -115,8 +115,33 @@ export function matrixInverse(matrix: Matrix): Matrix {
 }
 
 export function matrixTrace(matrix: Matrix): Rational {
-  validate(matrix);
+  validateSquare(matrix);
   let result = ZERO();
   for (let i = 0; i < matrix.length; i++) result = result.add(matrix[i][i]);
+  return result;
+}
+
+export function matrixScale(matrix: Matrix, scalar: Rational): Matrix {
+  validate(matrix);
+  return matrix.map(row => row.map(value => value.multiply(scalar)));
+}
+
+export function matrixAbsolute(matrix: Matrix): Matrix {
+  validate(matrix);
+  return matrix.map(row => row.map(value => value.abs()));
+}
+
+export function matrixPower(matrix: Matrix, exponent: number): Matrix {
+  validateSquare(matrix);
+  if (!Number.isInteger(exponent) || Math.abs(exponent) > 10) throw new RangeError("Math ERROR");
+  if (exponent === 0) return matrixIdentity(matrix.length);
+  let base = exponent < 0 ? matrixInverse(matrix) : matrix;
+  let power = Math.abs(exponent);
+  let result = matrixIdentity(matrix.length);
+  while (power > 0) {
+    if (power % 2 === 1) result = matrixMultiply(result, base);
+    power = Math.floor(power / 2);
+    if (power > 0) base = matrixMultiply(base, base);
+  }
   return result;
 }
