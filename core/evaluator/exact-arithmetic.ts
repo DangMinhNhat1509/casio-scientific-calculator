@@ -128,7 +128,7 @@ export function parseExpression(source: string): ExpressionNode {
 }
 
 function factorial(value: Rational): Rational {
-  if (value.denominator !== 1n || value.numerator < 0n || value.numerator > 170n) {
+  if (value.denominator !== 1n || value.numerator < 0n || value.numerator > 69n) {
     throw new RangeError("Math ERROR");
   }
   let result = 1n;
@@ -186,7 +186,7 @@ function evaluateCall(name: string, args: Rational[]): Rational {
   }
   if (name === "sqrt" && args.length === 1) {
     const value = args[0];
-    if (value.numerator < 0n) throw new RangeError("Math ERROR");
+    if (value.numerator < 0n || value.numerator >= 10n ** 100n * value.denominator) throw new RangeError("Math ERROR");
     const numeratorRoot = integerSquareRoot(value.numerator);
     const denominatorRoot = integerSquareRoot(value.denominator);
     if (numeratorRoot * numeratorRoot !== value.numerator ||
@@ -198,15 +198,24 @@ function evaluateCall(name: string, args: Rational[]): Rational {
   if ((name === "npr" || name === "ncr") && args.length === 2) {
     const n = integerArgument(args[0]);
     const r = integerArgument(args[1]);
-    if (n < 0n || n > 170n || r < 0n || r > 170n || r > n) throw new RangeError("Math ERROR");
+    if (n < 0n || n >= 10n ** 10n || r < 0n || r > n || r >= 10n ** 10n) {
+      throw new RangeError("Math ERROR");
+    }
+    const maximumResult = 10n ** 100n;
     if (name === "npr") {
       let result = 1n;
-      for (let i = 0n; i < r; i++) result *= n - i;
+      for (let i = 0n; i < r; i++) {
+        result *= n - i;
+        if (result >= maximumResult) throw new RangeError("Math ERROR");
+      }
       return new Rational(result);
     }
     const count = r > n - r ? n - r : r;
     let result = 1n;
-    for (let i = 1n; i <= count; i++) result = (result * (n - count + i)) / i;
+    for (let i = 1n; i <= count; i++) {
+      result = (result * (n - count + i)) / i;
+      if (result >= maximumResult) throw new RangeError("Math ERROR");
+    }
     return new Rational(result);
   }
   throw new Error("Unsupported exact operation");
