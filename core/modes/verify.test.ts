@@ -12,7 +12,7 @@ describe("fx-580VN X verify mode engine", () => {
   });
   it("returns false when a comparison is not satisfied", () => {
     expect(verifyComparison("2+3", "=", "6")).toBe(false);
-    expect(verifyComparison("2", ">=", "3")).toBe(false);
+    expect(verifyComparison("2", "≥", "3")).toBe(false);
     expect(verifyComparison("1/3", "=", "2/6")).toBe(true);
   });
   it("parses complete verification expressions", () => {
