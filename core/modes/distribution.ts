@@ -32,13 +32,51 @@ function logPoissonPmf(lambda: number, x: number): number {
   if (lambda === 0) return x === 0 ? 0 : Number.NEGATIVE_INFINITY;
   return -lambda + x * Math.log(lambda) - logFactorial(x);
 }
-function erf(x: number): number {
-  const sign = x < 0 ? -1 : 1;
-  const value = Math.abs(x);
-  const t = 1 / (1 + 0.3275911 * value);
-  const polynomial = (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t -
-    0.284496736) * t + 0.254829592) * t;
-  return sign * (1 - polynomial * Math.exp(-value * value));
+const LOG_SQRT_PI = 0.5 * Math.log(Math.PI);
+
+function regularizedGammaQHalf(value: number): number {
+  if (value <= 0) return 1;
+  if (value === Number.POSITIVE_INFINITY) return 0;
+  const a = 0.5;
+  const logScale = -value + a * Math.log(value) - LOG_SQRT_PI;
+  if (value < a + 1) {
+    let ap = a;
+    let term = 1 / a;
+    let sum = term;
+    for (let iteration = 1; iteration <= 10000; iteration++) {
+      ap += 1;
+      term *= value / ap;
+      sum += term;
+      if (Math.abs(term) <= Math.abs(sum) * 1e-15) break;
+    }
+    const p = sum * Math.exp(logScale);
+    return Math.max(0, Math.min(1, 1 - p));
+  }
+
+  const tiny = 1e-300;
+  let b = value + 1 - a;
+  let c = 1 / tiny;
+  let d = 1 / b;
+  let fraction = d;
+  for (let iteration = 1; iteration <= 10000; iteration++) {
+    const coefficient = -iteration * (iteration - a);
+    b += 2;
+    d = coefficient * d + b;
+    if (Math.abs(d) < tiny) d = tiny;
+    c = b + coefficient / c;
+    if (Math.abs(c) < tiny) c = tiny;
+    d = 1 / d;
+    const delta = d * c;
+    fraction *= delta;
+    if (Math.abs(delta - 1) <= 1e-15) break;
+  }
+  return Math.max(0, Math.min(1, Math.exp(logScale) * fraction));
+}
+
+function normalSurvival(z: number): number {
+  if (z === Number.POSITIVE_INFINITY) return 0;
+  if (z === Number.NEGATIVE_INFINITY) return 1;
+  return 0.5 * regularizedGammaQHalf((z * z) / 2);
 }
 
 export function normalPdf(x: number, mean = 0, standardDeviation = 1): number {
@@ -52,8 +90,17 @@ export function normalCdf(lower: number, upper: number, mean = 0, standardDeviat
   if (lower > upper || standardDeviation <= 0 || ![lower, upper, mean, standardDeviation].every(Number.isFinite)) {
     throw new RangeError("Math ERROR");
   }
-  const scale = standardDeviation * Math.sqrt(2);
-  return 0.5 * (erf((upper - mean) / scale) - erf((lower - mean) / scale));
+  const lowerZ = (lower - mean) / standardDeviation;
+  const upperZ = (upper - mean) / standardDeviation;
+  let probability: number;
+  if (lowerZ >= 0) {
+    probability = normalSurvival(lowerZ) - normalSurvival(upperZ);
+  } else if (upperZ <= 0) {
+    probability = normalSurvival(-upperZ) - normalSurvival(-lowerZ);
+  } else {
+    probability = 1 - normalSurvival(-lowerZ) - normalSurvival(upperZ);
+  }
+  return Math.max(0, Math.min(1, probability));
 }
 export function inverseNormal(probability: number, mean = 0, standardDeviation = 1): number {
   validateProbability(probability);
