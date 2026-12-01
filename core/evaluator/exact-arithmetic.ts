@@ -192,7 +192,8 @@ export function evaluateExactNode(node: ExpressionNode): Rational {
     case "*": return left.multiply(right);
     case "/": return left.divide(right);
     case "^":
-      if (right.denominator !== 1n || right.numerator > BigInt(Number.MAX_SAFE_INTEGER) ||
+      if (right.denominator !== 1n) throw new Error("Unsupported exact operation");
+      if (right.numerator > BigInt(Number.MAX_SAFE_INTEGER) ||
         right.numerator < BigInt(Number.MIN_SAFE_INTEGER)) throw new RangeError("Math ERROR");
       return left.pow(Number(right.numerator));
   }
