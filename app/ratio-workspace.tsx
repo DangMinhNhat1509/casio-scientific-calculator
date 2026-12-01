@@ -6,7 +6,7 @@ import { solveProportion } from "@/core/modes/ratio";
 
 type MissingTerm = "a" | "b" | "c" | "d";
 function parseRational(value: string): Rational {
-  const fraction = value.trim().match(/^([+-]?\\d+)\\/([+-]?\\d+)$/);
+  const fraction = value.trim().match(/^([+-]?\d+)\/([+-]?\d+)$/);
   return fraction ? new Rational(BigInt(fraction[1]), BigInt(fraction[2])) : Rational.fromDecimal(value.trim());
 }
 const knownLabels: Record<MissingTerm, [string, string, string]> = {
