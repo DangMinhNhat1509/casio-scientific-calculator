@@ -54,7 +54,7 @@ export function extractExpressionVariables(expression: string): MemoryVariable[]
     const index = match.index ?? 0;
     const previous = expression[index - 1] ?? "";
     const following = expression.slice(index + 1);
-    if (token === "E" && /\\d/.test(previous) && /^[+-]?\\d/.test(following)) continue;
+    if (token === "E" && /\d/.test(previous) && /^[+-]?\d/.test(following)) continue;
     if (token === "e") continue;
     found.add(variable as MemoryVariable);
   }
