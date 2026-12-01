@@ -12,6 +12,12 @@ describe("integrated calculator result formatting", () => {
   it("falls back for non-integer powers", () => {
     expect(Number(calculateExpression("2^0.5"))).toBeCloseTo(Math.SQRT2);
   });
+  it("evaluates percentage calculations exactly", () => {
+    expect(calculateExpression("2%")).toBe("1/50");
+    expect(calculateExpression("150*20%")).toBe("30");
+    expect(calculateExpression("660/880%")).toBe("75");
+    expect(calculateExpression("2500+2500*15%")).toBe("2875");
+  });
   it("keeps negative integer powers exact", () => {
     expect(calculateExpression("2^-3")).toBe("1/8");
   });
