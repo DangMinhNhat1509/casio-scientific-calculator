@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { type AngleUnit } from "@/core/evaluate";
 import { type TableRow, generateTable } from "@/core/modes/table";
 
 function formatX(value: number): string {
@@ -14,7 +15,7 @@ export default function TableWorkspace({ onBack }: { onBack: () => void }) {
   const [start, setStart] = useState("-5");
   const [end, setEnd] = useState("5");
   const [step, setStep] = useState("1");
-  const [angle, setAngle] = useState<"DEG" | "RAD">("DEG");
+  const [angle, setAngle] = useState<AngleUnit>("DEG");
   const [rows, setRows] = useState<TableRow[]>([]);
   const [error, setError] = useState("");
   const [ready, setReady] = useState(false);
@@ -26,7 +27,7 @@ export default function TableWorkspace({ onBack }: { onBack: () => void }) {
       try {
         const saved = window.localStorage.getItem("fx580vnx-table-v1");
         if (saved) {
-          const parsed = JSON.parse(saved) as Partial<{ fExpression: string; gExpression: string; useSecondFunction: boolean; start: string; end: string; step: string; angle: "DEG" | "RAD" }>;
+          const parsed = JSON.parse(saved) as Partial<{ fExpression: string; gExpression: string; useSecondFunction: boolean; start: string; end: string; step: string; angle: AngleUnit }>;
           setFExpression(parsed.fExpression ?? "x^2"); setGExpression(parsed.gExpression ?? "sin(x)");
           setUseSecondFunction(parsed.useSecondFunction ?? false);
           setStart(parsed.start ?? "-5"); setEnd(parsed.end ?? "5"); setStep(parsed.step ?? "1");
@@ -74,7 +75,7 @@ export default function TableWorkspace({ onBack }: { onBack: () => void }) {
           <label>x bắt đầu<input value={start} onChange={event => setStart(event.target.value)} inputMode="decimal"/></label>
           <label>x kết thúc<input value={end} onChange={event => setEnd(event.target.value)} inputMode="decimal"/></label>
           <label>Bước (Step)<input value={step} onChange={event => setStep(event.target.value)} inputMode="decimal"/></label>
-          <label>Góc<select value={angle} onChange={event => setAngle(event.target.value as "DEG" | "RAD")}><option value="DEG">DEG</option><option value="RAD">RAD</option></select></label>
+          <label>Góc<select value={angle} onChange={event => setAngle(event.target.value as AngleUnit)}><option value="DEG">DEG</option><option value="RAD">RAD</option><option value="GRA">GRA</option></select></label>
         </div>
         <div className="stats-calculate-row"><button onClick={calculate}>Tạo bảng</button><span>Biểu thức hỗ trợ biến x và các hàm khoa học hiện có.</span></div>
         {error && <p className="matrix-error" role="alert">{error}</p>}

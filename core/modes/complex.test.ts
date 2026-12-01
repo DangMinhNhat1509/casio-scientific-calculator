@@ -20,6 +20,7 @@ describe("fx-580VN X complex arithmetic engine", () => {
     expect(complexConjugate(complex(3, 4))).toEqual(complex(3, -4));
     expect(complexMagnitude(complex(3, 4))).toBe(5);
     expect(complexArgument(complex(0, 1), "DEG")).toBe(90);
+    expect(complexArgument(complex(0, 1), "GRA")).toBe(100);
   });
   it("calculates complex roots, exponential and logarithm", () => {
     expect(complexSqrt(complex(-4))).toEqual(complex(0, 2));
