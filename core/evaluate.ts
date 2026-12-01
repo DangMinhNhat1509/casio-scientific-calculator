@@ -43,6 +43,29 @@ function tokenize(source: string): Token[] {
   return expanded;
 }
 
+function validateFunctionArgument(name: string, value: number, angleUnit: AngleUnit): void {
+  const absolute = Math.abs(value);
+  const angleLimit = angleUnit === "DEG" ? 9e9 : angleUnit === "GRA" ? 1e10 : 157079632.7;
+  if (["sin", "cos", "tan"].includes(name)) {
+    if (absolute >= angleLimit) throw new Error("Math ERROR");
+    if (name === "tan") {
+      const halfTurn = angleUnit === "DEG" ? 90 : angleUnit === "GRA" ? 100 : Math.PI / 2;
+      const fullTurn = halfTurn * 2;
+      const singularity = halfTurn + Math.round((value - halfTurn) / fullTurn) * fullTurn;
+      const tolerance = 8 * Number.EPSILON * Math.max(1, Math.abs(singularity));
+      if (Math.abs(value - singularity) <= tolerance) throw new Error("Math ERROR");
+    }
+    return;
+  }
+  if ((name === "asin" || name === "acos") && absolute > 1) throw new Error("Math ERROR");
+  if (name === "atan" && absolute > 9.999999999e99) throw new Error("Math ERROR");
+  if ((name === "sinh" || name === "cosh") && absolute > 230.2585092) throw new Error("Math ERROR");
+  if (name === "tanh" && absolute > 9.999999999e99) throw new Error("Math ERROR");
+  if (name === "asinh" && absolute > 4.999999999e99) throw new Error("Math ERROR");
+  if (name === "acosh" && (value < 1 || value > 4.999999999e99)) throw new Error("Math ERROR");
+  if (name === "atanh" && absolute > 0.9999999999) throw new Error("Math ERROR");
+}
+
 export function evaluateExpression(source: string, angleUnit: AngleUnit = "DEG", variables: Readonly<Record<string, number>> = {}): number {
   const tokens = tokenize(source);
   let position = 0;
@@ -110,6 +133,7 @@ export function evaluateExpression(source: string, angleUnit: AngleUnit = "DEG",
       if (args.length !== 1) throw new Error("Syntax ERROR");
       let arg = args[0];
       if (functionName === "ranint") throw new Error("Syntax ERROR");
+      validateFunctionArgument(functionName, arg, angleUnit);
       if (["sin", "cos", "tan"].includes(functionName)) arg = toRadians(arg);
       let result = fn(arg);
       if (["sin", "cos", "tan"].includes(functionName) && Math.abs(result) < 1e-15) result = 0;
