@@ -37,7 +37,7 @@ function tokenize(source: string): Token[] {
   return expanded;
 }
 
-export function evaluateExpression(source: string, angleUnit: AngleUnit = "DEG"): number {
+export function evaluateExpression(source: string, angleUnit: AngleUnit = "DEG", variables: Readonly<Record<string, number>> = {}): number {
   const tokens = tokenize(source);
   let position = 0;
   const peek = () => tokens[position];
@@ -59,7 +59,7 @@ export function evaluateExpression(source: string, angleUnit: AngleUnit = "DEG")
       return value;
     }
     if (token.kind === "name") {
-      if (token.value === "pi") return Math.PI;
+      if (token.value === "pi") return Math.PI;\n      if (Object.prototype.hasOwnProperty.call(variables, token.value)) return variables[token.value];
       if (token.value === "e") return Math.E;
       const fn = functions[token.value];
       if (!fn) throw new Error("Syntax ERROR");
