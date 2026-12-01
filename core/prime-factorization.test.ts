@@ -15,7 +15,7 @@ describe("fx-580VN X prime factorization", () => {
   });
 
   it("factors values at the ten-digit input limit", () => {
-    expect(primeFactorization(9_999_999_999n)).toBe("3² × 7 × 11 × 13 × 37 × 101 × 9901");
+    expect(primeFactorization(9_999_999_999n)).toBe("3² × 11 × 41 × 271 × 9091");
   });
 
   it("rejects zero, negative, and values above ten digits", () => {
