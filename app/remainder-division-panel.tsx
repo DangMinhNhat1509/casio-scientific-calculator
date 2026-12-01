@@ -11,7 +11,7 @@ export default function RemainderDivisionPanel({
 }: {
   initialDividend: string;
   onClose: () => void;
-  onComplete: (display: string, answer: string, remainder?: string) => void;
+  onComplete: (display: string, answer: string, remainder: string | undefined, dividend: string, divisor: string) => void;
 }) {
   const [dividend, setDividend] = useState(initialDividend || "5");
   const [divisor, setDivisor] = useState("2");
@@ -53,7 +53,7 @@ export default function RemainderDivisionPanel({
         <button className="remainder-panel-submit" onClick={calculate}>Tính ÷R</button>
         {error && <p className="matrix-error" role="alert">{error}</p>}
         {result && <div className="remainder-panel-result"><span>KẾT QUẢ</span><strong>{result}</strong>{remainder !== undefined && <small>Thương lưu vào E = {answer} · Số dư lưu vào F = {remainder}</small>}
-          <button onClick={() => onComplete(result, answer, remainder)}>Dùng kết quả</button>
+          <button onClick={() => onComplete(result, answer, remainder, dividend, divisor)}>Dùng kết quả</button>
         </div>}
       </div>
       <footer className="remainder-panel-footer"><span>fx-580VN X · ÷R</span><span>ESC để đóng</span></footer>
