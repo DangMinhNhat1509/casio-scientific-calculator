@@ -57,3 +57,12 @@ export function resolveKeyFunction(
 export function clearKeyboardModifiers(): KeyboardModifiers {
   return INITIAL_KEYBOARD_MODIFIERS;
 }
+
+export type BasicTrigFunction = "sin" | "cos" | "tan";
+
+export function hyperbolicFunctionFor(
+  key: BasicTrigFunction,
+  inverse = false,
+): string {
+  return `${inverse ? "a" : ""}${key}h`;
+}
