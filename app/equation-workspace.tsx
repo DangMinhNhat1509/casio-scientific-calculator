@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { type Rational } from "@/core/numeric/rational";
 import { Rational as ExactRational } from "@/core/numeric/rational";
 import { solveLinearSystem, solveQuadratic } from "@/core/modes/equation";
 import { formatComplex } from "@/core/modes/complex";
@@ -15,10 +14,6 @@ const initialMatrix = [
   ["0", "0", "0", "1"],
 ];
 const initialConstants = ["5", "1", "3", "4"];
-function fmt(value: number): string {
-  if (!Number.isFinite(value)) throw new RangeError("Math ERROR");
-  return Number(value.toPrecision(11)).toString();
-}
 
 export default function EquationWorkspace({ onBack }: { onBack: () => void }) {
   const [type, setType] = useState<EquationType>("simultaneous");
@@ -71,6 +66,7 @@ export default function EquationWorkspace({ onBack }: { onBack: () => void }) {
         const roots = solveLinearSystem(matrix, values);
         setResults(roots.map((value, index) => ({ label: variableNames[index], value: value.toFractionString() })));
       } else {
+        if (![a, b, c].every(value => value.trim() !== "")) throw new RangeError("Data ERROR");
         const roots = solveQuadratic(Number(a), Number(b), Number(c));
         setResults(roots.map((value, index) => ({ label: `x${index + 1}`, value: formatComplex(value) })));
       }
@@ -81,7 +77,6 @@ export default function EquationWorkspace({ onBack }: { onBack: () => void }) {
     }
   }
 
-  const columns = unknowns + 1;
   return <main className="page equation-page">
     <header className="topbar">
       <button className="matrix-back" onClick={onBack}>← Tính toán</button>
@@ -100,8 +95,8 @@ export default function EquationWorkspace({ onBack }: { onBack: () => void }) {
           </div>
           {type === "simultaneous" ? <>
             <div className="equation-toolbar"><label>Số ẩn<select value={unknowns} onChange={event => { setUnknowns(Number(event.target.value) as 2 | 3 | 4); setResults([]); setError(""); }}><option value={2}>2 ẩn</option><option value={3}>3 ẩn</option><option value={4}>4 ẩn</option></select></label><span>ax + by + cz + dw = e</span></div>
-            <div className="equation-matrix" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0,1fr))` }}>
-              {Array.from({ length: unknowns }, (_, row) => <div className="equation-row" key={row}>
+            <div className="equation-matrix">
+              {Array.from({ length: unknowns }, (_, row) => <div className="equation-row" key={row} style={{ gridTemplateColumns: `repeat(${unknowns}, minmax(0,1fr)) 90px` }}>
                 {Array.from({ length: unknowns }, (_, column) => <label key={column}><span>{variableNames[column]}</span><input aria-label={`Hệ số hàng ${row + 1} ẩn ${variableNames[column]}`} value={coefficients[row][column]} onChange={event => updateCoefficient(row, column, event.target.value)}/></label>)}
                 <label className="equation-constant"><span>=</span><input aria-label={`Hằng số hàng ${row + 1}`} value={constants[row]} onChange={event => updateConstant(row, event.target.value)}/></label>
               </div>)}
