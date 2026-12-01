@@ -177,9 +177,9 @@ function rationalFromNumber(value: number): Rational {
 
 function evaluateFunctionAt(expression: string, x: number, angleUnit: AngleUnit): number {
   const output = calculateExpression(expression, angleUnit, { x: rationalFromNumber(x) });
-  const fraction = output.match(/^([+-]?\\d+)\\/([+-]?\\d+)$/);
-  const value = fraction
-    ? Number(fraction[1]) / Number(fraction[2])
+  const fraction = output.split("/");
+  const value = fraction.length === 2
+    ? Number(fraction[0]) / Number(fraction[1])
     : Number(output);
   if (!Number.isFinite(value)) throw new RangeError("Math ERROR");
   return value;
