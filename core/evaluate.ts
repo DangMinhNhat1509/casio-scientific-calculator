@@ -85,7 +85,8 @@ export function evaluateExpression(source: string, angleUnit: AngleUnit = "DEG",
       if (args.length !== 1) throw new Error("Syntax ERROR");
       let arg = args[0];
       if (["sin", "cos", "tan"].includes(token.value.toLowerCase())) arg = toRadians(arg);
-      const result = fn(arg);
+      let result = fn(arg);
+      if (["sin", "cos", "tan"].includes(token.value.toLowerCase()) && Math.abs(result) < 1e-15) result = 0;
       return ["asin", "acos", "atan"].includes(token.value.toLowerCase()) ? fromRadians(result) : result;
     }
     throw new Error("Syntax ERROR");
