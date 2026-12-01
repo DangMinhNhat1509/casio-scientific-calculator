@@ -45,7 +45,7 @@ export default function TableWorkspace({ onBack }: { onBack: () => void }) {
   function calculate() {
     try {
       const startValue = Number(start), endValue = Number(end), stepValue = Number(step);
-      if (![startValue, endValue, stepValue].every(Number.isFinite)) throw new RangeError("Data ERROR");
+      if (![start, end, step].every(value => value.trim() !== "") || ![startValue, endValue, stepValue].every(Number.isFinite)) throw new RangeError("Data ERROR");
       const output = generateTable(fExpression, startValue, endValue, stepValue, useSecondFunction ? gExpression : undefined, angle);
       setRows(output); setError("");
     } catch (cause) {
