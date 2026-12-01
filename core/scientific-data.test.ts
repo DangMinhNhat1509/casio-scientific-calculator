@@ -10,8 +10,8 @@ describe("fx-580VN X scientific constants", () => {
     expect(findScientificConstant("muE")?.value).toBe(-928.4764620e-26);
   });
 
-  it("contains the complete 38-command metric conversion catalogue", () => {
-    expect(MEASUREMENT_CONVERSIONS).toHaveLength(38);
+  it("contains the complete 40-command metric conversion catalogue", () => {
+    expect(MEASUREMENT_CONVERSIONS).toHaveLength(40);
   });
 });
 
