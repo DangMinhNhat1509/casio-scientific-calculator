@@ -8,6 +8,14 @@ describe("fx-580VN X Pol/Rec coordinate conversion", () => {
     expect(result.angle).toBeCloseTo(45, 12);
   });
 
+  it("converts rectangular coordinates to polar coordinates in gradians", () => {
+    const result = toPolar(1, 1, "GRA");
+    expect(result.radius).toBeCloseTo(Math.sqrt(2), 12);
+    expect(result.angle).toBeCloseTo(50, 12);
+    expect(toRectangular(2, 50, "GRA").x).toBeCloseTo(Math.sqrt(2), 12);
+    expect(toRectangular(2, 50, "GRA").y).toBeCloseTo(Math.sqrt(2), 12);
+  });
+
   it("converts rectangular coordinates to polar coordinates in radians", () => {
     const result = toPolar(Math.sqrt(3), 1, "RAD");
     expect(result.radius).toBeCloseTo(2, 12);
