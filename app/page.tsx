@@ -1,0 +1,217 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { AngleUnit } from "@/core/evaluate";
+import { calculateExpression } from "@/core/evaluator/calculate";
+import { EMPTY_MEMORY, MEMORY_VARIABLES, MemoryState, storeMemoryValue, toExactMemory } from "@/core/memory";
+import {
+  INITIAL_KEYBOARD_MODIFIERS,
+  pressModifier,
+  resolveKeyFunction,
+} from "@/core/keyboard/controller";
+import {
+  deleteAtCursor,
+  deleteBeforeCursor,
+  insertAtCursor,
+  moveCursor,
+} from "@/core/keyboard/editor";
+
+const keyRows = [
+  [
+    { label: "SHIFT", kind: "shift" }, { label: "ALPHA", kind: "alpha" },
+    { label: "↑", kind: "nav" }, { label: "←", kind: "nav" },
+    { label: "→", kind: "nav" }, { label: "↓", kind: "nav" },
+    { label: "MENU", kind: "function" }, { label: "ON", kind: "power" }
+  ],
+  [
+    { label: "OPTN", kind: "function" }, { label: "CALC", kind: "function" },
+    { label: "∫", kind: "function" }, { label: "x", kind: "function" }
+  ],
+  [
+    { label: "a b/c", kind: "function" }, { label: "√", kind: "function", shift: "cbrt" },
+    { label: "x²", kind: "function" }, { label: "x^□", kind: "function" },
+    { label: "log", kind: "function", shift: "10^" }, { label: "ln", kind: "function", shift: "exp" }
+  ],
+  [
+    { label: "(-)", kind: "function" }, { label: "°′″", kind: "function" },
+    { label: "x⁻¹", kind: "function" }, { label: "sin", kind: "function", shift: "asin" },
+    { label: "cos", kind: "function", shift: "acos" }, { label: "tan", kind: "function", shift: "atan" }
+  ],
+  [
+    { label: "STO", kind: "function" }, { label: "ENG", kind: "function" },
+    { label: "(", kind: "function" }, { label: ")", kind: "function" },
+    { label: "S⇔D", kind: "function" }, { label: "M+", kind: "function" }
+  ],
+  [
+    { label: "7", kind: "number", alpha: "A" }, { label: "8", kind: "number", alpha: "B" },
+    { label: "9", kind: "number", alpha: "C" }, { label: "DEL", kind: "utility" },
+    { label: "AC", kind: "utility" }
+  ],
+  [
+    { label: "4", kind: "number", alpha: "D" }, { label: "5", kind: "number", alpha: "E" },
+    { label: "6", kind: "number", alpha: "F" }, { label: "×", kind: "operator" },
+    { label: "÷", kind: "operator" }
+  ],
+  [
+    { label: "1", kind: "number", alpha: "X" }, { label: "2", kind: "number", alpha: "Y" },
+    { label: "3", kind: "number", alpha: "Z" }, { label: "+", kind: "operator" },
+    { label: "−", kind: "operator" }
+  ],
+  [
+    { label: "0", kind: "number", alpha: "M" }, { label: ".", kind: "number" },
+    { label: "×10ˣ", kind: "function" }, { label: "Ans", kind: "function" },
+    { label: "=", kind: "equals" }
+  ]
+];
+
+type Key = { label: string; kind: string; alpha?: string; shift?: string };
+export default function Home() {
+  const [expression, setExpression] = useState("");
+  const [cursorPosition, setCursorPosition] = useState(0);
+  const [result, setResult] = useState("0");
+  const [angle, setAngle] = useState<AngleUnit>("DEG");
+  const [error, setError] = useState("");
+  const [modifiers, setModifiers] = useState(INITIAL_KEYBOARD_MODIFIERS);
+  const shift = modifiers.shift;
+  const [history, setHistory] = useState<string[]>([]);
+  const [memory, setMemory] = useState<MemoryState>(EMPTY_MEMORY);
+  const [answerMemory, setAnswerMemory] = useState("0");
+  const [previousAnswer, setPreviousAnswer] = useState("0");
+  const [storeArmed, setStoreArmed] = useState(false);
+  const [memoryReady, setMemoryReady] = useState(false);
+  const [justEvaluated, setJustEvaluated] = useState(false);
+
+  const press = useCallback((key: Key) => {
+    if (key.label === "SHIFT" || key.label === "ALPHA") {
+      setModifiers(current => pressModifier(key.label as "SHIFT" | "ALPHA", current));
+      return;
+    }
+    const resolved = resolveKeyFunction({ primary: key.label, alpha: key.alpha, shift: key.shift }, modifiers);
+    const k = resolved.value;
+    setModifiers(resolved.modifiers);
+    if (storeArmed && MEMORY_VARIABLES.includes(k.toLowerCase() as typeof MEMORY_VARIABLES[number])) {
+      setMemory(current => storeMemoryValue(current, k.toLowerCase() as typeof MEMORY_VARIABLES[number], answerMemory));
+      setStoreArmed(false);
+      setError("");
+      return;
+    }
+    if (k === "STO") { setStoreArmed(true); return; }
+    if (k === "M+") {
+      try {
+        const next = toExactMemory(memory).m.add(toExactMemory({}, answerMemory).ans).toFractionString();
+        setMemory(current => storeMemoryValue(current, "m", next));
+      } catch { setError("Math ERROR"); }
+      return;
+    }
+    if (k === "AC") { setExpression(""); setCursorPosition(0); setResult("0"); setError(""); setJustEvaluated(false); return; }
+    if (k === "DEL") {
+      const edited = deleteBeforeCursor(expression, cursorPosition);
+      setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); return;
+    }
+    if (k === "DELETE") {
+      const edited = deleteAtCursor(expression, cursorPosition);
+      setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); return;
+    }
+    if (k === "←" || k === "→") {
+      setCursorPosition(moveCursor(expression, cursorPosition, k === "←" ? "left" : "right"));
+      return;
+    }
+    if (k === "=") {
+      try {
+        const formatted = calculateExpression(expression, angle, toExactMemory(memory, answerMemory, previousAnswer));
+        setPreviousAnswer(answerMemory); setAnswerMemory(formatted);
+        setResult(formatted); setHistory(v => [expression + " = " + formatted, ...v].slice(0, 30));
+        setError(""); setJustEvaluated(true);
+      } catch (e) { setError(e instanceof Error ? e.message : "Math ERROR"); }
+      return;
+    }
+    if (k === "ON") { setExpression(""); setCursorPosition(0); setResult("0"); setError(""); setJustEvaluated(false); return; }
+    if (k === "DEG/RAD") { setAngle(v => v === "DEG" ? "RAD" : "DEG"); return; }
+    if (k === "↑" || k === "↓" || k === "MENU" || k === "OPTN" || k === "hyp" || k === "ENG" || k === "S⇔D" || k === "a b/c" || k === "°′″" || k === "∫" || k === "CALC") return;
+    let insert = /^[A-FXYZM]$/.test(k) ? k : k;
+    if (k === "×") insert = "*";
+    if (k === "÷") insert = "/";
+    if (k === "−") insert = "-";
+    if (k === "√") insert = "sqrt(";
+    if (k === "x²") insert = "^2";
+    if (k === "x⁻¹") insert = "^-1";
+    if (k === "x^□") insert = "^";
+    if (k === "×10ˣ") insert = "*10^";
+    if (k === "10^") insert = "10^";
+    if (k === "exp" || k === "asin" || k === "acos" || k === "atan" || k === "cbrt") insert = k + "(";
+    if (k === "Ans") insert = "ans";
+    if (k === "sin" || k === "cos" || k === "tan" || k === "log" || k === "ln") insert = k + "(";
+    if (k === "(-)") insert = "-";
+    const insertionPoint = justEvaluated && /^[0-9.]$/.test(k) ? 0 : cursorPosition;
+    const edited = insertAtCursor(justEvaluated && /^[0-9.]$/.test(k) ? "" : expression, insertionPoint, insert);
+    setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setJustEvaluated(false);
+
+  }, [angle, expression, result, modifiers, justEvaluated, memory, answerMemory, previousAnswer, storeArmed, cursorPosition]);
+
+
+  useEffect(() => {
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      try {
+        const saved = window.localStorage.getItem("fx580vnx-memory-v1");
+        if (saved) {
+          const parsed = JSON.parse(saved) as { memory?: Partial<MemoryState>; ans?: string; preAns?: string };
+          setMemory({ ...EMPTY_MEMORY, ...(parsed.memory ?? {}) });
+          setAnswerMemory(typeof parsed.ans === "string" ? parsed.ans : "0");
+          setPreviousAnswer(typeof parsed.preAns === "string" ? parsed.preAns : "0");
+        }
+      } catch {
+        setMemory(EMPTY_MEMORY);
+      } finally {
+        setMemoryReady(true);
+      }
+    });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!memoryReady) return;
+    window.localStorage.setItem("fx580vnx-memory-v1", JSON.stringify({ memory, ans: answerMemory, preAns: previousAnswer }));
+  }, [memory, answerMemory, previousAnswer, memoryReady]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Shift") { press({ label: "SHIFT", kind: "shift" }); return; }
+      if (event.key === "Alt") { event.preventDefault(); press({ label: "ALPHA", kind: "alpha" }); return; }
+      if (event.key === "Enter" || event.key === "=") { event.preventDefault(); press({ label: "=" , kind: "equals" }); }
+      else if (event.key === "Backspace") press({ label: "DEL", kind: "utility" });
+      else if (event.key === "Delete") press({ label: "DELETE", kind: "utility" });
+      else if (event.key === "ArrowLeft") press({ label: "←", kind: "nav" });
+      else if (event.key === "ArrowRight") press({ label: "→", kind: "nav" });
+      else if (event.key === "Escape") press({ label: "AC", kind: "utility" });
+      else if (/^[0-9.+\-*/^()]$/.test(event.key)) press({ label: event.key, kind: "number" });
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [press, modifiers.alpha]);
+
+  return <main className="page">
+    <header className="topbar"><div className="brand-mark">CASIO</div><div><strong>fx-580VN X</strong><span>Scientific Calculator</span></div><div className="top-spacer"/><button className="angle-toggle" onClick={() => setAngle(v => v === "DEG" ? "RAD" : "DEG")}>{angle}</button></header>
+    <section className="workspace">
+      <div className="calculator" aria-label="Máy tính khoa học fx-580VN X">
+        <div className="model-line"><span>CASIO</span><b>fx-580VN X</b><small>CLASSWIZ</small></div>
+        <div className="display-frame">
+          <div className="display-status"><span>{angle === "DEG" ? "D" : "R"}</span><span>{storeArmed ? "STO" : ""}</span><span>{shift ? "SHIFT" : modifiers.alpha ? (modifiers.alphaLock ? "A-LOCK" : "ALPHA") : ""}</span><span>Math</span></div>
+          <div className="expression">{expression.slice(0, cursorPosition) || (expression.length === 0 ? " " : "")}<i className="cursor"/>{expression.slice(cursorPosition)}</div>
+          <div className="result-line">{error ? <span className="error">{error}</span> : result}</div>
+        </div>
+        <div className="keypad">
+          {keyRows.map((row, ri) => <div className={`key-row key-row-${row.length}`} key={ri}>{row.map((key, ki) => <button key={ri + "-" + ki} className={`key key-${key.kind} ${(key.label === "SHIFT" && shift) || (key.label === "ALPHA" && modifiers.alpha) ? "active" : ""}`} onClick={() => press(key)}>{key.label}</button>)}</div>)}
+        </div>
+        <div className="calculator-foot"><span>Natural-V.P.A.M.</span><span>2nd edition</span></div>
+      </div>
+      <aside className="side-panel">
+        <div className="panel-heading"><div><span className="eyebrow">WORKSPACE</span><h1>Lịch sử tính toán</h1></div><button className="clear-history" onClick={() => setHistory([])}>Xóa</button></div>
+        {history.length ? <ol className="history-list">{history.map((item, i) => <li key={i}><button onClick={() => { const recalled = item.split(" = ")[0]; setExpression(recalled); setCursorPosition(recalled.length); setError(""); }}><span>{item.split(" = ")[0]}</span><strong>{item.split(" = ")[1]}</strong></button></li>)}</ol> : <div className="empty-history"><div className="history-icon">↶</div><strong>Chưa có phép tính</strong><p>Các phép tính gần đây sẽ xuất hiện ở đây.</p></div>}
+        <div className="memory-panel"><strong>Bộ nhớ biến</strong><div className="memory-grid">{MEMORY_VARIABLES.map(variable => <div key={variable}><span>{variable.toUpperCase()}</span><b>{memory[variable]}</b></div>)}</div><small>Nhấn STO rồi ALPHA + phím có chữ đỏ để lưu kết quả hiện tại.</small></div><div className="panel-note"><span className="note-dot"/> Bản mô phỏng đang phát triển</div>
+      </aside>
+    </section>
+    <footer className="page-footer"><span>fx-580VN X · Bản mô phỏng trên trình duyệt</span><span>Không phải sản phẩm chính thức của CASIO</span></footer>
+  </main>;
+}

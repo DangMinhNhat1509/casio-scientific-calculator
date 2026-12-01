@@ -1,0 +1,126 @@
+type Token = { kind: "number" | "name" | "operator" | "left" | "right" | "comma"; value: string };
+export type AngleUnit = "DEG" | "RAD";
+
+const functions: Record<string, (x: number) => number> = {
+  sin: Math.sin, cos: Math.cos, tan: Math.tan,
+  sinh: Math.sinh, cosh: Math.cosh, tanh: Math.tanh,
+  asinh: Math.asinh, acosh: Math.acosh, atanh: Math.atanh,
+  asin: Math.asin, acos: Math.acos, atan: Math.atan,
+  sqrt: Math.sqrt, cbrt: Math.cbrt, abs: Math.abs,
+  log: Math.log10, ln: Math.log, exp: Math.exp
+};
+
+function tokenize(source: string): Token[] {
+  const input = source.replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-").replace(/π/g, "pi");
+  const tokens: Token[] = [];
+  let i = 0;
+  while (i < input.length) {
+    const rest = input.slice(i);
+    const number = rest.match(/^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/);
+    if (number) { tokens.push({ kind: "number", value: number[0] }); i += number[0].length; continue; }
+    const name = rest.match(/^[a-zA-Z]+/);
+    if (name) { tokens.push({ kind: "name", value: name[0] }); i += name[0].length; continue; }
+    const ch = input[i];
+    if ("+-*/^!".includes(ch)) tokens.push({ kind: "operator", value: ch });
+    else if (ch === "(") tokens.push({ kind: "left", value: ch });
+    else if (ch === ")") tokens.push({ kind: "right", value: ch });
+    else if (ch === ",") tokens.push({ kind: "comma", value: ch });
+    else if (!/\s/.test(ch)) throw new Error("Syntax ERROR");
+    i++;
+  }
+  // Insert implicit multiplication, e.g. 2pi and 2(3+4).
+  const expanded: Token[] = [];
+  for (let j = 0; j < tokens.length; j++) {
+    const a = tokens[j], b = tokens[j + 1];
+    expanded.push(a);
+    if (b && (a.kind === "number" || (a.kind === "name" && !Object.prototype.hasOwnProperty.call(functions, a.value.toLowerCase())) || a.kind === "right" || (a.kind === "operator" && a.value === "!")) &&
+      (b.kind === "number" || b.kind === "name" || b.kind === "left")) expanded.push({ kind: "operator", value: "*" });
+  }
+  return expanded;
+}
+
+export function evaluateExpression(source: string, angleUnit: AngleUnit = "DEG", variables: Readonly<Record<string, number>> = {}): number {
+  const tokens = tokenize(source);
+  let position = 0;
+  const peek = () => tokens[position];
+  const take = () => tokens[position++];
+  const toRadians = (x: number) => angleUnit === "DEG" ? x * Math.PI / 180 : x;
+  const fromRadians = (x: number) => angleUnit === "DEG" ? x * 180 / Math.PI : x;
+  const precedence: Record<string, number> = { "+": 1, "-": 1, "*": 2, "/": 2, "^": 4 };
+  function primary(): number {
+    const token = take();
+    if (!token) throw new Error("Syntax ERROR");
+    if (token.kind === "number") return Number(token.value);
+    if (token.kind === "operator" && (token.value === "+" || token.value === "-")) {
+      const value = expression(3);
+      return token.value === "-" ? -value : value;
+    }
+    if (token.kind === "left") {
+      const value = expression(0);
+      if (take()?.kind !== "right") throw new Error("Syntax ERROR");
+      return value;
+    }
+    if (token.kind === "name") {
+      if (token.value.toLowerCase() === "pi") return Math.PI;
+      if (Object.prototype.hasOwnProperty.call(variables, token.value.toLowerCase()) && token.value !== "e") return variables[token.value.toLowerCase()];
+      if (token.value.toLowerCase() === "e" && token.value === "e") return Math.E;
+      const fn = functions[token.value.toLowerCase()];
+      if (!fn) throw new Error("Syntax ERROR");
+      const args: number[] = [];
+      if (peek()?.kind === "left") {
+        take();
+        args.push(expression(0));
+        while (peek()?.kind === "comma") {
+          take();
+          args.push(expression(0));
+        }
+        if (take()?.kind !== "right") throw new Error("Syntax ERROR");
+      } else {
+        args.push(primary());
+      }
+      if (token.value.toLowerCase() === "log" && args.length === 2) {
+        if (args[0] <= 0 || args[1] <= 0 || args[1] === 1) throw new Error("Math ERROR");
+        return Math.log(args[0]) / Math.log(args[1]);
+      }
+      if (args.length !== 1) throw new Error("Syntax ERROR");
+      let arg = args[0];
+      if (["sin", "cos", "tan"].includes(token.value.toLowerCase())) arg = toRadians(arg);
+      let result = fn(arg);
+      if (["sin", "cos", "tan"].includes(token.value.toLowerCase()) && Math.abs(result) < 1e-15) result = 0;
+      return ["asin", "acos", "atan"].includes(token.value.toLowerCase()) ? fromRadians(result) : result;
+    }
+    throw new Error("Syntax ERROR");
+  }
+  function expression(min: number): number {
+    let left = primary();
+    while (true) {
+      const token = peek();
+      if (token?.kind === "operator" && token.value === "!") {
+        take();
+        if (!Number.isInteger(left) || left < 0 || left > 170) throw new Error("Math ERROR");
+        let result = 1; for (let n = 2; n <= left; n++) result *= n;
+        left = result; continue;
+      }
+      if (!token || token.kind !== "operator" || precedence[token.value] === undefined || precedence[token.value] < min) break;
+      take();
+      const p = precedence[token.value];
+      const right = expression(token.value === "^" ? p : p + 1);
+      if (token.value === "+") left += right;
+      else if (token.value === "-") left -= right;
+      else if (token.value === "*") left *= right;
+      else if (token.value === "/") { if (right === 0) throw new Error("Math ERROR"); left /= right; }
+      else left = Math.pow(left, right);
+    }
+    return left;
+  }
+  if (!tokens.length) throw new Error("Syntax ERROR");
+  const result = expression(0);
+  if (position !== tokens.length) throw new Error("Syntax ERROR");
+  if (!Number.isFinite(result)) throw new Error("Math ERROR");
+  return Object.is(result, -0) ? 0 : result;
+}
+
+export function formatResult(value: number): string {
+  if (Number.isInteger(value) && Math.abs(value) < 1e12) return String(value);
+  return Number(value.toPrecision(12)).toString();
+}

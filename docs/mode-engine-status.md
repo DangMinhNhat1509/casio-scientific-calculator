@@ -1,0 +1,37 @@
+# Calculation mode engine status
+
+This is an implementation inventory, not a claim of full fx-580VN X compatibility. The official manual lists 12 calculation modes. Core calculation engines below are being built independently and are not all connected to the calculator screen yet.
+
+| Official mode | Engine currently present | Remaining work before acceptance |
+|---|---|---|
+| Calculate | AST parser, exact Rational arithmetic, common scientific functions, memory variables | Complete function catalogue, full display/format behavior, exact numeric range and key map |
+| Complex | Complex arithmetic, conjugate, magnitude, argument, square root, exp/log/power | Hardware-specific format, angle settings, complete complex function set and UI |
+| Base-N | Binary/octal/decimal/hex conversion, integer arithmetic, bitwise operations | Model word-width/negative representation and Base-N UI |
+| Matrix | Exact add/subtract/multiply, transpose, identity, determinant, inverse, trace; dimensions up to 4×4 | Named MatA–MatD storage, editor, MatAns and hardware behavior |
+| Vector | 2D/3D add/subtract/scale, dot/cross, magnitude, unit vector, angle | VctA–VctD storage, VctAns, editor and UI |
+| Statistics | Descriptive statistics and linear regression | Frequency tables, other regression models, data editor and all model-specific statistics |
+| Distribution | Normal PDF/CDF/inverse, binomial and Poisson PMF/CDF | Remaining distributions, exact menu workflows, precision validation and UI |
+| Table | One- and two-function tables with x range | Table editor, row navigation, model range limits and UI |
+| Equation/Func | Exact linear systems up to 4 unknowns; quadratic roots including complex roots | Cubic/quartic polynomial modes, full equation menu and function solver |
+| Inequality | Exact linear inequality interval solver | Polynomial inequality modes and result-screen behavior |
+| Verify | Exact expression comparison for =, ≠, <, >, ≤, ≥ | Hardware-specific accepted syntax and UI |
+| Ratio | Exact missing-term proportion solver | Complete ratio type selection and result workflow |
+
+## Shared behavior already implemented
+
+- BigInt-backed rational arithmetic for supported operations.
+- DEG/RAD trig and a subset of hyperbolic/logarithmic functions.
+- Nine named variables (A–F, x, y, z), independent M, Ans and PreAns values in persistent browser storage.
+- Basic SHIFT/ALPHA modifier state and cursor-aware linear editing.
+- On-screen keypad and physical keyboard share the same input handler.
+
+## Explicit release blockers
+
+- Most mode engines are library-level modules; they are not yet connected to a complete user-facing mode menu and data editors.
+- The complete per-key SHIFT/ALPHA/Complex/Base-N mapping is not complete.
+- MathI/MathO structural templates and Casio display rendering are not complete.
+- Several model-specific numeric limits and edge cases still need official-manual regression coverage.
+- No physical fx-580VN X comparison has been completed.
+- No Vercel preview has been deployed and tested.
+
+Do not merge or publish this as a completed fx-580VN X emulator until these blockers are closed.
