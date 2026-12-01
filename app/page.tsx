@@ -144,23 +144,28 @@ export default function Home() {
     const edited = insertAtCursor(justEvaluated && /^[0-9.]$/.test(k) ? "" : expression, insertionPoint, insert);
     setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setJustEvaluated(false);
 
-  }, [angle, expression, result, modifiers, justEvaluated, memory, answerMemory, previousAnswer, storeArmed]);
+  }, [angle, expression, result, modifiers, justEvaluated, memory, answerMemory, previousAnswer, storeArmed, cursorPosition]);
 
 
   useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem("fx580vnx-memory-v1");
-      if (saved) {
-        const parsed = JSON.parse(saved) as { memory?: Partial<MemoryState>; ans?: string; preAns?: string };
-        setMemory({ ...EMPTY_MEMORY, ...(parsed.memory ?? {}) });
-        setAnswerMemory(typeof parsed.ans === "string" ? parsed.ans : "0");
-        setPreviousAnswer(typeof parsed.preAns === "string" ? parsed.preAns : "0");
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      try {
+        const saved = window.localStorage.getItem("fx580vnx-memory-v1");
+        if (saved) {
+          const parsed = JSON.parse(saved) as { memory?: Partial<MemoryState>; ans?: string; preAns?: string };
+          setMemory({ ...EMPTY_MEMORY, ...(parsed.memory ?? {}) });
+          setAnswerMemory(typeof parsed.ans === "string" ? parsed.ans : "0");
+          setPreviousAnswer(typeof parsed.preAns === "string" ? parsed.preAns : "0");
+        }
+      } catch {
+        setMemory(EMPTY_MEMORY);
+      } finally {
+        setMemoryReady(true);
       }
-    } catch {
-      setMemory(EMPTY_MEMORY);
-    } finally {
-      setMemoryReady(true);
-    }
+    });
+    return () => { active = false; };
   }, []);
 
   useEffect(() => {
