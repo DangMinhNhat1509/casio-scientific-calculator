@@ -28,6 +28,7 @@ import { type CalculusOperation } from "@/core/modes/calculus";
 import { EMPTY_MEMORY, MEMORY_VARIABLES, MemoryState, storeMemoryValue, toExactMemory } from "@/core/memory";
 import {
   INITIAL_KEYBOARD_MODIFIERS,
+  hyperbolicFunctionFor,
   pressModifier,
   resolveKeyFunction,
 } from "@/core/keyboard/controller";
@@ -114,6 +115,7 @@ export default function Home() {
   const [remainderPanelOpen, setRemainderPanelOpen] = useState(false);
   const [remainderInitialDividend, setRemainderInitialDividend] = useState("5");
   const [solvePanelOpen, setSolvePanelOpen] = useState(false);
+  const [hyperbolicArmed, setHyperbolicArmed] = useState<"normal" | "inverse" | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [mode, setMode] = useState<"Calculate" | "Base-N" | "Complex" | "Distribution" | "Equation" | "Inequality" | "Matrix" | "Statistics" | "Table" | "Vector" | "Verify" | "Ratio">("Calculate");
 
@@ -122,9 +124,11 @@ export default function Home() {
       setModifiers(current => pressModifier(key.label as "SHIFT" | "ALPHA", current));
       return;
     }
+    const shiftWasActive = modifiers.shift;
     const resolved = resolveKeyFunction({ primary: key.label, alpha: key.alpha, shift: key.shift }, modifiers);
     const k = resolved.value;
     setModifiers(resolved.modifiers);
+    if (hyperbolicArmed && !["hyp", "sin", "cos", "tan"].includes(k)) setHyperbolicArmed(null);
     if (menuOpen) {
       if (k === "2") { setMode("Complex"); setMenuOpen(false); return; }
       if (k === "3") { setMode("Base-N"); setMenuOpen(false); return; }
@@ -152,7 +156,15 @@ export default function Home() {
       } catch { setError("Math ERROR"); }
       return;
     }
-    if (k === "AC") { setExpression(""); setCursorPosition(0); setResult("0"); setError(""); setJustEvaluated(false); setFactorizationValue(null); return; }
+    if (k === "hyp") { setHyperbolicArmed(shiftWasActive ? "inverse" : "normal"); return; }
+    if (hyperbolicArmed && ["sin", "cos", "tan"].includes(k)) {
+      const fn = hyperbolicFunctionFor(k as "sin" | "cos" | "tan", hyperbolicArmed === "inverse");
+      const insertionPoint = cursorPosition;
+      const edited = insertAtCursor(expression, insertionPoint, fn + "(");
+      setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setJustEvaluated(false); setFactorizationValue(null); setHyperbolicArmed(null); return;
+    }
+    if (hyperbolicArmed) setHyperbolicArmed(null);
+    if (k === "AC") { setExpression(""); setCursorPosition(0); setResult("0"); setError(""); setJustEvaluated(false); setFactorizationValue(null); setHyperbolicArmed(null); return; }
     if (k === "DEL") {
       const edited = deleteBeforeCursor(expression, cursorPosition);
       setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setFactorizationValue(null); return;
@@ -191,7 +203,7 @@ export default function Home() {
       } catch (e) { setError(e instanceof Error ? e.message : "Math ERROR"); }
       return;
     }
-    if (k === "ON") { setExpression(""); setCursorPosition(0); setResult("0"); setError(""); setJustEvaluated(false); setFactorizationValue(null); return; }
+    if (k === "ON") { setExpression(""); setCursorPosition(0); setResult("0"); setError(""); setJustEvaluated(false); setFactorizationValue(null); setHyperbolicArmed(null); return; }
     if (k === "DEG/RAD") { setAngle(v => v === "DEG" ? "RAD" : "DEG"); return; }
     if (k === "MENU") { setMenuOpen(true); return; }
     if (k === "OPTN") { setFunctionPanelOperation("differentiate"); setFunctionPanelOpen(true); return; }
@@ -206,7 +218,7 @@ export default function Home() {
       try { if (expression.trim()) initial = calculateExpression(expression, angle, toExactMemory(memory, answerMemory, previousAnswer)); } catch { /* Keep the current input for editing in the dialog. */ }
       setRemainderInitialDividend(initial); setRemainderPanelOpen(true); return;
     }
-    if (k === "↑" || k === "↓" || k === "hyp" || k === "ENG" || k === "°′″") return;
+    if (k === "↑" || k === "↓" || k === "ENG" || k === "°′″") return;
     let insert = /^[A-FXYZM]$/.test(k) ? k : k;
     if (k === "a b/c") insert = "/";
     if (k === "×") insert = "*";
@@ -229,7 +241,7 @@ export default function Home() {
     const edited = insertAtCursor(justEvaluated && /^[0-9.]$/.test(k) ? "" : expression, insertionPoint, insert);
     setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setJustEvaluated(false); setFactorizationValue(null);
 
-  }, [angle, expression, result, modifiers, justEvaluated, memory, answerMemory, previousAnswer, storeArmed, cursorPosition, menuOpen, factorizationValue]);
+  }, [angle, expression, result, modifiers, justEvaluated, memory, answerMemory, previousAnswer, storeArmed, cursorPosition, menuOpen, factorizationValue, hyperbolicArmed]);
 
 
   useEffect(() => {
@@ -299,7 +311,7 @@ export default function Home() {
           <div className="result-line">{error ? <span className="error">{error}</span> : result}</div>
         </div>
         <div className="keypad">
-          {keyRows.map((row, ri) => <div className={`key-row key-row-${row.length}`} key={ri}>{row.map((key, ki) => <button key={ri + "-" + ki} className={`key key-${key.kind} ${(key.label === "SHIFT" && shift) || (key.label === "ALPHA" && modifiers.alpha) ? "active" : ""}`} onClick={() => press(key)}>{key.shift && <small className="key-shift-label">{key.shift}</small>}{key.alpha && <small className="key-alpha-label">{key.alpha}</small>}<span className="key-primary">{key.label}</span></button>)}</div>)}
+          {keyRows.map((row, ri) => <div className={`key-row key-row-${row.length}`} key={ri}>{row.map((key, ki) => <button key={ri + "-" + ki} className={`key key-${key.kind} ${(key.label === "SHIFT" && shift) || (key.label === "ALPHA" && modifiers.alpha) || (key.label === "hyp" && hyperbolicArmed !== null) ? "active" : ""}`} onClick={() => press(key)}>{key.shift && <small className="key-shift-label">{key.shift}</small>}{key.alpha && <small className="key-alpha-label">{key.alpha}</small>}<span className="key-primary">{key.label}</span></button>)}</div>)}
         </div>
         <div className="calculator-foot"><span>Natural-V.P.A.M.</span><span>2nd edition</span></div>
       </div>
