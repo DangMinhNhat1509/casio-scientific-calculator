@@ -92,6 +92,11 @@ export default function Home() {
     const resolved = resolveKeyFunction({ primary: key.label, alpha: key.alpha, shift: key.shift }, modifiers);
     const k = resolved.value;
     setModifiers(resolved.modifiers);
+    if (menuOpen) {
+      if (k === "4") { setMode("Matrix"); setMenuOpen(false); return; }
+      if (k === "1" || k === "MENU" || k === "AC" || k === "=") { setMenuOpen(false); return; }
+      if (/^[0-9]$/.test(k)) return;
+    }
     if (storeArmed && MEMORY_VARIABLES.includes(k.toLowerCase() as typeof MEMORY_VARIABLES[number])) {
       setMemory(current => storeMemoryValue(current, k.toLowerCase() as typeof MEMORY_VARIABLES[number], answerMemory));
       setStoreArmed(false);
@@ -150,7 +155,7 @@ export default function Home() {
     const edited = insertAtCursor(justEvaluated && /^[0-9.]$/.test(k) ? "" : expression, insertionPoint, insert);
     setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setJustEvaluated(false);
 
-  }, [angle, expression, result, modifiers, justEvaluated, memory, answerMemory, previousAnswer, storeArmed, cursorPosition]);
+  }, [angle, expression, result, modifiers, justEvaluated, memory, answerMemory, previousAnswer, storeArmed, cursorPosition, menuOpen]);
 
 
   useEffect(() => {
