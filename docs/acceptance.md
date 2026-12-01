@@ -34,6 +34,9 @@ A feature is accepted only when all relevant gates pass.
 - Rec(√2, 45°) returns x = 1 and y = 1; results can be stored in variables X and Y.
 - 2.255° converts to 2° 15′ 18.00″.
 - 2° 15′ 18″ converts to 2.255°; negative sub-degree angles retain their sign.
+- CALC: for 3A + B, A = 5 and B = 10 returns 25; changing A = 10 and B = 20 returns 50.
+- CALC: for 2x + 3y, x = 5 and y = 10 returns 40; values are persisted to variable memory.
+- Variable extraction does not confuse lowercase e, function names or scientific notation such as 1E−3 with the uppercase E variable.
 - The scientific constants catalogue contains all 47 fx-580VN X entries, including c₀ = 299792458 and NA = 6.022140857 × 10²³.
 - The metric conversion catalogue contains all 40 commands across Length, Area, Volume, Mass, Velocity, Pressure, Energy, Power and Temperature.
 - 5 cm → in is approximately 1.968503937; 100 g → oz is approximately 3.527396584.
