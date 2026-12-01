@@ -28,6 +28,14 @@ A feature is accepted only when all relevant gates pass.
 - Vector: [3, 4] magnitude = 5, unit vector = [0.6, 0.8], angle to [4, -3] = 90°; RAD mode returns π/2.
 - Vector: mismatched dimensions, 2D cross product and zero-vector normalization return mapped calculator errors.
 
+## Equation/Func regression examples
+- 2x + y = 5 and x − y = 1 gives x = 2, y = 1.
+- A 3-variable or 4-variable nonsingular linear system returns exact rational solutions.
+- x² − 5x + 6 = 0 returns roots 2 and 3.
+- x² + 1 = 0 returns roots +i and −i.
+- 2x − 8 = 0 is treated as a linear equation and returns x = 4.
+- Singular systems and equations with no valid degree return Math ERROR.
+
 ## Table regression examples
 - f(x) = x² + 1, start = −2, end = 2, step = 1 produces x = −2, −1, 0, 1, 2 and f(x) = 5, 2, 1, 2, 5.
 - f(x) = sin(x), g(x) = cos(x), 0 to 90 step 45 in DEG produces (0,0), (0.707106781187,0.707106781187), (1,0).
