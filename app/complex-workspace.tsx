@@ -85,6 +85,18 @@ export default function ComplexWorkspace({ onBack }: { onBack: () => void }) {
 
   const result = resultValue === null ? "—" : typeof resultValue === "number" ? formatNumber(resultValue) : outputFormat === "rect" ? formatComplex(resultValue) : formatPolar(resultValue, angleUnit);
 
+  function changeAngleUnit(nextUnit: "DEG" | "RAD") {
+    if (nextUnit === angleUnit) return;
+    if (inputFormat === "polar") {
+      const convert = (pair: Pair): Pair => {
+        const value = fromPair(pair, inputFormat, angleUnit);
+        return { first: formatNumber(complexMagnitude(value)), second: formatNumber(complexArgument(value, nextUnit)) };
+      };
+      setA(convert(a)); setB(convert(b));
+    }
+    setAngleUnit(nextUnit); setError("");
+  }
+
   function changeInputFormat(nextFormat: "rect" | "polar") {
     if (nextFormat === inputFormat) return;
     const convert = (pair: Pair): Pair => {
@@ -124,7 +136,7 @@ export default function ComplexWorkspace({ onBack }: { onBack: () => void }) {
               <button role="tab" aria-selected={inputFormat === "rect"} className={inputFormat === "rect" ? "selected" : ""} onClick={() => changeInputFormat("rect")}>a + bi</button>
               <button role="tab" aria-selected={inputFormat === "polar"} className={inputFormat === "polar" ? "selected" : ""} onClick={() => changeInputFormat("polar")}>r ∠ θ</button>
             </div>
-            <div className="vector-toolbar-options"><label>Đơn vị góc <select value={angleUnit} onChange={event => setAngleUnit(event.target.value as "DEG" | "RAD")}><option value="DEG">DEG</option><option value="RAD">RAD</option></select></label></div>
+            <div className="vector-toolbar-options"><label>Đơn vị góc <select value={angleUnit} onChange={event => changeAngleUnit(event.target.value as "DEG" | "RAD")}><option value="DEG">DEG</option><option value="RAD">RAD</option></select></label></div>
           </div>
           <div className="complex-input-grid">
             <section className="complex-input-group"><div className="complex-group-heading"><strong>Số phức A</strong><span>{inputFormat === "rect" ? "a + bi" : "r ∠ θ"}</span></div>
