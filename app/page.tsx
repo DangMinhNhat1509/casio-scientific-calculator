@@ -153,7 +153,7 @@ export default function Home() {
         const formatted = primeFactorization(BigInt(raw));
         setFactorizationValue(raw); setResult(formatted); setError(""); setJustEvaluated(true);
       } catch (cause) {
-        setError(cause instanceof Error && cause.message === "Math ERROR" ? "Math ERROR" : "Math ERROR");
+        setError("Math ERROR");
       }
       return;
     }
@@ -169,7 +169,7 @@ export default function Home() {
       } catch (e) { setError(e instanceof Error ? e.message : "Math ERROR"); }
       return;
     }
-    if (k === "ON") { setExpression(""); setCursorPosition(0); setResult("0"); setError(""); setJustEvaluated(false); return; }
+    if (k === "ON") { setExpression(""); setCursorPosition(0); setResult("0"); setError(""); setJustEvaluated(false); setFactorizationValue(null); return; }
     if (k === "DEG/RAD") { setAngle(v => v === "DEG" ? "RAD" : "DEG"); return; }
     if (k === "MENU") { setMenuOpen(true); return; }
     if (k === "↑" || k === "↓" || k === "OPTN" || k === "hyp" || k === "ENG" || k === "S⇔D" || k === "a b/c" || k === "°′″" || k === "∫" || k === "CALC") return;
@@ -263,7 +263,7 @@ export default function Home() {
           <div className="result-line">{error ? <span className="error">{error}</span> : result}</div>
         </div>
         <div className="keypad">
-          {keyRows.map((row, ri) => <div className={`key-row key-row-${row.length}`} key={ri}>{row.map((key, ki) => <button key={ri + "-" + ki} className={`key key-${key.kind} ${(key.label === "SHIFT" && shift) || (key.label === "ALPHA" && modifiers.alpha) ? "active" : ""}`} onClick={() => press(key)}>{key.label}</button>)}</div>)}
+          {keyRows.map((row, ri) => <div className={`key-row key-row-${row.length}`} key={ri}>{row.map((key, ki) => <button key={ri + "-" + ki} className={`key key-${key.kind} ${(key.label === "SHIFT" && shift) || (key.label === "ALPHA" && modifiers.alpha) ? "active" : ""}`} onClick={() => press(key)}>{key.shift && <small className="key-shift-label">{key.shift}</small>}{key.alpha && <small className="key-alpha-label">{key.alpha}</small>}<span className="key-primary">{key.label}</span></button>)}</div>)}
         </div>
         <div className="calculator-foot"><span>Natural-V.P.A.M.</span><span>2nd edition</span></div>
       </div>
