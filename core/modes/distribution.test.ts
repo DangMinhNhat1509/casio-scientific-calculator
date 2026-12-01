@@ -8,6 +8,11 @@ describe("fx-580VN X distribution engine", () => {
   it("calculates normal density and interval probability", () => {
     expect(normalPdf(0)).toBeCloseTo(0.39894228, 7);
     expect(normalCdf(-1.96, 1.96)).toBeCloseTo(0.95, 3);
+    expect(normalCdf(-1, 1)).toBeCloseTo(0.682689492137, 11);
+    expect(normalCdf(8, 9)).toBeCloseTo(6.21983198586583e-16, 26);
+    expect(normalCdf(-9, -8)).toBeCloseTo(6.21983198586583e-16, 26);
+    expect(normalCdf(8, 8.1)).toBeGreaterThan(0);
+    expect(normalCdf(-1e308, 1e308)).toBeCloseTo(1, 15);
   });
   it("calculates inverse normal quantiles", () => {
     expect(inverseNormal(0.5)).toBeCloseTo(0, 8);
