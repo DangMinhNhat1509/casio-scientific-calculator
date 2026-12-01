@@ -48,7 +48,7 @@ function tokenize(source: string): Token[] {
     const next = raw[i + 1];
     tokens.push(current);
     const endsValue = current.type === "number" || current.type === "right" ||
-      (current.type === "operator" && current.value === "!");
+      (current.type === "operator" && (current.value === "!" || current.value === "%"));
     const startsValue = next?.type === "number" || next?.type === "left" || next?.type === "name";
     if (endsValue && startsValue) tokens.push({ type: "operator", value: "*" });
   }
