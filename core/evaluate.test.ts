@@ -16,6 +16,30 @@ describe("fx-580VN X calculation foundation", () => {
     expect(evaluateExpression("cos(200)", "GRA")).toBeCloseTo(-1, 12);
     expect(evaluateExpression("asin(1)", "GRA")).toBeCloseTo(100, 12);
   });
+  it("returns Math ERROR at tangent singularities in every angle unit", () => {
+    expect(() => evaluateExpression("tan(90)", "DEG")).toThrow("Math ERROR");
+    expect(() => evaluateExpression("tan(270)", "DEG")).toThrow("Math ERROR");
+    expect(() => evaluateExpression("tan(pi/2)", "RAD")).toThrow("Math ERROR");
+    expect(() => evaluateExpression("tan(3pi/2)", "RAD")).toThrow("Math ERROR");
+    expect(() => evaluateExpression("tan(100)", "GRA")).toThrow("Math ERROR");
+    expect(() => evaluateExpression("tan(300)", "GRA")).toThrow("Math ERROR");
+    expect(evaluateExpression("tan(45)", "DEG")).toBeCloseTo(1, 12);
+    expect(evaluateExpression("tan(50)", "GRA")).toBeCloseTo(1, 12);
+  });
+  it("enforces fx-580VN X trigonometric input limits", () => {
+    expect(() => evaluateExpression("sin(9000000000)", "DEG")).toThrow("Math ERROR");
+    expect(() => evaluateExpression("cos(157079632.7)", "RAD")).toThrow("Math ERROR");
+    expect(() => evaluateExpression("tan(10000000000)", "GRA")).toThrow("Math ERROR");
+    expect(evaluateExpression("sin(8999999999)", "DEG")).toBeDefined();
+  });
+  it("enforces inverse-trigonometric and hyperbolic domains", () => {
+    expect(() => evaluateExpression("asin(1.0001)")).toThrow("Math ERROR");
+    expect(() => evaluateExpression("acos(-1.0001)")).toThrow("Math ERROR");
+    expect(() => evaluateExpression("sinh(230.2585093)")).toThrow("Math ERROR");
+    expect(() => evaluateExpression("acosh(0.999)")).toThrow("Math ERROR");
+    expect(() => evaluateExpression("atanh(0.99999999995)")).toThrow("Math ERROR");
+    expect(evaluateExpression("atanh(0.9999999999)")).toBeFinite();
+  });
   it("evaluates hyperbolic and inverse-hyperbolic functions", () => {
     expect(evaluateExpression("sinh(0)")).toBe(0);
     expect(evaluateExpression("cosh(0)")).toBe(1);
