@@ -74,16 +74,14 @@ export default function DistributionWorkspace({ onBack }: { onBack: () => void }
 
   function calculate() {
     try {
-      const sd = numberValue(sigma);
-      const mu = numberValue(mean);
       if (type === "normal-pd") {
-        const x = numberValue(xValues[0] ?? "");
+        const x = numberValue(xValues[0] ?? ""), sd = numberValue(sigma), mu = numberValue(mean);
         setResults([{ x: formatValue(x), value: formatValue(normalPdf(x, mu, sd)) }]);
       } else if (type === "normal-cd") {
-        const lo = numberValue(lower), hi = numberValue(upper);
+        const lo = numberValue(lower), hi = numberValue(upper), sd = numberValue(sigma), mu = numberValue(mean);
         setResults([{ x: `[${formatValue(lo)}, ${formatValue(hi)}]`, value: formatValue(normalCdf(lo, hi, mu, sd)) }]);
       } else if (type === "inverse-normal") {
-        const p = numberValue(area);
+        const p = numberValue(area), sd = numberValue(sigma), mu = numberValue(mean);
         setResults([{ x: `Area=${formatValue(p)}`, value: formatValue(inverseNormal(p, mu, sd)) }]);
       } else if (type.startsWith("binomial")) {
         const trials = integerValue(n), p = numberValue(probability);
