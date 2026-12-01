@@ -28,6 +28,13 @@ A feature is accepted only when all relevant gates pass.
 - Vector: [3, 4] magnitude = 5, unit vector = [0.6, 0.8], angle to [4, -3] = 90°; RAD mode returns π/2.
 - Vector: mismatched dimensions, 2D cross product and zero-vector normalization return mapped calculator errors.
 
+## Ratio regression examples
+- For a:b = c:d with a = 2, b = 3, c = 4, missing d returns 6.
+- Missing a with b = 2, c = 3, d = 4 returns 3/2.
+- Missing b with a = 2, c = 3, d = 4 returns 8/3.
+- Missing c with a = 2, b = 3, d = 4 returns 8/3.
+- Results preserve exact fractions and division-by-zero cases return Math ERROR.
+
 ## Verify regression examples
 - 2 + 3 = 5 returns TRUE; 2 + 3 = 6 returns FALSE.
 - 1/3 = 2/6 returns TRUE using exact rational comparison.
