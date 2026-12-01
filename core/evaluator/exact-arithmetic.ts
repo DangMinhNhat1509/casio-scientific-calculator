@@ -5,6 +5,7 @@ export type ExpressionNode =
   | { type: "unary"; operator: "+" | "-"; operand: ExpressionNode }
   | { type: "binary"; operator: "+" | "-" | "*" | "/" | "^"; left: ExpressionNode; right: ExpressionNode }
   | { type: "factorial"; operand: ExpressionNode }
+  | { type: "percent"; operand: ExpressionNode }
   | { type: "call"; name: string; args: ExpressionNode[] }
   | { type: "variable"; name: string };
 
@@ -33,7 +34,7 @@ function tokenize(source: string): Token[] {
       continue;
     }
     const character = input[index];
-    if ("+-*/^!".includes(character)) raw.push({ type: "operator", value: character });
+    if ("+-*/^!%".includes(character)) raw.push({ type: "operator", value: character });
     else if (character === "(") raw.push({ type: "left", value: character });
     else if (character === ")") raw.push({ type: "right", value: character });
     else if (character === ",") raw.push({ type: "comma", value: character });
@@ -99,9 +100,11 @@ export function parseExpression(source: string): ExpressionNode {
     let left = primary();
     while (true) {
       const token = peek();
-      if (token?.type === "operator" && token.value === "!") {
+      if (token?.type === "operator" && (token.value === "!" || token.value === "%")) {
         take();
-        left = { type: "factorial", operand: left };
+        left = token.value === "!"
+          ? { type: "factorial", operand: left }
+          : { type: "percent", operand: left };
         continue;
       }
       if (token?.type !== "operator" || precedence[token.value] === undefined ||
@@ -223,6 +226,7 @@ export function evaluateExactNode(node: ExpressionNode, variables: ExactVariable
     return node.operator === "-" ? value.negate() : value;
   }
   if (node.type === "factorial") return factorial(evaluateExactNode(node.operand, variables));
+  if (node.type === "percent") return evaluateExactNode(node.operand, variables).divide(new Rational(100n));
   if (node.type === "call") return evaluateCall(node.name, node.args.map(argument => evaluateExactNode(argument, variables)));
 
   const left = evaluateExactNode(node.left, variables);
