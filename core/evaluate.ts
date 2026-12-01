@@ -10,7 +10,7 @@ const functions: Record<string, (x: number) => number> = {
   log: Math.log10, ln: Math.log, exp: Math.exp,
   rnd: value => Number(value.toPrecision(10)),
   int: Math.trunc, intg: Math.floor,
-  ranint: value => value
+  ran: value => value, ranint: value => value
 };
 
 function tokenize(source: string): Token[] {
