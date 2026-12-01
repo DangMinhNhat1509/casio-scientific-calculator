@@ -9,6 +9,7 @@ describe("fx-580VN X calculation foundation", () => {
   it("uses right-associative exponentiation", () => expect(evaluateExpression("2^3^2")).toBe(512));
   it("supports implicit multiplication", () => expect(evaluateExpression("2(3+4)")).toBe(14));
   it("supports named constants", () => expect(evaluateExpression("2pi", "RAD")).toBeCloseTo(2*Math.PI));
+  it("accepts the physical SHIFT + ×10ˣ π marking", () => expect(evaluateExpression("π", "RAD")).toBeCloseTo(Math.PI, 12));
   it("evaluates trig in degrees", () => expect(evaluateExpression("sin(30)", "DEG")).toBeCloseTo(0.5));
   it("evaluates trig in radians", () => expect(evaluateExpression("sin(pi/6)", "RAD")).toBeCloseTo(0.5));
   it("evaluates trig and inverse trig in gradians", () => {
