@@ -22,6 +22,7 @@ export function toPolar(x: number, y: number, angleUnit: AngleUnit = "DEG"): Pol
   validateCoordinate(radius);
   let angle = Math.atan2(y, x);
   if (angleUnit === "DEG") angle *= 180 / Math.PI;
+  else if (angleUnit === "GRA") angle *= 200 / Math.PI;
   return { radius, angle: normalizeZero(angle) };
 }
 
@@ -33,7 +34,7 @@ export function toRectangular(
   if (!Number.isFinite(radius) || radius < 0 || radius > MAX_COORDINATE || !Number.isFinite(angle)) {
     throw new RangeError("Math ERROR");
   }
-  const radians = angleUnit === "DEG" ? angle * Math.PI / 180 : angle;
+  const radians = angleUnit === "DEG" ? angle * Math.PI / 180 : angleUnit === "GRA" ? angle * Math.PI / 200 : angle;
   const x = radius * Math.cos(radians);
   const y = radius * Math.sin(radians);
   validateCoordinate(x);
