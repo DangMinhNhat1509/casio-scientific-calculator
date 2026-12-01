@@ -42,7 +42,7 @@ describe("fx-580VN X equation engine", () => {
   it("solves function roots from an initial guess in DEG and RAD", () => {
     expect(solveFunction("x^2-2", 1.5).root).toBeCloseTo(Math.sqrt(2), 9);
     expect(solveFunction("sin(x)", 3, "DEG").root).toBeCloseTo(0, 8);
-    expect(solveFunction("x-1e-7", 0).root).toBeCloseTo(1e-7, 10);
+    expect(solveFunction("x-0.0000001", 0).root).toBeCloseTo(1e-7, 10);
   });
   it("reports failure when a real function root cannot be reached", () => {
     expect(() => solveFunction("x^2+1", 0)).toThrow("Math ERROR");
