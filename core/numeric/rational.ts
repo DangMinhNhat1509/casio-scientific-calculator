@@ -83,6 +83,7 @@ export class Rational {
 
   pow(exponent: number): Rational {
     if (!Number.isSafeInteger(exponent)) throw new RangeError("Exponent must be an integer");
+    if (Math.abs(exponent) > 10000) throw new RangeError("Exponent is out of range");
     if (exponent === 0) return new Rational(1n);
     if (exponent < 0) {
       if (this.numerator === 0n) throw new RangeError("Division by zero");
