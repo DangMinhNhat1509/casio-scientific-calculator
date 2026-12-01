@@ -7,7 +7,7 @@ This is an implementation inventory, not a claim of full fx-580VN X compatibilit
 | Calculate | AST parser, exact Rational arithmetic, common scientific functions, memory variables | Complete function catalogue, full display/format behavior, exact numeric range and key map |
 | Complex | Complex arithmetic, conjugate, magnitude, argument, square root, exp/log/power | Hardware-specific format, angle settings, complete complex function set and UI |
 | Base-N | Binary/octal/decimal/hex conversion, integer arithmetic, bitwise operations | Model word-width/negative representation and Base-N UI |
-| Matrix | Exact add/subtract/multiply, transpose, identity, determinant, inverse, trace; dimensions up to 4×4 | Named MatA–MatD storage, editor, MatAns and hardware behavior |
+| Matrix | Exact add/subtract/multiply, scalar multiply, transpose, identity, determinant, inverse, trace, absolute value and integer powers; dimensions up to 4×4 | Browser editor and MatA–MatD persistence are connected; still needs physical-key/menu parity, additional manual edge cases and hardware comparison |
 | Vector | 2D/3D add/subtract/scale, dot/cross, magnitude, unit vector, angle | VctA–VctD storage, VctAns, editor and UI |
 | Statistics | Descriptive statistics and linear regression | Frequency tables, other regression models, data editor and all model-specific statistics |
 | Distribution | Normal PDF/CDF/inverse, binomial and Poisson PMF/CDF | Remaining distributions, exact menu workflows, precision validation and UI |
@@ -27,11 +27,11 @@ This is an implementation inventory, not a claim of full fx-580VN X compatibilit
 
 ## Explicit release blockers
 
-- Most mode engines are library-level modules; they are not yet connected to a complete user-facing mode menu and data editors.
+- Most mode engines are library-level modules; Matrix now has a first browser editor, while the remaining modes are not yet connected to their complete user-facing editors.
 - The complete per-key SHIFT/ALPHA/Complex/Base-N mapping is not complete.
 - MathI/MathO structural templates and Casio display rendering are not complete.
 - Several model-specific numeric limits and edge cases still need official-manual regression coverage.
-- No physical fx-580VN X comparison has been completed.
+- No physical fx-580VN X comparison has been completed.\n- Matrix web editor is an implementation milestone, not a claim of full menu/key/display parity with the physical calculator.
 - No Vercel preview has been deployed and tested.
 
 Do not merge or publish this as a completed fx-580VN X emulator until these blockers are closed.
