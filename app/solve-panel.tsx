@@ -4,6 +4,13 @@ import { useState } from "react";
 import { type AngleUnit, formatResult } from "@/core/evaluate";
 import { solveFunction } from "@/core/modes/equation";
 
+function parseNumericInput(value: string): number {
+  const parts = value.split("/");
+  const parsed = parts.length === 2 ? Number(parts[0]) / Number(parts[1]) : Number(value);
+  if (!Number.isFinite(parsed)) throw new RangeError("Data ERROR");
+  return parsed;
+}
+
 export default function SolvePanel({
   expression,
   angleUnit,
@@ -17,17 +24,17 @@ export default function SolvePanel({
   onClose: () => void;
   onSolved: (root: number, display: string) => void;
 }) {
-  const [guess, setGuess] = useState(initialGuess && Number(initialGuess) !== 0 ? initialGuess : "1");
+  const [guess, setGuess] = useState(() => { try { return initialGuess && parseNumericInput(initialGuess) !== 0 ? initialGuess : "1"; } catch { return "1"; } });
   const [result, setResult] = useState("");
   const [error, setError] = useState("");
   const [rootValue, setRootValue] = useState<number | null>(null);
 
   function calculate() {
     try {
-      if (!expression.trim() || !guess.trim() || !Number.isFinite(Number(guess))) {
+      if (!expression.trim() || !guess.trim()) {
         throw new RangeError("Data ERROR");
       }
-      const solved = solveFunction(expression, Number(guess), angleUnit);
+      const solved = solveFunction(expression, parseNumericInput(guess), angleUnit);
       const display = formatResult(solved.root);
       setRootValue(solved.root);
       setResult(`x = ${display} · f(x) = ${formatResult(solved.value)} · ${solved.iterations} vòng lặp`);
