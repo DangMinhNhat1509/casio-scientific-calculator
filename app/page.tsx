@@ -16,14 +16,51 @@ import {
 } from "@/core/keyboard/editor";
 
 const keyRows = [
-  [{ label: "SHIFT", kind: "shift" }, { label: "ALPHA", kind: "alpha" }, { label: "MENU", kind: "function" }, { label: "ON", kind: "power" }],
-  [{ label: "OPTN", kind: "function" }, { label: "x", kind: "function" }, { label: "√", kind: "function" }, { label: "x²", kind: "function" }, { label: "x⁻¹", kind: "function" }],
-  [{ label: "log", kind: "function" }, { label: "ln", kind: "function" }, { label: "(-)", kind: "function" }, { label: "°′″", kind: "function" }, { label: "hyp", kind: "function" }],
-  [{ label: "sin", kind: "function" }, { label: "cos", kind: "function" }, { label: "tan", kind: "function" }, { label: "STO", kind: "function" }, { label: "∫", kind: "function" }],
-  [{ label: "↑", kind: "nav" }, { label: "→", kind: "nav" }, { label: "7", kind: "number" }, { label: "8", kind: "number" }, { label: "9", kind: "number" }, { label: "DEL", kind: "utility" }, { label: "AC", kind: "utility" }],
-  [{ label: "←", kind: "nav" }, { label: "↓", kind: "nav" }, { label: "4", kind: "number" }, { label: "5", kind: "number" }, { label: "6", kind: "number" }, { label: "×", kind: "operator" }, { label: "÷", kind: "operator" }],
-  [{ label: "MENU", kind: "function" }, { label: "OPTN", kind: "function" }, { label: "1", kind: "number" }, { label: "2", kind: "number" }, { label: "3", kind: "number" }, { label: "+", kind: "operator" }, { label: "−", kind: "operator" }],
-  [{ label: "ON", kind: "power" }, { label: "0", kind: "number" }, { label: ".", kind: "number" }, { label: "×10ˣ", kind: "function" }, { label: "Ans", kind: "function" }, { label: "=", kind: "equals" }]
+  [
+    { label: "SHIFT", kind: "shift" }, { label: "ALPHA", kind: "alpha" },
+    { label: "↑", kind: "nav" }, { label: "←", kind: "nav" },
+    { label: "→", kind: "nav" }, { label: "↓", kind: "nav" },
+    { label: "MENU", kind: "function" }, { label: "ON", kind: "power" }
+  ],
+  [
+    { label: "OPTN", kind: "function" }, { label: "CALC", kind: "function" },
+    { label: "∫", kind: "function" }, { label: "x", kind: "function" }
+  ],
+  [
+    { label: "a b/c", kind: "function" }, { label: "√", kind: "function" },
+    { label: "x²", kind: "function" }, { label: "x^□", kind: "function" },
+    { label: "log", kind: "function" }, { label: "ln", kind: "function" }
+  ],
+  [
+    { label: "(-)", kind: "function" }, { label: "°′″", kind: "function" },
+    { label: "x⁻¹", kind: "function" }, { label: "sin", kind: "function" },
+    { label: "cos", kind: "function" }, { label: "tan", kind: "function" }
+  ],
+  [
+    { label: "STO", kind: "function" }, { label: "ENG", kind: "function" },
+    { label: "(", kind: "function" }, { label: ")", kind: "function" },
+    { label: "S⇔D", kind: "function" }, { label: "M+", kind: "function" }
+  ],
+  [
+    { label: "7", kind: "number" }, { label: "8", kind: "number" },
+    { label: "9", kind: "number" }, { label: "DEL", kind: "utility" },
+    { label: "AC", kind: "utility" }
+  ],
+  [
+    { label: "4", kind: "number" }, { label: "5", kind: "number" },
+    { label: "6", kind: "number" }, { label: "×", kind: "operator" },
+    { label: "÷", kind: "operator" }
+  ],
+  [
+    { label: "1", kind: "number" }, { label: "2", kind: "number" },
+    { label: "3", kind: "number" }, { label: "+", kind: "operator" },
+    { label: "−", kind: "operator" }
+  ],
+  [
+    { label: "0", kind: "number" }, { label: ".", kind: "number" },
+    { label: "×10ˣ", kind: "function" }, { label: "Ans", kind: "function" },
+    { label: "=", kind: "equals" }
+  ]
 ];
 
 type Key = { label: string; kind: string };
@@ -69,7 +106,7 @@ export default function Home() {
     }
     if (k === "ON") { setExpression(""); setResult("0"); setError(""); return; }
     if (k === "DEG/RAD") { setAngle(v => v === "DEG" ? "RAD" : "DEG"); return; }
-    if (k === "↑" || k === "↓" || k === "MENU" || k === "OPTN" || k === "hyp" || k === "STO" || k === "°′″" || k === "∫") return;
+    if (k === "↑" || k === "↓" || k === "MENU" || k === "OPTN" || k === "hyp" || k === "STO" || k === "ENG" || k === "M+" || k === "S⇔D" || k === "a b/c" || k === "°′″" || k === "∫" || k === "CALC") return;
     let insert = k;
     if (k === "×") insert = "*";
     if (k === "÷") insert = "/";
@@ -77,6 +114,7 @@ export default function Home() {
     if (k === "√") insert = "sqrt(";
     if (k === "x²") insert = "^2";
     if (k === "x⁻¹") insert = "^-1";
+    if (k === "x^□") insert = "^";
     if (k === "×10ˣ") insert = "*10^";
     if (k === "Ans") insert = result;
     if (k === "sin" || k === "cos" || k === "tan" || k === "log" || k === "ln") insert = k + "(";
@@ -114,7 +152,7 @@ export default function Home() {
           <div className="result-line">{error ? <span className="error">{error}</span> : result}</div>
         </div>
         <div className="keypad">
-          {keyRows.map((row, ri) => <div className="key-row" key={ri}>{row.map((key, ki) => <button key={ri + "-" + ki} className={`key key-${key.kind} ${key.label === "SHIFT" && shift ? "active" : ""}`} onClick={() => press(key)}>{key.label}</button>)}</div>)}
+          {keyRows.map((row, ri) => <div className={`key-row key-row-${row.length}`} key={ri}>{row.map((key, ki) => <button key={ri + "-" + ki} className={`key key-${key.kind} ${key.label === "SHIFT" && shift ? "active" : ""}`} onClick={() => press(key)}>{key.label}</button>)}</div>)}
         </div>
         <div className="calculator-foot"><span>Natural-V.P.A.M.</span><span>2nd edition</span></div>
       </div>
