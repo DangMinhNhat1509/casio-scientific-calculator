@@ -22,10 +22,11 @@ References:
 - A pure expression editor handles insertion, backspace, forward delete, and cursor movement.
 - The on-screen keypad and physical keyboard shortcuts use the same input handler.
 - The on-screen keypad layout has been rearranged to follow the fx-580VN X hardware layout.
+- The decimal-point key now maps SHIFT → Ran# and ALPHA → RanInt#; the 0 key maps SHIFT → Rnd.
 
 ## Explicitly not complete
 
-- The full per-key yellow/red alternate-function map is not yet complete.
+- The full per-key yellow/red alternate-function map is not yet complete; the random/rounding mappings are only the newly implemented subset.
 - Complex/Base-N colored key functions are not implemented.
 - Several physical keys are currently visual placeholders and do not execute their hardware behavior yet.
 - The editor is still a linear text editor; MathI/MathO template editing and structural cursor navigation remain future work.

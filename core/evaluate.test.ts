@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { evaluateExpression, formatResult } from "./evaluate";
 
 describe("fx-580VN X calculation foundation", () => {
@@ -13,5 +13,33 @@ describe("fx-580VN X calculation foundation", () => {
   it("evaluates trig in radians", () => expect(evaluateExpression("sin(pi/6)", "RAD")).toBeCloseTo(0.5));
   it("evaluates factorial", () => expect(evaluateExpression("5!")).toBe(120));
   it("rejects division by zero", () => expect(() => evaluateExpression("1/0")).toThrow("Math ERROR"));
+  it("generates Ran# values with three decimal places", () => {
+    const random = vi.spyOn(Math, "random").mockReturnValue(0.6349);
+    expect(evaluateExpression("Ran#")).toBe(0.634);
+    expect(evaluateExpression("Ran#()")).toBe(0.634);
+    expect(evaluateExpression("1000Ran#")).toBe(634);
+    random.mockRestore();
+  });
+  it("generates inclusive integer ranges with RanInt#", () => {
+    const random = vi.spyOn(Math, "random").mockReturnValue(0.999999);
+    expect(evaluateExpression("RanInt#(1,6)")).toBe(6);
+    random.mockReturnValue(0);
+    expect(evaluateExpression("RanInt#(-3,3)")).toBe(-3);
+    random.mockRestore();
+  });
+  it("validates RanInt# integer bounds and calculator limits", () => {
+    expect(() => evaluateExpression("RanInt#(1,1)")).toThrow("Math ERROR");
+    expect(() => evaluateExpression("RanInt#(1.5,6)")).toThrow("Math ERROR");
+    expect(() => evaluateExpression("RanInt#(0,10000000000)")).toThrow("Math ERROR");
+  });
+  it("rounds values to ten significant digits with Rnd", () => {
+    expect(evaluateExpression("Rnd(10/3)")).toBe(3.333333333);
+    expect(evaluateExpression("Rnd(123456789.12345)")).toBe(123456789.1);
+    expect(evaluateExpression("Rnd(0.000123456789123)")).toBe(0.0001234567891);
+  });
+  it("supports Int and Intg in the scientific evaluator", () => {
+    expect(evaluateExpression("Int(-7/3)")).toBe(-2);
+    expect(evaluateExpression("Intg(-7/3)")).toBe(-3);
+  });
   it("formats floating point output", () => expect(formatResult(0.1+0.2)).toBe("0.3"));
 });

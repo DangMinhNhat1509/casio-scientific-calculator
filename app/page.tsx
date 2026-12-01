@@ -69,7 +69,7 @@ const keyRows = [
     { label: "−", kind: "operator" }
   ],
   [
-    { label: "0", kind: "number", alpha: "M" }, { label: ".", kind: "number" },
+    { label: "0", kind: "number", alpha: "M", shift: "Rnd" }, { label: ".", kind: "number", shift: "Ran#", alpha: "RanInt#" },
     { label: "×10ˣ", kind: "function" }, { label: "Ans", kind: "function" },
     { label: "=", kind: "equals" }
   ]
@@ -167,6 +167,8 @@ export default function Home() {
     if (k === "10^") insert = "10^";
     if (k === "exp" || k === "asin" || k === "acos" || k === "atan" || k === "cbrt") insert = k + "(";
     if (k === "Ans") insert = "ans";
+    if (k === "RanInt#") insert = "RanInt#(";
+    if (k === "Rnd") insert = "Rnd(";
     if (k === "sin" || k === "cos" || k === "tan" || k === "log" || k === "ln") insert = k + "(";
     if (k === "(-)") insert = "-";
     const insertionPoint = justEvaluated && /^[0-9.]$/.test(k) ? 0 : cursorPosition;
