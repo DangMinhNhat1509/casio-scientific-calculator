@@ -5,6 +5,10 @@ import { Rational } from "@/core/numeric/rational";
 import { solveProportion } from "@/core/modes/ratio";
 
 type MissingTerm = "a" | "b" | "c" | "d";
+function parseRational(value: string): Rational {
+  const fraction = value.trim().match(/^([+-]?\\d+)\\/([+-]?\\d+)$/);
+  return fraction ? new Rational(BigInt(fraction[1]), BigInt(fraction[2])) : Rational.fromDecimal(value.trim());
+}
 const knownLabels: Record<MissingTerm, [string, string, string]> = {
   a: ["b", "c", "d"],
   b: ["a", "c", "d"],
@@ -42,9 +46,9 @@ export default function RatioWorkspace({ onBack }: { onBack: () => void }) {
   function solve() {
     try {
       if (values.some(value => !value.trim())) throw new RangeError("Data ERROR");
-      const first = Rational.fromDecimal(values[0].trim());
-      const second = Rational.fromDecimal(values[1].trim());
-      const third = Rational.fromDecimal(values[2].trim());
+      const first = parseRational(values[0]);
+      const second = parseRational(values[1]);
+      const third = parseRational(values[2]);
       setResult(solveProportion(first, second, third, missing).toFractionString());
       setError("");
     } catch (cause) {
@@ -72,7 +76,7 @@ export default function RatioWorkspace({ onBack }: { onBack: () => void }) {
           <div className="ratio-missing-select"><label>Giá trị cần tìm<select value={missing} onChange={event => { setMissing(event.target.value as MissingTerm); setResult(""); setError(""); }}><option value="a">a</option><option value="b">b</option><option value="c">c</option><option value="d">d</option></select></label></div>
           <div className="ratio-input-grid">{values.map((value, index) => <label key={labels[index]}><span>Nhập {labels[index]}</span><input value={value} onChange={event => { setValues(previous => previous.map((item, i) => i === index ? event.target.value : item) as [string, string, string]); setResult(""); setError(""); }}/></label>)}</div>
           <div className="ratio-known-note">Đang tìm <strong>{missingLabel}</strong>; ba ô nhập bên dưới tự đổi theo vị trí còn thiếu.</div>
-          <div className="stats-calculate-row"><button onClick={solve}>Tính giá trị còn thiếu</button><span>Kết quả phân số được giữ chính xác.</span></div>
+          <div className="stats-calculate-row"><button onClick={solve}>Tính giá trị còn thiếu</button><span>Nhập số thập phân hoặc phân số; kết quả được giữ chính xác.</span></div>
           {error && <p className="matrix-error" role="alert">{error}</p>}
         </div>
       </div>
