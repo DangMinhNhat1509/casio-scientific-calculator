@@ -1,5 +1,5 @@
 type Token = { kind: "number" | "name" | "operator" | "left" | "right" | "comma"; value: string };
-export type AngleUnit = "DEG" | "RAD";
+export type AngleUnit = "DEG" | "RAD" | "GRA";
 
 const functions: Record<string, (x: number) => number> = {
   sin: Math.sin, cos: Math.cos, tan: Math.tan,
@@ -48,8 +48,8 @@ export function evaluateExpression(source: string, angleUnit: AngleUnit = "DEG",
   let position = 0;
   const peek = () => tokens[position];
   const take = () => tokens[position++];
-  const toRadians = (x: number) => angleUnit === "DEG" ? x * Math.PI / 180 : x;
-  const fromRadians = (x: number) => angleUnit === "DEG" ? x * 180 / Math.PI : x;
+  const toRadians = (x: number) => angleUnit === "DEG" ? x * Math.PI / 180 : angleUnit === "GRA" ? x * Math.PI / 200 : x;
+  const fromRadians = (x: number) => angleUnit === "DEG" ? x * 180 / Math.PI : angleUnit === "GRA" ? x * 200 / Math.PI : x;
   const precedence: Record<string, number> = { "+": 1, "-": 1, "*": 2, "/": 2, "^": 4 };
   function primary(): number {
     const token = take();
