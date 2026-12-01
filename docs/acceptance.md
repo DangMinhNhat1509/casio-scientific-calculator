@@ -47,7 +47,12 @@ A feature is accepted only when all relevant gates pass.
 - −2x + 6 ≤ 0 reverses direction and gives x ≥ 3, interval [3, +∞).
 - 0x − 1 < 0 gives all real numbers; 0x + 1 < 0 gives the empty set.
 - Strict and inclusive relations preserve open/closed interval endpoints.
-- Fractional coefficients return exact rational boundaries.
+- Fractional coefficients return exact rational boundaries for the retained linear solver.
+- Polynomial Inequality: x² + 2x − 3 < 0 returns −3 < x < 1; ≤ includes both roots.
+- Polynomial Inequality: x² < 0 returns No Solution; x² ≤ 0 returns x = 0; x² > 0 returns two open intervals.
+- Polynomial Inequality: 2x³ − 3x² ≥ 0 returns x = 0 or x ≥ 1.5.
+- Polynomial Inequality: x⁴ − 5x² + 4 ≤ 0 returns [−2, −1] ∪ [1, 2].
+- Zero leading coefficients reduce the effective degree; constant true/false inequalities return All Real Numbers/No Solution.
 
 ## Equation/Func regression examples
 - 2x + y = 5 and x − y = 1 gives x = 2, y = 1.
