@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { AngleUnit, evaluateExpression, formatResult } from "@/core/evaluate";
+import { AngleUnit } from "@/core/evaluate";
+import { calculateExpression } from "@/core/evaluator/calculate";
 
 const keyRows = [
   [{ label: "SHIFT", kind: "shift" }, { label: "ALPHA", kind: "alpha" }, { label: "MENU", kind: "function" }, { label: "ON", kind: "power" }],
@@ -31,8 +32,7 @@ export default function Home() {
     if (k === "DEL") { setExpression(v => v.slice(0, -1)); setError(""); return; }
     if (k === "=") {
       try {
-        const value = evaluateExpression(expression, angle);
-        const formatted = formatResult(value);
+        const formatted = calculateExpression(expression, angle);
         setResult(formatted); setHistory(v => [expression + " = " + formatted, ...v].slice(0, 30));
         setError(""); setJustEvaluated(true);
       } catch (e) { setError(e instanceof Error ? e.message : "Math ERROR"); }
