@@ -32,6 +32,8 @@ A feature is accepted only when all relevant gates pass.
 - Pol(√2, √2) in DEG returns r = 2 and θ = 45°.
 - Pol(√3, 1) in RAD returns r = 2 and θ = π/6.
 - Rec(√2, 45°) returns x = 1 and y = 1; results can be stored in variables X and Y.
+- 2.255° converts to 2° 15′ 18.00″.
+- 2° 15′ 18″ converts to 2.255°; negative sub-degree angles retain their sign.
 - Σ uses integer bounds −1e10 < a ≤ b < 1e10; Π uses 0 ≤ a ≤ b < 1e10. Browser evaluation applies safety iteration caps.
 - division by zero and invalid domains return mapped calculator errors
 - malformed expressions never crash the app
