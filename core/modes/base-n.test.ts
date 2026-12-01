@@ -27,6 +27,9 @@ describe("fx-580VN X Base-N engine", () => {
     expect(calculateBaseOperation("xor", 6n, 3n)).toBe(5n);
     expect(calculateBaseOperation("not", 0n)).toBe(-1n);
     expect(calculateBaseOperation("neg", 10n)).toBe(-10n);
+    expect(calculateBaseOperation("not", -1n)).toBe(0n);
+    expect(() => calculateBaseOperation("neg", -(1n << 31n))).toThrow("Math ERROR");
+    expect(calculateBaseOperation("divide", -7n, 2n)).toBe(-3n);
     expect(calculateBaseOperation("xnor", 6n, 3n)).toBe(-6n);
     expect(() => calculateBaseOperation("add", (1n << 31n) - 1n, 1n)).toThrow("Math ERROR");
     expect(() => parseBaseValue("2147483648", 10)).toThrow("Math ERROR");
