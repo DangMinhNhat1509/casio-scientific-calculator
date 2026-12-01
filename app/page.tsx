@@ -34,8 +34,8 @@ const keyRows = [
   ],
   [
     { label: "(-)", kind: "function" }, { label: "°′″", kind: "function" },
-    { label: "x⁻¹", kind: "function" }, { label: "sin", kind: "function" },
-    { label: "cos", kind: "function" }, { label: "tan", kind: "function" }
+    { label: "x⁻¹", kind: "function" }, { label: "sin", kind: "function", shift: "asin" },
+    { label: "cos", kind: "function", shift: "acos" }, { label: "tan", kind: "function", shift: "atan" }
   ],
   [
     { label: "STO", kind: "function" }, { label: "ENG", kind: "function" },
