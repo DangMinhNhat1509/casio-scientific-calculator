@@ -28,6 +28,13 @@ A feature is accepted only when all relevant gates pass.
 - Vector: [3, 4] magnitude = 5, unit vector = [0.6, 0.8], angle to [4, -3] = 90°; RAD mode returns π/2.
 - Vector: mismatched dimensions, 2D cross product and zero-vector normalization return mapped calculator errors.
 
+## Inequality regression examples
+- 2x − 6 < 0 gives x < 3, interval (−∞, 3).
+- −2x + 6 ≤ 0 reverses direction and gives x ≥ 3, interval [3, +∞).
+- 0x − 1 < 0 gives all real numbers; 0x + 1 < 0 gives the empty set.
+- Strict and inclusive relations preserve open/closed interval endpoints.
+- Fractional coefficients return exact rational boundaries.
+
 ## Equation/Func regression examples
 - 2x + y = 5 and x − y = 1 gives x = 2, y = 1.
 - A 3-variable or 4-variable nonsingular linear system returns exact rational solutions.
