@@ -26,7 +26,7 @@ export function divideWithRemainder(
   }
   const quotientValue = dividend.numerator * divisor.denominator /
     (dividend.denominator * divisor.numerator);
-  if (quotientValue <= 0n) return { hasRemainder: false, result: dividend.divide(divisor) };
+  if (quotientValue <= 0n || quotientValue >= LIMIT) return { hasRemainder: false, result: dividend.divide(divisor) };
   const quotient = new Rational(quotientValue);
   const remainder = dividend.subtract(divisor.multiply(quotient));
   if (remainder.numerator <= 0n) return { hasRemainder: false, result: dividend.divide(divisor) };
