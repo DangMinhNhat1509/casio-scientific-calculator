@@ -28,6 +28,7 @@ References:
 - The °′″ key opens the decimal/sexagesimal conversion panel; ESC closes it.
 - SHIFT + 7 opens CONST (47 scientific constants); SHIFT + 8 opens CONV (40 measurement conversion commands).
 - CALC opens the variable-substitution dialog for the current expression; values are saved into variable memory.
+- SHIFT + ÷ opens the ÷R remainder-division panel; quotient/remainder are saved to E/F when remainder mode applies.
 
 ## Explicitly not complete
 
