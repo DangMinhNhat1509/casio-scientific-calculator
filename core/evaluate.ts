@@ -25,7 +25,7 @@ function tokenize(source: string): Token[] {
     const name = rest.match(/^[a-zA-Z]+/);
     if (name) { tokens.push({ kind: "name", value: name[0] }); i += name[0].length; continue; }
     const ch = input[i];
-    if ("+-*/^!".includes(ch)) tokens.push({ kind: "operator", value: ch });
+    if ("+-*/^!%".includes(ch)) tokens.push({ kind: "operator", value: ch });
     else if (ch === "(") tokens.push({ kind: "left", value: ch });
     else if (ch === ")") tokens.push({ kind: "right", value: ch });
     else if (ch === ",") tokens.push({ kind: "comma", value: ch });
@@ -37,7 +37,7 @@ function tokenize(source: string): Token[] {
   for (let j = 0; j < tokens.length; j++) {
     const a = tokens[j], b = tokens[j + 1];
     expanded.push(a);
-    if (b && (a.kind === "number" || (a.kind === "name" && !Object.prototype.hasOwnProperty.call(functions, a.value.toLowerCase())) || a.kind === "right" || (a.kind === "operator" && a.value === "!")) &&
+    if (b && (a.kind === "number" || (a.kind === "name" && !Object.prototype.hasOwnProperty.call(functions, a.value.toLowerCase())) || a.kind === "right" || (a.kind === "operator" && (a.value === "!" || a.value === "%"))) &&
       (b.kind === "number" || b.kind === "name" || b.kind === "left")) expanded.push({ kind: "operator", value: "*" });
   }
   return expanded;
@@ -126,6 +126,9 @@ export function evaluateExpression(source: string, angleUnit: AngleUnit = "DEG",
         if (!Number.isInteger(left) || left < 0 || left > 170) throw new Error("Math ERROR");
         let result = 1; for (let n = 2; n <= left; n++) result *= n;
         left = result; continue;
+      }
+      if (token?.kind === "operator" && token.value === "%") {
+        take(); left /= 100; continue;
       }
       if (!token || token.kind !== "operator" || precedence[token.value] === undefined || precedence[token.value] < min) break;
       take();

@@ -22,7 +22,7 @@ References:
 - A pure expression editor handles insertion, backspace, forward delete, and cursor movement.
 - The on-screen keypad and physical keyboard shortcuts use the same input handler.
 - The on-screen keypad layout has been rearranged to follow the fx-580VN X hardware layout.
-- The decimal-point key now maps SHIFT → Ran# and ALPHA → RanInt#; the 0 key maps SHIFT → Rnd.
+- The decimal-point key maps SHIFT → Ran# and ALPHA → RanInt#; the 0 key maps SHIFT → Rnd; the Ans key maps SHIFT → %.
 
 ## Explicitly not complete
 
