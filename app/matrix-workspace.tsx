@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Matrix, matrixAbsolute, matrixAdd, matrixDeterminant, matrixIdentity, matrixInverse, matrixMultiply, matrixPower, matrixScale, matrixSubtract, matrixTrace, matrixTranspose } from "@/core/modes/matrix";
+import { type Matrix, matrixAbsolute, matrixAdd, matrixDeterminant, matrixIdentity, matrixInverse, matrixMultiply, matrixPower, matrixScale, matrixSubtract, matrixTrace, matrixTranspose } from "@/core/modes/matrix";
 import { Rational } from "@/core/numeric/rational";
 
 type MatrixName = "MatA" | "MatB" | "MatC" | "MatD";
@@ -90,13 +90,16 @@ export default function MatrixWorkspace({ onBack }: { onBack: () => void }) {
       const output = operation();
       if (output instanceof Rational) {
         setResultLabel(label);
-        setMatAns([[output.toFractionString()]]);
+        setScalarResult(output.toFractionString());
       } else {
         setResultLabel(label);
         setMatAns(formatMatrix(output));
+        setScalarResult(null);
       }
       setError("");
     } catch (cause) {
+      setMatAns(null);
+      setScalarResult(null);
       setError(cause instanceof Error ? cause.message : "Math ERROR");
     }
   }
