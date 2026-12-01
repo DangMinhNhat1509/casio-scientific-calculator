@@ -13,7 +13,7 @@ This is an implementation inventory, not a claim of full fx-580VN X compatibilit
 | Distribution | Normal PDF/CDF/inverse, binomial and Poisson PMF/CDF; stable normal-tail interval probability | Seven official distribution types have browser workflows, including Variable/List input for binomial and Poisson; high-precision normal CDF tail tests are present; hardware precision and key/menu parity remain |
 | Table | One- and two-function tables with x range, step and DEG/RAD | Browser editor for f(x), optional g(x), range, step and up to 200 computed rows is connected; keyboard navigation and device-specific edge cases remain |
 | Equation/Func | Exact linear systems up to 4 unknowns; polynomial roots for degrees 2–4, including complex roots; numerical Function Solver from an initial guess | Browser workflows for simultaneous systems, degree 2–4 polynomials and Newton Function Solver are connected; numerical edge cases and physical-device parity remain |
-| Inequality | Exact linear inequality interval solver | Higher-degree inequalities and physical-device result-screen parity remain |
+| Inequality | Exact linear inequality solver; real polynomial inequalities of degree 2–4 with strict/inclusive interval unions and repeated-root handling | Browser editor and solver support all four relation types, degree reduction, multiple intervals, isolated roots, No Solution and All Real Numbers; physical-device boundary formatting and numeric parity remain |
 | Verify | Exact expression comparison for =, ≠, <, >, ≤, ≥ | Browser comparison editor, DEG/RAD, TRUE/FALSE result and evaluated operands are connected; hardware-specific syntax and key parity remain |
 | Ratio | Exact missing-term proportion solver for a:b = c:d | Browser editor supports selecting a/b/c/d as the unknown, dynamically maps the other three values, and returns exact rational results; hardware key/menu parity remains |
 
@@ -27,7 +27,7 @@ This is an implementation inventory, not a claim of full fx-580VN X compatibilit
 
 ## Explicit release blockers
 
-- All 12 official MENU modes have user-facing workspaces, but several still lack full model-specific functions and require hardware parity testing.
+- All 12 official MENU modes have user-facing workspaces. Equation/Func includes polynomial degree 2–4 and numerical Function Solver; Inequality now includes polynomial degree 2–4. Several model-specific functions and hardware parity checks remain.
 - The complete per-key SHIFT/ALPHA/Complex/Base-N mapping is not complete.
 - MathI/MathO structural templates and Casio display rendering are not complete.
 - Several model-specific numeric limits and edge cases still need official-manual regression coverage.
