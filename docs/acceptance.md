@@ -54,6 +54,10 @@ A feature is accepted only when all relevant gates pass.
 - A 3-variable or 4-variable nonsingular linear system returns exact rational solutions.
 - x² − 5x + 6 = 0 returns roots 2 and 3.
 - x² + 1 = 0 returns roots +i and −i.
+- x³ − 6x² + 11x − 6 = 0 returns roots 1, 2 and 3.
+- x⁴ − 5x² + 4 = 0 returns roots −2, −1, 1 and 2.
+- x⁴ + 1 = 0 returns four complex roots with real/imaginary parts approximately ±0.70710678.
+- Repeated roots such as (x − 1)⁴ = 0 return four roots at x = 1 within numeric tolerance.
 - 2x − 8 = 0 is treated as a linear equation and returns x = 4.
 - Singular systems and equations with no valid degree return Math ERROR.
 
