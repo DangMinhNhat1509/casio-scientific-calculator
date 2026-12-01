@@ -13,6 +13,12 @@ describe("fx-580VN X calculation foundation", () => {
   it("evaluates trig in radians", () => expect(evaluateExpression("sin(pi/6)", "RAD")).toBeCloseTo(0.5));
   it("evaluates factorial", () => expect(evaluateExpression("5!")).toBe(120));
   it("rejects division by zero", () => expect(() => evaluateExpression("1/0")).toThrow("Math ERROR"));
+  it("evaluates percentage expressions with postfix semantics", () => {
+    expect(evaluateExpression("2%")).toBe(0.02);
+    expect(evaluateExpression("150*20%")).toBe(30);
+    expect(evaluateExpression("660/880%")).toBe(75);
+    expect(evaluateExpression("2500+2500*15%")).toBe(2875);
+  });
   it("generates Ran# values with three decimal places", () => {
     const random = vi.spyOn(Math, "random").mockReturnValue(0.6349);
     expect(evaluateExpression("Ran#")).toBe(0.634);
