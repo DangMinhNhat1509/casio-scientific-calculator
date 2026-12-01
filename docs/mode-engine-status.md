@@ -31,7 +31,8 @@ This is an implementation inventory, not a claim of full fx-580VN X compatibilit
 - The complete per-key SHIFT/ALPHA/Complex/Base-N mapping is not complete.
 - MathI/MathO structural templates and Casio display rendering are not complete.
 - Several model-specific numeric limits and edge cases still need official-manual regression coverage.
-- No physical fx-580VN X comparison has been completed.\n- Matrix web editor is an implementation milestone, not a claim of full menu/key/display parity with the physical calculator.
-- No Vercel preview has been deployed and tested.
+- No physical fx-580VN X comparison has been completed.
+- Matrix web editor is an implementation milestone, not a claim of full menu/key/display parity with the physical calculator.
+- A Vercel preview is generated from the feature branch; browser interaction and physical-device parity checks are still pending.
 
 Do not merge or publish this as a completed fx-580VN X emulator until these blockers are closed.
