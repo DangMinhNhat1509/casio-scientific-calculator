@@ -28,6 +28,13 @@ describe("exact arithmetic parser and AST evaluator", () => {
     expect(evaluateExactArithmetic("sqrt(81/16)").toFractionString()).toBe("9/4");
     expect(evaluateExactArithmetic("abs(-3/2)").toFractionString()).toBe("3/2");
   });
+  it("evaluates percentages exactly as postfix division by 100", () => {
+    expect(evaluateExactArithmetic("2%").toFractionString()).toBe("1/50");
+    expect(evaluateExactArithmetic("150*20%").toFractionString()).toBe("30");
+    expect(evaluateExactArithmetic("660/880%").toFractionString()).toBe("75");
+    expect(evaluateExactArithmetic("2500+2500*15%").toFractionString()).toBe("2875");
+    expect(evaluateExactArithmetic("-20%").toFractionString()).toBe("-1/5");
+  });
   it("evaluates permutations and combinations exactly", () => {
     expect(evaluateExactArithmetic("nPr(10,3)").toFractionString()).toBe("720");
     expect(evaluateExactArithmetic("nCr(10,3)").toFractionString()).toBe("120");
