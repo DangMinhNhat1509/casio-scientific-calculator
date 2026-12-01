@@ -7,7 +7,9 @@ function validateBase(base: number): asserts base is NumericBase {
 
 export function parseBaseValue(source: string, base: NumericBase): bigint {
   validateBase(base);
-  const text = source.trim().replace(/^0[xob]/i, "");
+  const input = source.trim();
+  const sign = input.startsWith("-") ? -1n : 1n;
+  const text = input.replace(/^[+-]/, "").replace(/^0[xob]/i, "");
   if (!text || !/^[0-9a-f]+$/i.test(text)) throw new RangeError("Syntax ERROR");
   const value = parseInt(text[0], 16);
   if (value >= base) throw new RangeError("Math ERROR");
@@ -17,7 +19,7 @@ export function parseBaseValue(source: string, base: NumericBase): bigint {
     if (digit >= BigInt(base)) throw new RangeError("Math ERROR");
     result = result * BigInt(base) + digit;
   }
-  return result;
+  return result * sign;
 }
 
 export function formatBaseValue(value: bigint, base: NumericBase): string {
