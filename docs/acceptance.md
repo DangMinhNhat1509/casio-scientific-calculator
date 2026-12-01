@@ -70,6 +70,17 @@ A feature is accepted only when all relevant gates pass.
 - Negative step works only when start > end; zero step, wrong direction and more than 200 rows return range errors.
 - Invalid f(x) or g(x) expressions return calculator errors without crashing the editor.
 
+## Statistics regression examples
+- Linear regression: x = [1,2,3,4], y = [3,5,7,9] returns a = 1, b = 2.
+- Quadratic regression: y = 2 + 3x + 4x² returns a = 2, b = 3, c = 4.
+- Logarithmic: x = [1,e,e²], y = [2,4,6] returns a = 2, b = 2.
+- Exponential e: y = 3eˣ returns a = 3, b = 1.
+- Exponential ab: y = 2·3ˣ returns a = 2, b = 3.
+- Power: y = 2x² returns a = 2, b = 2.
+- Inverse: y = 2 + 3/x returns a = 2, b = 3.
+- Weighted regression must match the equivalent data set expanded by frequency.
+- Logarithmic/exponential/power/inverse models reject inputs outside their mathematical domains.
+
 ## Distribution regression examples
 - Normal PD: x = 36, σ = 2, μ = 35 gives approximately 0.1760326634.
 - Normal CD: P(−1.96 ≤ X ≤ 1.96) for standard normal is approximately 0.95.
