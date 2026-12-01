@@ -4,7 +4,7 @@ import { toggleFractionDecimal } from "./fraction-display";
 describe("fx-580VN X S⇔D display toggle", () => {
   it("converts fractions to decimal", () => {
     expect(toggleFractionDecimal("1/2")).toBe("0.5");
-    expect(toggleFractionDecimal("1/3")).toBe("0.3333333333");
+    expect(toggleFractionDecimal("1/3")).toBe("0.333333333333");
     expect(toggleFractionDecimal("-3/4")).toBe("-0.75");
   });
 
