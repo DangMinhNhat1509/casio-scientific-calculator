@@ -1,6 +1,11 @@
 import { AngleUnit, evaluateExpression, formatResult } from "../evaluate";
 import { evaluateExactArithmetic } from "./exact-arithmetic";
 
+function isUnsupportedExactOperation(error: unknown): boolean {
+  return error instanceof SyntaxError ||
+    (error instanceof Error && error.message === "Unsupported exact operation");
+}
+
 /**
  * Uses exact rational arithmetic whenever the expression is supported by the
  * exact grammar. Scientific/transcendental functions fall back to the
@@ -17,7 +22,14 @@ export function calculateExpression(source: string, angleUnit: AngleUnit = "DEG"
       }
     }
     return exact.toFractionString();
-  } catch {
-    return formatResult(evaluateExpression(source, angleUnit));
+  } catch (error) {
+    if (isUnsupportedExactOperation(error)) {
+      return formatResult(evaluateExpression(source, angleUnit));
+    }
+    if (error instanceof RangeError && error.message === "Division by zero") {
+      throw new Error("Math ERROR");
+    }
+    if (error instanceof Error && error.message === "Math ERROR") throw error;
+    throw new Error("Math ERROR");
   }
 }
