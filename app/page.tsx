@@ -182,7 +182,7 @@ export default function Home() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [press]);
+  }, [press, modifiers.alpha]);
 
   return <main className="page">
     <header className="topbar"><div className="brand-mark">CASIO</div><div><strong>fx-580VN X</strong><span>Scientific Calculator</span></div><div className="top-spacer"/><button className="angle-toggle" onClick={() => setAngle(v => v === "DEG" ? "RAD" : "DEG")}>{angle}</button></header>
