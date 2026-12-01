@@ -128,6 +128,7 @@ export default function Home() {
     const resolved = resolveKeyFunction({ primary: key.label, alpha: key.alpha, shift: key.shift }, modifiers);
     const k = resolved.value;
     setModifiers(resolved.modifiers);
+    if (hyperbolicArmed && !["hyp", "sin", "cos", "tan"].includes(k)) setHyperbolicArmed(null);
     if (menuOpen) {
       if (k === "2") { setMode("Complex"); setMenuOpen(false); return; }
       if (k === "3") { setMode("Base-N"); setMenuOpen(false); return; }
