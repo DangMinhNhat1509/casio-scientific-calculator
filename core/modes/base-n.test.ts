@@ -32,7 +32,9 @@ describe("fx-580VN X Base-N engine", () => {
     expect(() => parseBaseValue("2147483648", 10)).toThrow("Math ERROR");
   });
   it("rejects invalid digits, bases and division by zero", () => {
-    expect(() => parseBaseValue("102", 2)).toThrow("Math ERROR");
+    expect(() => parseBaseValue("102", 2)).toThrow("Syntax ERROR");
+    expect(() => parseBaseValue("0x10", 10)).toThrow("Syntax ERROR");
+    expect(parseBaseValue("0x10", 16)).toBe(16n);
     expect(() => convertBase("10", 10, 16)).not.toThrow();
     expect(() => calculateBaseOperation("divide", 10n, 0n)).toThrow("Math ERROR");
   });
