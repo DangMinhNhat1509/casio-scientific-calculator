@@ -30,6 +30,7 @@ References:
 - CALC opens the variable-substitution dialog for the current expression; values are saved into variable memory.
 - SHIFT + CALC opens SOLVE for the current f(x), starts from the current X memory value (or 1 if X is zero), and can store the approximate root back into X.
 - SHIFT + ÷ opens the ÷R remainder-division panel; quotient/remainder are saved to E/F when remainder mode applies.
+- a b/c inserts the fraction bar; S⇔D toggles a simple numeric result between decimal and a compact exact fraction when the denominator is at most 10,000.
 
 ## Explicitly not complete
 
