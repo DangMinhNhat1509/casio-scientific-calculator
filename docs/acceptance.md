@@ -28,6 +28,13 @@ A feature is accepted only when all relevant gates pass.
 - Vector: [3, 4] magnitude = 5, unit vector = [0.6, 0.8], angle to [4, -3] = 90°; RAD mode returns π/2.
 - Vector: mismatched dimensions, 2D cross product and zero-vector normalization return mapped calculator errors.
 
+## Verify regression examples
+- 2 + 3 = 5 returns TRUE; 2 + 3 = 6 returns FALSE.
+- 1/3 = 2/6 returns TRUE using exact rational comparison.
+- sin(30) = 0.5 in DEG and sin(π/6) = 0.5 in RAD.
+- All six relations (=, ≠, <, >, ≤, ≥) compare evaluated expressions, not source strings.
+- Missing operands and malformed expressions return Syntax ERROR without crashing.
+
 ## Inequality regression examples
 - 2x − 6 < 0 gives x < 3, interval (−∞, 3).
 - −2x + 6 ≤ 0 reverses direction and gives x ≥ 3, interval [3, +∞).
