@@ -27,12 +27,12 @@ This is an implementation inventory, not a claim of full fx-580VN X compatibilit
 
 ## Explicit release blockers
 
-- Most mode engines are library-level modules; Base-N, Complex, Distribution, Equation, Matrix, Statistics, Table and Vector now have browser editors, while the remaining modes are not yet connected to their complete user-facing editors.
+- Most mode engines are library-level modules; Base-N, Complex, Distribution, Equation, Inequality, Matrix, Statistics, Table and Vector now have browser editors, while the remaining modes are not yet connected to their complete user-facing editors.
 - The complete per-key SHIFT/ALPHA/Complex/Base-N mapping is not complete.
 - MathI/MathO structural templates and Casio display rendering are not complete.
 - Several model-specific numeric limits and edge cases still need official-manual regression coverage.
 - No physical fx-580VN X comparison has been completed.
-- Base-N, Complex, Distribution, Equation, Matrix, Statistics, Table and Vector web editors are implementation milestones, not a claim of full menu/key/display parity with the physical calculator.
+- Base-N, Complex, Distribution, Equation, Inequality, Matrix, Statistics, Table and Vector web editors are implementation milestones, not a claim of full menu/key/display parity with the physical calculator.
 - A Vercel preview is generated from the feature branch; browser interaction and physical-device parity checks are still pending.
 
 Do not merge or publish this as a completed fx-580VN X emulator until these blockers are closed.
