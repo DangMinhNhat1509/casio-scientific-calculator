@@ -32,6 +32,7 @@ References:
 - SHIFT + CALC opens SOLVE for the current f(x), starts from the current X memory value (or 1 if X is zero), and can store the approximate root back into X.
 - SHIFT + ÷ opens the ÷R remainder-division panel; quotient/remainder are saved to E/F when remainder mode applies.
 - a b/c inserts the fraction bar; S⇔D toggles a simple numeric result between decimal and a compact exact fraction when the denominator is at most 10,000.
+- ENG displays the current numeric result using an exponent divisible by three; SHIFT + ENG restores the previous standard result display.
 
 ## Explicitly not complete
 
