@@ -7,15 +7,15 @@ export function solveProportion(
   missing: "a" | "b" | "c" | "d",
 ): Rational {
   if (missing === "a") {
-    if (b.numerator === 0n) throw new RangeError("Math ERROR");
+    if (c.numerator === 0n) throw new RangeError("Math ERROR");
     return a.multiply(b).divide(c);
   }
   if (missing === "b") {
-    if (c.numerator === 0n) throw new RangeError("Math ERROR");
+    if (b.numerator === 0n) throw new RangeError("Math ERROR");
     return a.multiply(c).divide(b);
   }
   if (missing === "c") {
-    if (a.numerator === 0n) throw new RangeError("Math ERROR");
+    if (b.numerator === 0n) throw new RangeError("Math ERROR");
     return a.multiply(c).divide(b);
   }
   if (a.numerator === 0n) throw new RangeError("Math ERROR");
