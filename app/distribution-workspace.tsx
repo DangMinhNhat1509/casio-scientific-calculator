@@ -70,7 +70,6 @@ export default function DistributionWorkspace({ onBack }: { onBack: () => void }
     if (ready) window.localStorage.setItem("fx580vnx-distribution-v1", JSON.stringify({ type, listMode, xValues, lower, upper, sigma, mean, area, n, probability, lambda }));
   }, [type, listMode, xValues, lower, upper, sigma, mean, area, n, probability, lambda, ready]);
 
-  const usesXList = type.startsWith("binomial") || type.startsWith("poisson");
   const currentType = types.find(item => item.value === type)!;
 
   function calculate() {
