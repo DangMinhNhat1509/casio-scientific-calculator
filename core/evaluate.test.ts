@@ -49,7 +49,18 @@ describe("fx-580VN X calculation foundation", () => {
     expect(evaluateExpression("acosh(1)")).toBe(0);
     expect(evaluateExpression("atanh(0)")).toBe(0);
   });
-  it("evaluates factorial", () => expect(evaluateExpression("5!")).toBe(120));
+  it("matches the fx-580VN X factorial input limit", () => {
+    expect(evaluateExpression("5!")).toBe(120);
+    expect(Number.isFinite(evaluateExpression("69!"))).toBe(true);
+    expect(() => evaluateExpression("70!")).toThrow("Math ERROR");
+  });
+  it("enforces the fx-580VN X logarithm, exponential and root domains", () => {
+    expect(() => evaluateExpression("ln(1e100)")).toThrow("Math ERROR");
+    expect(() => evaluateExpression("exp(230.2585093)")).toThrow("Math ERROR");
+    expect(() => evaluateExpression("sqrt(1e100)")).toThrow("Math ERROR");
+    expect(() => evaluateExpression("cbrt(1e100)")).toThrow("Math ERROR");
+    expect(() => evaluateExpression("1e100")).toThrow("Math ERROR");
+  });
   it("rejects division by zero", () => expect(() => evaluateExpression("1/0")).toThrow("Math ERROR"));
   it("evaluates percentage expressions with postfix semantics", () => {
     expect(evaluateExpression("2%")).toBe(0.02);

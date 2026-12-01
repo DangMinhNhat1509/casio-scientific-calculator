@@ -35,6 +35,13 @@ describe("exact arithmetic parser and AST evaluator", () => {
     expect(evaluateExactArithmetic("2500+2500*15%").toFractionString()).toBe("2875");
     expect(evaluateExactArithmetic("-20%").toFractionString()).toBe("-1/5");
   });
+  it("enforces the fx-580VN X factorial limit", () => {
+    expect(() => evaluateExactArithmetic("70!")).toThrow("Math ERROR");
+    expect(evaluateExactArithmetic("69!").numerator.toString()).toBe("171122452428141311372468338881272839092270544893520369393648040923257279754140647424000000000000000");
+  });
+  it("rejects exact square-root inputs outside the calculator range", () => {
+    expect(() => evaluateExactArithmetic("sqrt(1e100)")).toThrow("Math ERROR");
+  });
   it("evaluates permutations and combinations exactly", () => {
     expect(evaluateExactArithmetic("nPr(10,3)").toFractionString()).toBe("720");
     expect(evaluateExactArithmetic("nCr(10,3)").toFractionString()).toBe("120");

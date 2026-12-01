@@ -1,6 +1,15 @@
 import { AngleUnit, evaluateExpression, formatResult } from "../evaluate";
 import { evaluateExactArithmetic, ExactVariables } from "./exact-arithmetic";
 
+const MAX_CALCULATOR_MAGNITUDE = 9999999999n * 10n ** 90n;
+
+function assertCalculatorRange(value: import("../numeric/rational").Rational): void {
+  const magnitude = value.numerator < 0n ? -value.numerator : value.numerator;
+  if (magnitude > MAX_CALCULATOR_MAGNITUDE * value.denominator) {
+    throw new Error("Math ERROR");
+  }
+}
+
 function isUnsupportedExactOperation(error: unknown): boolean {
   return error instanceof SyntaxError ||
     (error instanceof Error && error.message === "Unsupported exact operation");
@@ -14,6 +23,7 @@ function isUnsupportedExactOperation(error: unknown): boolean {
 export function calculateExpression(source: string, angleUnit: AngleUnit = "DEG", variables: ExactVariables = {}): string {
   try {
     const exact = evaluateExactArithmetic(source, variables);
+    assertCalculatorRange(exact);
     if (/[.eE]/.test(source)) {
       try {
         return exact.toFiniteDecimalString();

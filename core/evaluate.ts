@@ -1,3 +1,6 @@
+const MAX_CALCULATOR_MAGNITUDE = 9.999999999e99;
+const MAX_EXPONENT_INPUT = 230.2585092;
+
 type Token = { kind: "number" | "name" | "operator" | "left" | "right" | "comma"; value: string };
 export type AngleUnit = "DEG" | "RAD" | "GRA";
 
@@ -58,6 +61,10 @@ function validateFunctionArgument(name: string, value: number, angleUnit: AngleU
     return;
   }
   if ((name === "asin" || name === "acos") && absolute > 1) throw new Error("Math ERROR");
+  if ((name === "log" || name === "ln") && (value <= 0 || value > MAX_CALCULATOR_MAGNITUDE)) throw new Error("Math ERROR");
+  if (name === "exp" && (value < -MAX_CALCULATOR_MAGNITUDE || value > MAX_EXPONENT_INPUT)) throw new Error("Math ERROR");
+  if (name === "sqrt" && (value < 0 || value >= 1e100)) throw new Error("Math ERROR");
+  if (name === "cbrt" && absolute >= 1e100) throw new Error("Math ERROR");
   if (name === "atan" && absolute > 9.999999999e99) throw new Error("Math ERROR");
   if ((name === "sinh" || name === "cosh") && absolute > 230.2585092) throw new Error("Math ERROR");
   if (name === "tanh" && absolute > 9.999999999e99) throw new Error("Math ERROR");
@@ -127,7 +134,7 @@ export function evaluateExpression(source: string, angleUnit: AngleUnit = "DEG",
         return Math.floor(Math.random() * (maximum - minimum + 1)) + minimum;
       }
       if (functionName === "log" && args.length === 2) {
-        if (args[0] <= 0 || args[1] <= 0 || args[1] === 1) throw new Error("Math ERROR");
+        if (args[0] <= 0 || args[0] > MAX_CALCULATOR_MAGNITUDE || args[1] <= 0 || args[1] === 1) throw new Error("Math ERROR");
         return Math.log(args[0]) / Math.log(args[1]);
       }
       if (args.length !== 1) throw new Error("Syntax ERROR");
@@ -147,7 +154,7 @@ export function evaluateExpression(source: string, angleUnit: AngleUnit = "DEG",
       const token = peek();
       if (token?.kind === "operator" && token.value === "!") {
         take();
-        if (!Number.isInteger(left) || left < 0 || left > 170) throw new Error("Math ERROR");
+        if (!Number.isInteger(left) || left < 0 || left > 69) throw new Error("Math ERROR");
         let result = 1; for (let n = 2; n <= left; n++) result *= n;
         left = result; continue;
       }
@@ -169,7 +176,7 @@ export function evaluateExpression(source: string, angleUnit: AngleUnit = "DEG",
   if (!tokens.length) throw new Error("Syntax ERROR");
   const result = expression(0);
   if (position !== tokens.length) throw new Error("Syntax ERROR");
-  if (!Number.isFinite(result)) throw new Error("Math ERROR");
+  if (!Number.isFinite(result) || Math.abs(result) > MAX_CALCULATOR_MAGNITUDE) throw new Error("Math ERROR");
   return Object.is(result, -0) ? 0 : result;
 }
 
