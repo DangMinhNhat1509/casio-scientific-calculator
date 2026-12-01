@@ -17,7 +17,7 @@ function tokenize(source: string): Token[] {
     const number = rest.match(/^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/);
     if (number) { tokens.push({ kind: "number", value: number[0] }); i += number[0].length; continue; }
     const name = rest.match(/^[a-zA-Z]+/);
-    if (name) { tokens.push({ kind: "name", value: name[0].toLowerCase() }); i += name[0].length; continue; }
+    if (name) { tokens.push({ kind: "name", value: name[0] }); i += name[0].length; continue; }
     const ch = input[i];
     if ("+-*/^!".includes(ch)) tokens.push({ kind: "operator", value: ch });
     else if (ch === "(") tokens.push({ kind: "left", value: ch });
@@ -31,7 +31,7 @@ function tokenize(source: string): Token[] {
   for (let j = 0; j < tokens.length; j++) {
     const a = tokens[j], b = tokens[j + 1];
     expanded.push(a);
-    if (b && (a.kind === "number" || (a.kind === "name" && !Object.prototype.hasOwnProperty.call(functions, a.value)) || a.kind === "right" || (a.kind === "operator" && a.value === "!")) &&
+    if (b && (a.kind === "number" || (a.kind === "name" && !Object.prototype.hasOwnProperty.call(functions, a.value.toLowerCase())) || a.kind === "right" || (a.kind === "operator" && a.value === "!")) &&
       (b.kind === "number" || b.kind === "name" || b.kind === "left")) expanded.push({ kind: "operator", value: "*" });
   }
   return expanded;
@@ -59,17 +59,17 @@ export function evaluateExpression(source: string, angleUnit: AngleUnit = "DEG",
       return value;
     }
     if (token.kind === "name") {
-      if (token.value === "pi") return Math.PI;
-      if (Object.prototype.hasOwnProperty.call(variables, token.value)) return variables[token.value];
-      if (token.value === "e") return Math.E;
-      const fn = functions[token.value];
+      if (token.value.toLowerCase() === "pi") return Math.PI;
+      if (Object.prototype.hasOwnProperty.call(variables, token.value.toLowerCase()) && token.value !== "e") return variables[token.value.toLowerCase()];
+      if (token.value.toLowerCase() === "e" && token.value === "e") return Math.E;
+      const fn = functions[token.value.toLowerCase()];
       if (!fn) throw new Error("Syntax ERROR");
       let arg: number;
       if (peek()?.kind === "left") { take(); arg = expression(0); if (take()?.kind !== "right") throw new Error("Syntax ERROR"); }
       else arg = primary();
-      if (token.value === "sin" || token.value === "cos" || token.value === "tan") arg = toRadians(arg);
+      if (["sin", "cos", "tan"].includes(token.value.toLowerCase())) arg = toRadians(arg);
       const result = fn(arg);
-      return token.value.startsWith("a") && ["asin", "acos", "atan"].includes(token.value) ? fromRadians(result) : result;
+      return ["asin", "acos", "atan"].includes(token.value.toLowerCase()) ? fromRadians(result) : result;
     }
     throw new Error("Syntax ERROR");
   }
