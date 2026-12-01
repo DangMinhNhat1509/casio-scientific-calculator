@@ -76,11 +76,12 @@ export function binomialCdf(n: number, probability: number, x: number): number {
   return total;
 }
 export function poissonPmf(lambda: number, x: number): number {
-  if (!Number.isFinite(lambda) || lambda <= 0 || !Number.isInteger(x) || x < 0 || x > 170) throw new RangeError("Math ERROR");
+  if (!Number.isFinite(lambda) || lambda < 0 || !Number.isInteger(x) || x < 0 || x > 170) throw new RangeError("Math ERROR");
   return Math.exp(-lambda) * lambda ** x / factorial(x);
 }
 export function poissonCdf(lambda: number, x: number): number {
   if (!Number.isInteger(x) || x < 0) throw new RangeError("Math ERROR");
+  if (lambda === 0) return 1;
   let total = 0;
   for (let k = 0; k <= x; k++) total += poissonPmf(lambda, k);
   return total;
