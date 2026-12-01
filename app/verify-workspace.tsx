@@ -56,7 +56,7 @@ export default function VerifyWorkspace({ onBack }: { onBack: () => void }) {
       <div className="brand-mark">CASIO</div>
       <div><strong>fx-580VN X</strong><span>Verify · Kiểm chứng</span></div>
       <div className="top-spacer"/>
-      <button className="angle-toggle" onClick={() => { setAngle(value => value === "DEG" ? "RAD" : "DEG"); setVerified(null); }}>{angle}</button>
+      <button className="angle-toggle" onClick={() => { setAngle(value => value === "DEG" ? "RAD" : value === "RAD" ? "GRA" : "DEG"); setVerified(null); }}>{angle}</button>
     </header>
     <section className="matrix-workspace">
       <div className="matrix-main">
@@ -76,7 +76,7 @@ export default function VerifyWorkspace({ onBack }: { onBack: () => void }) {
         <div className="result-panel-heading"><div><span className="eyebrow">KẾT QUẢ VERIFY</span><h2>Mệnh đề</h2></div><span className="result-symbol">?</span></div>
         {verified === null ? <div className="matrix-empty-result"><div>?</div><strong>Chưa kiểm chứng</strong><p>Nhập hai biểu thức rồi nhấn Kiểm chứng.</p></div> : <div className={verified ? "verify-result true" : "verify-result false"}><strong>{verified ? "TRUE · ĐÚNG" : "FALSE · SAI"}</strong><span>{left} {operator} {right}</span></div>}
         {verified !== null && <div className="verify-evaluated-values"><div><span>Giá trị trái</span><strong>{leftValue}</strong></div><div><span>Giá trị phải</span><strong>{rightValue}</strong></div></div>}
-        <div className="matrix-result-note"><strong>Quan hệ hỗ trợ</strong><p>= · ≠ · &lt; · &gt; · ≤ · ≥. Chế độ góc DEG/RAD áp dụng cho các hàm lượng giác trong biểu thức.</p></div>
+        <div className="matrix-result-note"><strong>Quan hệ hỗ trợ</strong><p>= · ≠ · &lt; · &gt; · ≤ · ≥. Chế độ góc DEG/RAD/GRA áp dụng cho các hàm lượng giác trong biểu thức.</p></div>
       </aside>
     </section>
     <footer className="page-footer"><span>fx-580VN X · Verify workspace</span><span>Exact expression comparison</span></footer>
