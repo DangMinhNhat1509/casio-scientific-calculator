@@ -8,6 +8,9 @@ describe("integrated calculator result formatting", () => {
   it("formats exact decimal input as decimal output", () => {
     expect(calculateExpression("0.1+0.2")).toBe("0.3");
   });
+  it("falls back for non-integer powers", () => {
+    expect(Number(calculateExpression("2^0.5"))).toBeCloseTo(Math.SQRT2);
+  });
   it("keeps negative integer powers exact", () => {
     expect(calculateExpression("2^-3")).toBe("1/8");
   });
