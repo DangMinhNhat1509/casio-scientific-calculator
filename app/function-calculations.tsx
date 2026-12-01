@@ -89,7 +89,7 @@ export default function FunctionCalculations({
             <label className="function-calculations-field">Cận trên · b<input value={upper} onChange={event => { setUpper(event.target.value); setResult(""); setError(""); }} inputMode="decimal"/></label>
           </div>}
         {isIntegration && <label className="function-calculations-field">Dung sai · tol<input value={tolerance} onChange={event => { setTolerance(event.target.value); setResult(""); setError(""); }} inputMode="decimal"/></label>}
-        <label className="function-calculations-field">Đơn vị góc<select value={angle} onChange={event => { setAngle(event.target.value as AngleUnit); setResult(""); setError(""); }}><option value="RAD">RAD</option><option value="DEG">DEG</option></select></label>
+        <label className="function-calculations-field">Đơn vị góc<select value={angle} onChange={event => { setAngle(event.target.value as AngleUnit); setResult(""); setError(""); }}><option value="RAD">RAD</option><option value="DEG">DEG</option><option value="GRA">GRA</option></select></label>
         <p className="function-calculations-hint">{selected.description}. {isIntegration ? "Dung sai mặc định 1×10⁻⁵; nên chọn RAD khi f(x) có hàm lượng giác." : isPointOperation ? "Dùng xấp xỉ sai phân trung tâm 5 điểm." : isRangeOperation ? "a và b phải là số nguyên; Σ cho phép cận âm, Π yêu cầu a ≥ 0." : ""}</p>
         <button className="function-calculations-submit" onClick={calculate}>Tính kết quả</button>
         {error && <p className="matrix-error" role="alert">{error}</p>}
