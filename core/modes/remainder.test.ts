@@ -38,6 +38,7 @@ describe("fx-580VN X ÷R remainder division", () => {
       hasRemainder: false, result: new Rational(-5n, 2n),
     });
     expect(divideWithRemainder(new Rational(20_000_000_000n), new Rational(17n)).hasRemainder).toBe(false);
+    expect(divideWithRemainder(new Rational(1n), new Rational(1n, 10_000_000_000n)).hasRemainder).toBe(false);
   });
 
   it("rejects division by zero", () => {
