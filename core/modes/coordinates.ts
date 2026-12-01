@@ -21,7 +21,6 @@ export function toPolar(x: number, y: number, angleUnit: AngleUnit = "DEG"): Pol
   validateCoordinate(radius);
   let angle = Math.atan2(y, x);
   if (angleUnit === "DEG") angle *= 180 / Math.PI;
-  if (angleUnit === "DEG" && angle >= 180) angle -= 360;
   return { radius, angle: normalizeZero(angle) };
 }
 
