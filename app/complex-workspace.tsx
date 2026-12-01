@@ -41,7 +41,7 @@ export default function ComplexWorkspace({ onBack }: { onBack: () => void }) {
   const [angleUnit, setAngleUnit] = useState<"DEG" | "RAD">("DEG");
   const [inputFormat, setInputFormat] = useState<"rect" | "polar">("rect");
   const [outputFormat, setOutputFormat] = useState<"rect" | "polar">("rect");
-  const [result, setResult] = useState("—");
+  const [resultValue, setResultValue] = useState<ComplexNumber | number | null>(null);
   const [resultLabel, setResultLabel] = useState("Kết quả");
   const [error, setError] = useState("");
   const [ready, setReady] = useState(false);
@@ -75,14 +75,25 @@ export default function ComplexWorkspace({ onBack }: { onBack: () => void }) {
     try {
       const output = operation();
       setResultLabel(label);
-      setResult(typeof output === "number"
-        ? formatNumber(output)
-        : outputFormat === "rect" ? formatComplex(output) : formatPolar(output, angleUnit));
+      setResultValue(output);
       setError("");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Math ERROR");
-      setResult("—");
+      setResultValue(null);
     }
+  }
+
+  const result = resultValue === null ? "—" : typeof resultValue === "number" ? formatNumber(resultValue) : outputFormat === "rect" ? formatComplex(resultValue) : formatPolar(resultValue, angleUnit);
+
+  function changeInputFormat(nextFormat: "rect" | "polar") {
+    if (nextFormat === inputFormat) return;
+    const convert = (pair: Pair): Pair => {
+      const value = fromPair(pair, inputFormat, angleUnit);
+      return nextFormat === "rect"
+        ? { first: formatNumber(value.re), second: formatNumber(value.im) }
+        : { first: formatNumber(complexMagnitude(value)), second: formatNumber(complexArgument(value, angleUnit)) };
+    };
+    setA(convert(a)); setB(convert(b)); setInputFormat(nextFormat); setError("");
   }
 
   function readA() { return fromPair(a, inputFormat, angleUnit); }
@@ -110,8 +121,8 @@ export default function ComplexWorkspace({ onBack }: { onBack: () => void }) {
         <div className="matrix-editor-card complex-input-card">
           <div className="matrix-toolbar">
             <div className="matrix-tabs" role="tablist" aria-label="Dạng nhập số phức">
-              <button role="tab" aria-selected={inputFormat === "rect"} className={inputFormat === "rect" ? "selected" : ""} onClick={() => setInputFormat("rect")}>a + bi</button>
-              <button role="tab" aria-selected={inputFormat === "polar"} className={inputFormat === "polar" ? "selected" : ""} onClick={() => setInputFormat("polar")}>r ∠ θ</button>
+              <button role="tab" aria-selected={inputFormat === "rect"} className={inputFormat === "rect" ? "selected" : ""} onClick={() => changeInputFormat("rect")}>a + bi</button>
+              <button role="tab" aria-selected={inputFormat === "polar"} className={inputFormat === "polar" ? "selected" : ""} onClick={() => changeInputFormat("polar")}>r ∠ θ</button>
             </div>
             <div className="vector-toolbar-options"><label>Đơn vị góc <select value={angleUnit} onChange={event => setAngleUnit(event.target.value as "DEG" | "RAD")}><option value="DEG">DEG</option><option value="RAD">RAD</option></select></label></div>
           </div>
