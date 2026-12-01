@@ -28,9 +28,9 @@ const keyRows = [
     { label: "∫", kind: "function" }, { label: "x", kind: "function" }
   ],
   [
-    { label: "a b/c", kind: "function" }, { label: "√", kind: "function" },
+    { label: "a b/c", kind: "function" }, { label: "√", kind: "function", shift: "cbrt" },
     { label: "x²", kind: "function" }, { label: "x^□", kind: "function" },
-    { label: "log", kind: "function" }, { label: "ln", kind: "function" }
+    { label: "log", kind: "function", shift: "10^" }, { label: "ln", kind: "function", shift: "exp" }
   ],
   [
     { label: "(-)", kind: "function" }, { label: "°′″", kind: "function" },
@@ -136,7 +136,7 @@ export default function Home() {
     if (k === "x²") insert = "^2";
     if (k === "x⁻¹") insert = "^-1";
     if (k === "x^□") insert = "^";
-    if (k === "×10ˣ") insert = "*10^";
+    if (k === "×10ˣ") insert = "*10^";\n    if (k === "10^") insert = "10^";\n    if (k === "exp" || k === "asin" || k === "acos" || k === "atan" || k === "cbrt") insert = k + "(";
     if (k === "Ans") insert = "ans";
     if (k === "sin" || k === "cos" || k === "tan" || k === "log" || k === "ln") insert = k + "(";
     if (k === "(-)") insert = "-";
