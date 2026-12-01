@@ -1,4 +1,6 @@
 import { Rational } from "../numeric/rational";
+import { type AngleUnit } from "../evaluate";
+import { calculateExpression } from "../evaluator/calculate";
 import { type ComplexNumber, complex, complexAdd, complexSubtract, complexMultiply, complexDivide, complexMagnitude, complexSqrt } from "./complex";
 
 export function solveLinearSystem(coefficients: Rational[][], constants: Rational[]): Rational[] {
@@ -154,4 +156,72 @@ export function solvePolynomial(sourceCoefficients: number[]): ComplexNumber[] {
   if (degree === 2) return solveQuadratic(coefficients[0], coefficients[1], coefficients[2]);
   if (degree === 3) return solveCubicRoots(coefficients as [number, number, number, number]);
   return solveQuarticRoots(coefficients as [number, number, number, number, number]);
+}
+
+export type FunctionSolveResult = { root: number; value: number; iterations: number };
+
+function rationalFromNumber(value: number): Rational {
+  if (!Number.isFinite(value)) throw new RangeError("Math ERROR");
+  const source = value.toString().toLowerCase();
+  const [mantissa, exponentText] = source.split("e");
+  const exponent = exponentText ? Number(exponentText) : 0;
+  const negative = mantissa.startsWith("-");
+  const unsigned = negative ? mantissa.slice(1) : mantissa;
+  const [whole, fraction = ""] = unsigned.split(".");
+  const digits = BigInt((whole || "0") + fraction) * (negative ? -1n : 1n);
+  const scale = fraction.length - exponent;
+  return scale >= 0
+    ? new Rational(digits, 10n ** BigInt(scale))
+    : new Rational(digits * 10n ** BigInt(-scale));
+}
+
+function evaluateFunctionAt(expression: string, x: number, angleUnit: AngleUnit): number {
+  const output = calculateExpression(expression, angleUnit, { x: rationalFromNumber(x) });
+  const fraction = output.match(/^([+-]?\\d+)\\/([+-]?\\d+)$/);
+  const value = fraction
+    ? Number(fraction[1]) / Number(fraction[2])
+    : Number(output);
+  if (!Number.isFinite(value)) throw new RangeError("Math ERROR");
+  return value;
+}
+
+export function solveFunction(
+  expression: string,
+  initialGuess: number,
+  angleUnit: AngleUnit = "DEG",
+): FunctionSolveResult {
+  if (!expression.trim() || !Number.isFinite(initialGuess)) throw new RangeError("Data ERROR");
+  let x = initialGuess;
+  let value = evaluateFunctionAt(expression, x, angleUnit);
+  const valueTolerance = 1e-11;
+  if (Math.abs(value) <= valueTolerance) return { root: x, value, iterations: 0 };
+
+  for (let iteration = 1; iteration <= 100; iteration++) {
+    const h = 1e-5 * Math.max(1, Math.abs(x));
+    const plus = evaluateFunctionAt(expression, x + h, angleUnit);
+    const minus = evaluateFunctionAt(expression, x - h, angleUnit);
+    const derivative = (plus - minus) / (2 * h);
+    if (!Number.isFinite(derivative) || Math.abs(derivative) < 1e-14) throw new RangeError("Math ERROR");
+
+    let delta = value / derivative;
+    let candidate = x - delta;
+    let candidateValue = evaluateFunctionAt(expression, candidate, angleUnit);
+    let backtracks = 0;
+    while (Math.abs(candidateValue) >= Math.abs(value) && backtracks < 14) {
+      delta /= 2;
+      candidate = x - delta;
+      candidateValue = evaluateFunctionAt(expression, candidate, angleUnit);
+      backtracks++;
+    }
+    if (Math.abs(candidateValue) >= Math.abs(value) && Math.abs(candidateValue) > valueTolerance) {
+      throw new RangeError("Math ERROR");
+    }
+    x = candidate;
+    value = candidateValue;
+    if (Math.abs(value) <= valueTolerance || Math.abs(delta) <= 1e-12 * Math.max(1, Math.abs(x))) {
+      if (Math.abs(value) <= 1e-8) return { root: x, value, iterations: iteration };
+      throw new RangeError("Math ERROR");
+    }
+  }
+  throw new RangeError("Math ERROR");
 }
