@@ -26,6 +26,7 @@ References:
 - hyp arms hyperbolic mode: the next sin/cos/tan inserts sinh/cosh/tanh. SHIFT + hyp arms inverse-hyperbolic mode and inserts asinh/acosh/atanh.
 - OPTN opens the Function Calculations panel; the ∫ key opens its integration tab. ESC closes the panel.
 - SHIFT + ( opens Pol; SHIFT + ) opens Rec. Converted results can be stored into variables X and Y.
+- DRG cycles DEG → RAD → GRA; the angle status indicator displays D, R or G.
 - The °′″ key opens the decimal/sexagesimal conversion panel; ESC closes it.
 - SHIFT + 7 opens CONST (47 scientific constants); SHIFT + 8 opens CONV (40 measurement conversion commands).
 - CALC opens the variable-substitution dialog for the current expression; values are saved into variable memory.

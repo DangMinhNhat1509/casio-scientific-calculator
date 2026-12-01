@@ -11,6 +11,11 @@ describe("fx-580VN X calculation foundation", () => {
   it("supports named constants", () => expect(evaluateExpression("2pi", "RAD")).toBeCloseTo(2*Math.PI));
   it("evaluates trig in degrees", () => expect(evaluateExpression("sin(30)", "DEG")).toBeCloseTo(0.5));
   it("evaluates trig in radians", () => expect(evaluateExpression("sin(pi/6)", "RAD")).toBeCloseTo(0.5));
+  it("evaluates trig and inverse trig in gradians", () => {
+    expect(evaluateExpression("sin(100)", "GRA")).toBeCloseTo(1, 12);
+    expect(evaluateExpression("cos(200)", "GRA")).toBeCloseTo(-1, 12);
+    expect(evaluateExpression("asin(1)", "GRA")).toBeCloseTo(100, 12);
+  });
   it("evaluates hyperbolic and inverse-hyperbolic functions", () => {
     expect(evaluateExpression("sinh(0)")).toBe(0);
     expect(evaluateExpression("cosh(0)")).toBe(1);

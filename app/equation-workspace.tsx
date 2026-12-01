@@ -132,7 +132,7 @@ export default function EquationWorkspace({ onBack }: { onBack: () => void }) {
             <div className="function-formula">Tìm x sao cho f(x) = 0</div>
             <label>Biểu thức f(x)<input value={functionExpression} onChange={event => { setFunctionExpression(event.target.value); setResults([]); setError(""); }} spellCheck={false} placeholder="Ví dụ: x^2 - 2"/></label>
             <label>Giá trị đoán ban đầu<input value={initialGuess} onChange={event => { setInitialGuess(event.target.value); setResults([]); setError(""); }}/></label>
-            <label>Đơn vị góc<select value={functionAngle} onChange={event => { setFunctionAngle(event.target.value as AngleUnit); setResults([]); setError(""); }}><option value="DEG">DEG</option><option value="RAD">RAD</option></select></label>
+            <label>Đơn vị góc<select value={functionAngle} onChange={event => { setFunctionAngle(event.target.value as AngleUnit); setResults([]); setError(""); }}><option value="DEG">DEG</option><option value="RAD">RAD</option><option value="GRA">GRA</option></select></label>
             <p>Thuật toán Newton dùng giá trị đoán ban đầu. Nếu không hội tụ hoặc không tìm được nghiệm thực, máy báo Math ERROR.</p>
           </div>}
           <div className="stats-calculate-row"><button onClick={solve}>Giải phương trình</button><span>{type === "simultaneous" ? `Hệ ${unknowns} phương trình · nghiệm chính xác` : type === "quadratic" ? `Đa thức bậc ${degree} · nghiệm thực hoặc phức` : "Giải gần đúng f(x) = 0"}</span></div>
