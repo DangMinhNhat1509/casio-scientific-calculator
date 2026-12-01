@@ -134,10 +134,22 @@ function factorial(value: Rational): Rational {
 }
 
 function integerArgument(value: Rational): bigint {
-  if (value.denominator !== 1n || value.numerator < 0n || value.numerator > 170n) {
-    throw new RangeError("Math ERROR");
-  }
+  if (value.denominator !== 1n) throw new RangeError("Math ERROR");
   return value.numerator;
+}
+
+function gcdInteger(a: bigint, b: bigint): bigint {
+  let x = a < 0n ? -a : a;
+  let y = b < 0n ? -b : b;
+  while (y !== 0n) [x, y] = [y, x % y];
+  return x;
+}
+
+function floorRational(value: Rational): bigint {
+  const quotient = value.numerator / value.denominator;
+  return value.numerator < 0n && value.numerator % value.denominator !== 0n
+    ? quotient - 1n
+    : quotient;
 }
 
 function integerSquareRoot(value: bigint): bigint {
@@ -154,6 +166,21 @@ function integerSquareRoot(value: bigint): bigint {
 
 function evaluateCall(name: string, args: Rational[]): Rational {
   if (name === "abs" && args.length === 1) return args[0].abs();
+  if (name === "int" && args.length === 1) return new Rational(args[0].numerator / args[0].denominator);
+  if (name === "intg" && args.length === 1) return new Rational(floorRational(args[0]));
+  if (name === "gcd" && args.length === 2) return new Rational(gcdInteger(integerArgument(args[0]), integerArgument(args[1])));
+  if (name === "lcm" && args.length === 2) {
+    const a = integerArgument(args[0]);
+    const b = integerArgument(args[1]);
+    return new Rational(a === 0n || b === 0n ? 0n : (a / gcdInteger(a, b)) * (b < 0n ? -b : b));
+  }
+  if (name === "mod" && args.length === 2) {
+    const a = integerArgument(args[0]);
+    const b = integerArgument(args[1]);
+    if (b === 0n) throw new RangeError("Math ERROR");
+    const divisor = b < 0n ? -b : b;
+    return new Rational(((a % divisor) + divisor) % divisor);
+  }
   if (name === "sqrt" && args.length === 1) {
     const value = args[0];
     if (value.numerator < 0n) throw new RangeError("Math ERROR");
