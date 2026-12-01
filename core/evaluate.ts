@@ -7,11 +7,15 @@ const functions: Record<string, (x: number) => number> = {
   asinh: Math.asinh, acosh: Math.acosh, atanh: Math.atanh,
   asin: Math.asin, acos: Math.acos, atan: Math.atan,
   sqrt: Math.sqrt, cbrt: Math.cbrt, abs: Math.abs,
-  log: Math.log10, ln: Math.log, exp: Math.exp
+  log: Math.log10, ln: Math.log, exp: Math.exp,
+  rnd: value => Number(value.toPrecision(10)),
+  int: Math.trunc, intg: Math.floor,
+  ranint: value => value
 };
 
 function tokenize(source: string): Token[] {
-  const input = source.replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-").replace(/π/g, "pi");
+  const input = source.replace(/ranint#/gi, "ranint").replace(/ran#/gi, "ran")
+    .replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-").replace(/π/g, "pi");
   const tokens: Token[] = [];
   let i = 0;
   while (i < input.length) {
@@ -61,14 +65,22 @@ export function evaluateExpression(source: string, angleUnit: AngleUnit = "DEG",
       return value;
     }
     if (token.kind === "name") {
-      if (token.value.toLowerCase() === "pi") return Math.PI;
+      const functionName = token.value.toLowerCase();
+      if (functionName === "ran" && peek()?.kind !== "left") {
+        return Math.floor(Math.random() * 1000) / 1000;
+      }
+      if (functionName === "pi") return Math.PI;
       if (Object.prototype.hasOwnProperty.call(variables, token.value.toLowerCase()) && token.value !== "e") return variables[token.value.toLowerCase()];
       if (token.value.toLowerCase() === "e" && token.value === "e") return Math.E;
-      const fn = functions[token.value.toLowerCase()];
+      const fn = functions[functionName];
       if (!fn) throw new Error("Syntax ERROR");
       const args: number[] = [];
       if (peek()?.kind === "left") {
         take();
+        if (functionName === "ran" && peek()?.kind === "right") {
+          take();
+          return Math.floor(Math.random() * 1000) / 1000;
+        }
         args.push(expression(0));
         while (peek()?.kind === "comma") {
           take();
@@ -78,16 +90,25 @@ export function evaluateExpression(source: string, angleUnit: AngleUnit = "DEG",
       } else {
         args.push(primary());
       }
-      if (token.value.toLowerCase() === "log" && args.length === 2) {
+      if (functionName === "ranint" && args.length === 2) {
+        const [minimum, maximum] = args;
+        if (!Number.isInteger(minimum) || !Number.isInteger(maximum) || minimum >= maximum ||
+          Math.abs(minimum) >= 1e10 || Math.abs(maximum) >= 1e10 || maximum - minimum >= 1e10) {
+          throw new Error("Math ERROR");
+        }
+        return Math.floor(Math.random() * (maximum - minimum + 1)) + minimum;
+      }
+      if (functionName === "log" && args.length === 2) {
         if (args[0] <= 0 || args[1] <= 0 || args[1] === 1) throw new Error("Math ERROR");
         return Math.log(args[0]) / Math.log(args[1]);
       }
       if (args.length !== 1) throw new Error("Syntax ERROR");
       let arg = args[0];
-      if (["sin", "cos", "tan"].includes(token.value.toLowerCase())) arg = toRadians(arg);
+      if (functionName === "ranint") throw new Error("Syntax ERROR");
+      if (["sin", "cos", "tan"].includes(functionName)) arg = toRadians(arg);
       let result = fn(arg);
-      if (["sin", "cos", "tan"].includes(token.value.toLowerCase()) && Math.abs(result) < 1e-15) result = 0;
-      return ["asin", "acos", "atan"].includes(token.value.toLowerCase()) ? fromRadians(result) : result;
+      if (["sin", "cos", "tan"].includes(functionName) && Math.abs(result) < 1e-15) result = 0;
+      return ["asin", "acos", "atan"].includes(functionName) ? fromRadians(result) : result;
     }
     throw new Error("Syntax ERROR");
   }
