@@ -79,9 +79,6 @@ export function solvePolynomial(sourceCoefficients: number[]): ComplexNumber[] {
       roots.forEach((other, otherIndex) => {
         if (otherIndex !== index) denominator = complexMultiply(denominator, complexSubtract(root, other));
       });
-      if (complexMagnitude(denominator) < 1e-24) {
-        denominator = complexAdd(denominator, complex(1e-18, 1e-18));
-      }
       const delta = complexDivide(polynomialValue, denominator);
       maximumDelta = Math.max(maximumDelta, complexMagnitude(delta));
       return complexSubtract(root, delta);
