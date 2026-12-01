@@ -24,6 +24,7 @@ import { type CoordinateOperation } from "@/core/modes/coordinates";
 import { calculateExpression } from "@/core/evaluator/calculate";
 import { primeFactorization } from "@/core/prime-factorization";
 import { toggleFractionDecimal } from "@/core/fraction-display";
+import { formatEngineeringNotation } from "@/core/engineering-display";
 import { type CalculusOperation } from "@/core/modes/calculus";
 import { EMPTY_MEMORY, MEMORY_VARIABLES, MemoryState, storeMemoryValue, toExactMemory } from "@/core/memory";
 import {
@@ -61,7 +62,7 @@ const keyRows: Key[][] = [
     { label: "cos", kind: "function", shift: "acos" }, { label: "tan", kind: "function", shift: "atan" }
   ],
   [
-    { label: "STO", kind: "function" }, { label: "ENG", kind: "function" },
+    { label: "STO", kind: "function" }, { label: "ENG", kind: "function", shift: "ENG−" },
     { label: "(", kind: "function", shift: "Pol" }, { label: ")", kind: "function", shift: "Rec" },
     { label: "S⇔D", kind: "function" }, { label: "M+", kind: "function" }
   ],
@@ -116,6 +117,7 @@ export default function Home() {
   const [remainderInitialDividend, setRemainderInitialDividend] = useState("5");
   const [solvePanelOpen, setSolvePanelOpen] = useState(false);
   const [hyperbolicArmed, setHyperbolicArmed] = useState<"normal" | "inverse" | null>(null);
+  const [engineeringOriginal, setEngineeringOriginal] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [mode, setMode] = useState<"Calculate" | "Base-N" | "Complex" | "Distribution" | "Equation" | "Inequality" | "Matrix" | "Statistics" | "Table" | "Vector" | "Verify" | "Ratio">("Calculate");
 
@@ -161,10 +163,10 @@ export default function Home() {
       const fn = hyperbolicFunctionFor(k as "sin" | "cos" | "tan", hyperbolicArmed === "inverse");
       const insertionPoint = cursorPosition;
       const edited = insertAtCursor(expression, insertionPoint, fn + "(");
-      setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setJustEvaluated(false); setFactorizationValue(null); setHyperbolicArmed(null); return;
+      setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setJustEvaluated(false); setFactorizationValue(null); setEngineeringOriginal(null); setHyperbolicArmed(null); return;
     }
     if (hyperbolicArmed) setHyperbolicArmed(null);
-    if (k === "AC") { setExpression(""); setCursorPosition(0); setResult("0"); setError(""); setJustEvaluated(false); setFactorizationValue(null); setHyperbolicArmed(null); return; }
+    if (k === "AC") { setExpression(""); setCursorPosition(0); setResult("0"); setError(""); setJustEvaluated(false); setFactorizationValue(null); setHyperbolicArmed(null); setEngineeringOriginal(null); return; }
     if (k === "DEL") {
       const edited = deleteBeforeCursor(expression, cursorPosition);
       setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setFactorizationValue(null); return;
@@ -177,7 +179,9 @@ export default function Home() {
       setCursorPosition(moveCursor(expression, cursorPosition, k === "←" ? "left" : "right"));
       return;
     }
-    if (k === "S⇔D") { setResult(toggleFractionDecimal(result)); return; }
+    if (k === "S⇔D") { setResult(toggleFractionDecimal(engineeringOriginal ?? result)); setEngineeringOriginal(null); return; }
+    if (k === "ENG") { if (engineeringOriginal === null) { const formatted = formatEngineeringNotation(result); if (formatted !== result) { setEngineeringOriginal(result); setResult(formatted); } } return; }
+    if (k === "ENG−") { if (engineeringOriginal !== null) { setResult(engineeringOriginal); setEngineeringOriginal(null); } return; }
     if (k === "FACT") {
       if (factorizationValue !== null) {
         setResult(factorizationValue); setFactorizationValue(null); setError(""); return;
@@ -185,7 +189,7 @@ export default function Home() {
       try {
         const raw = calculateExpression(expression, angle, toExactMemory(memory, answerMemory, previousAnswer));
         const formatted = primeFactorization(BigInt(raw));
-        setFactorizationValue(raw); setResult(formatted); setError(""); setJustEvaluated(true);
+        setFactorizationValue(raw); setResult(formatted); setError(""); setJustEvaluated(true); setEngineeringOriginal(null);
       } catch (cause) {
         setError("Math ERROR");
       }
@@ -199,11 +203,11 @@ export default function Home() {
         const formatted = calculateExpression(expression, angle, toExactMemory(memory, answerMemory, previousAnswer));
         setPreviousAnswer(answerMemory); setAnswerMemory(formatted);
         setResult(formatted); setHistory(v => [expression + " = " + formatted, ...v].slice(0, 30));
-        setError(""); setJustEvaluated(true);
+        setError(""); setJustEvaluated(true); setEngineeringOriginal(null);
       } catch (e) { setError(e instanceof Error ? e.message : "Math ERROR"); }
       return;
     }
-    if (k === "ON") { setExpression(""); setCursorPosition(0); setResult("0"); setError(""); setJustEvaluated(false); setFactorizationValue(null); setHyperbolicArmed(null); return; }
+    if (k === "ON") { setExpression(""); setCursorPosition(0); setResult("0"); setError(""); setJustEvaluated(false); setFactorizationValue(null); setHyperbolicArmed(null); setEngineeringOriginal(null); return; }
     if (k === "DEG/RAD") { setAngle(v => v === "DEG" ? "RAD" : "DEG"); return; }
     if (k === "MENU") { setMenuOpen(true); return; }
     if (k === "OPTN") { setFunctionPanelOperation("differentiate"); setFunctionPanelOpen(true); return; }
@@ -241,7 +245,7 @@ export default function Home() {
     const edited = insertAtCursor(justEvaluated && /^[0-9.]$/.test(k) ? "" : expression, insertionPoint, insert);
     setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setJustEvaluated(false); setFactorizationValue(null);
 
-  }, [angle, expression, result, modifiers, justEvaluated, memory, answerMemory, previousAnswer, storeArmed, cursorPosition, menuOpen, factorizationValue, hyperbolicArmed]);
+  }, [angle, expression, result, modifiers, justEvaluated, memory, answerMemory, previousAnswer, storeArmed, cursorPosition, menuOpen, factorizationValue, hyperbolicArmed, engineeringOriginal]);
 
 
   useEffect(() => {
