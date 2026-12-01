@@ -142,7 +142,7 @@ export default function StatisticsWorkspace({ onBack }: { onBack: () => void }) 
               <button className="stats-remove-row" aria-label={`Xóa hàng ${index + 1}`} onClick={() => { setRows(previous => previous.length > 1 ? previous.filter((_, rowIndex) => rowIndex !== index) : emptyRows()); clearResults(); }}>×</button>
             </div>)}
           </div>
-          <div className="stats-editor-footer"><span>{rows.length}/{rowLimit} dòng · Freq là số lần xuất hiện</span><div><button disabled={rows.length >= rowLimit} onClick={() => setRows(previous => [...previous, { x: "", y: "", freq: "1" }])}>+ Thêm dòng</button><button onClick={() => { setRows(emptyRows()); clearResults(); }}>Xóa dữ liệu</button></div></div>
+          <div className="stats-editor-footer"><span>{rows.length}/{rowLimit} dòng · Freq là số lần xuất hiện</span><div><button disabled={rows.length >= rowLimit} onClick={() => { setRows(previous => [...previous, { x: "", y: "", freq: "1" }]); clearResults(); }}>+ Thêm dòng</button><button onClick={() => { setRows(emptyRows()); clearResults(); }}>Xóa dữ liệu</button></div></div>
           <div className="stats-calculate-row"><button onClick={calculate}>Tính thống kê</button><span>{type === "one" ? "Σx · x̄ · σx · sx · Q1 · Med · Q3" : "Thống kê 2 biến và hồi quy tuyến tính"}</span></div>
         </div>
         {type === "linear" && regression && <div className="matrix-operations-card stats-prediction-card">
