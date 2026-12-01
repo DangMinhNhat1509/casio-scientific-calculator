@@ -28,6 +28,15 @@ A feature is accepted only when all relevant gates pass.
 - Vector: [3, 4] magnitude = 5, unit vector = [0.6, 0.8], angle to [4, -3] = 90°; RAD mode returns π/2.
 - Vector: mismatched dimensions, 2D cross product and zero-vector normalization return mapped calculator errors.
 
+## Base-N regression examples
+- DEC 30 converts to BIN 11110, OCT 36 and HEX 1E.
+- HEX 1F + 1 = 20; OCT 7 + 1 = 10; BIN 1 + 1 = 10.
+- BIN 1010 and 1100 = 1000; XOR = 110; XNOR uses the 32-bit result width.
+- NOT(0) = −1; in HEX it displays FFFFFFFF and in BIN 32 one-bits.
+- −1 converts to HEX FFFFFFFF, OCT 37777777777 and 32-bit BIN all ones.
+- Invalid digits return Syntax ERROR; values outside signed 32-bit range return Math ERROR.
+- Fractions and exponent notation are not accepted in Base-N.
+
 ## Complex regression examples
 - (2 + 3i) + (1 − 4i) = 3 − i.
 - (2 + 3i) × (1 − 4i) = 14 − 5i.
