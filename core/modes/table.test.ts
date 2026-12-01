@@ -15,8 +15,12 @@ describe("fx-580VN X table mode engine", () => {
   });
   it("evaluates trigonometric functions in gradians", () => {
     const rows = generateTable("sin(x)", 0, 100, 50, "cos(x)", "GRA");
-    expect(rows.map(row => Number(row.f))).toEqual([0, Math.SQRT1_2, 1]);
-    expect(rows.map(row => Number(row.g))).toEqual([1, Math.SQRT1_2, 0]);
+    expect(Number(rows[0].f)).toBe(0);
+    expect(Number(rows[1].f)).toBeCloseTo(Math.SQRT1_2, 10);
+    expect(Number(rows[2].f)).toBe(1);
+    expect(Number(rows[0].g)).toBe(1);
+    expect(Number(rows[1].g)).toBeCloseTo(Math.SQRT1_2, 10);
+    expect(Number(rows[2].g)).toBe(0);
   });
   it("rejects invalid ranges and excessive row counts", () => {
     expect(() => generateTable("x", 0, 10, 0)).toThrow("Argument ERROR");
