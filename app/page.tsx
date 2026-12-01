@@ -85,7 +85,7 @@ const keyRows: Key[][] = [
   ],
   [
     { label: "0", kind: "number", alpha: "M", shift: "Rnd" }, { label: ".", kind: "number", shift: "Ran#", alpha: "RanInt#" },
-    { label: "×10ˣ", kind: "function" }, { label: "Ans", kind: "function" },
+    { label: "×10ˣ", kind: "function", shift: "π" }, { label: "Ans", kind: "function" },
     { label: "=", kind: "equals", shift: "FACT" }
   ]
 ];
@@ -241,6 +241,7 @@ export default function Home() {
     if (k === "x⁻¹") insert = "^-1";
     if (k === "x^□") insert = "^";
     if (k === "×10ˣ") insert = "*10^";
+    if (k === "π") insert = "π";
     if (k === "10^") insert = "10^";
     if (k === "exp" || k === "asin" || k === "acos" || k === "atan" || k === "cbrt") insert = k + "(";
     if (k === "Ans") insert = "ans";
