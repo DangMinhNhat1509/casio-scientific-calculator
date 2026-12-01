@@ -1,4 +1,5 @@
 import { calculateExpression } from "../evaluator/calculate";
+import type { AngleUnit } from "../evaluate";
 import { Rational } from "../numeric/rational";
 
 export type TableRow = { x: number; f: string; g?: string };
@@ -9,7 +10,7 @@ export function generateTable(
   end: number,
   step: number,
   gExpression?: string,
-  angle: "DEG" | "RAD" = "DEG",
+  angle: AngleUnit = "DEG",
 ): TableRow[] {
   if (![start, end, step].every(Number.isFinite) || step === 0 ||
     (end - start) * step < 0) throw new RangeError("Argument ERROR");
