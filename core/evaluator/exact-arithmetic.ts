@@ -28,7 +28,7 @@ function tokenize(source: string): Token[] {
     }
     const name = rest.match(/^[a-zA-Z]+/);
     if (name) {
-      raw.push({ type: "name", value: name[0].toLowerCase() });
+      raw.push({ type: "name", value: name[0] });
       index += name[0].length;
       continue;
     }
@@ -84,10 +84,13 @@ export function parseExpression(source: string): ExpressionNode {
         }
       }
       if (take()?.type !== "right") throw new SyntaxError("Syntax ERROR");
-      return { type: "call", name: token.value, args };
+      return { type: "call", name: token.value.toLowerCase(), args };
+    }
+    if (token.type === "name" && /^[A-Z]$/.test(token.value)) {
+      return { type: "variable", name: token.value.toLowerCase() };
     }
     if (token.type === "name" && token.value !== "pi" && token.value !== "e") {
-      return { type: "variable", name: token.value };
+      return { type: "variable", name: token.value.toLowerCase() };
     }
     throw new SyntaxError("Syntax ERROR");
   }
