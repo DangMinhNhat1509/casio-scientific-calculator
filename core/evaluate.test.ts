@@ -11,6 +11,14 @@ describe("fx-580VN X calculation foundation", () => {
   it("supports named constants", () => expect(evaluateExpression("2pi", "RAD")).toBeCloseTo(2*Math.PI));
   it("evaluates trig in degrees", () => expect(evaluateExpression("sin(30)", "DEG")).toBeCloseTo(0.5));
   it("evaluates trig in radians", () => expect(evaluateExpression("sin(pi/6)", "RAD")).toBeCloseTo(0.5));
+  it("evaluates hyperbolic and inverse-hyperbolic functions", () => {
+    expect(evaluateExpression("sinh(0)")).toBe(0);
+    expect(evaluateExpression("cosh(0)")).toBe(1);
+    expect(evaluateExpression("tanh(0)")).toBe(0);
+    expect(evaluateExpression("asinh(1)")).toBeCloseTo(Math.asinh(1), 12);
+    expect(evaluateExpression("acosh(1)")).toBe(0);
+    expect(evaluateExpression("atanh(0)")).toBe(0);
+  });
   it("evaluates factorial", () => expect(evaluateExpression("5!")).toBe(120));
   it("rejects division by zero", () => expect(() => evaluateExpression("1/0")).toThrow("Math ERROR"));
   it("evaluates percentage expressions with postfix semantics", () => {
