@@ -42,7 +42,9 @@ export default function RatioWorkspace({ onBack }: { onBack: () => void }) {
   function solve() {
     try {
       if (values.some(value => !value.trim())) throw new RangeError("Data ERROR");
-      const [first, second, third] = values.map(value => Rational.fromDecimal(value.trim()));
+      const first = Rational.fromDecimal(values[0].trim());
+      const second = Rational.fromDecimal(values[1].trim());
+      const third = Rational.fromDecimal(values[2].trim());
       setResult(solveProportion(first, second, third, missing).toFractionString());
       setError("");
     } catch (cause) {
