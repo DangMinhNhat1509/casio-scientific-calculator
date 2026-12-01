@@ -23,6 +23,7 @@ import { AngleUnit, formatResult } from "@/core/evaluate";
 import { type CoordinateOperation } from "@/core/modes/coordinates";
 import { calculateExpression } from "@/core/evaluator/calculate";
 import { primeFactorization } from "@/core/prime-factorization";
+import { toggleFractionDecimal } from "@/core/fraction-display";
 import { type CalculusOperation } from "@/core/modes/calculus";
 import { EMPTY_MEMORY, MEMORY_VARIABLES, MemoryState, storeMemoryValue, toExactMemory } from "@/core/memory";
 import {
@@ -164,6 +165,7 @@ export default function Home() {
       setCursorPosition(moveCursor(expression, cursorPosition, k === "←" ? "left" : "right"));
       return;
     }
+    if (k === "S⇔D") { setResult(toggleFractionDecimal(result)); return; }
     if (k === "FACT") {
       if (factorizationValue !== null) {
         setResult(factorizationValue); setFactorizationValue(null); setError(""); return;
@@ -204,8 +206,9 @@ export default function Home() {
       try { if (expression.trim()) initial = calculateExpression(expression, angle, toExactMemory(memory, answerMemory, previousAnswer)); } catch { /* Keep the current input for editing in the dialog. */ }
       setRemainderInitialDividend(initial); setRemainderPanelOpen(true); return;
     }
-    if (k === "↑" || k === "↓" || k === "hyp" || k === "ENG" || k === "S⇔D" || k === "a b/c" || k === "°′″") return;
+    if (k === "↑" || k === "↓" || k === "hyp" || k === "ENG" || k === "°′″") return;
     let insert = /^[A-FXYZM]$/.test(k) ? k : k;
+    if (k === "a b/c") insert = "/";
     if (k === "×") insert = "*";
     if (k === "÷") insert = "/";
     if (k === "−") insert = "-";
