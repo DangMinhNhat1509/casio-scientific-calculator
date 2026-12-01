@@ -96,7 +96,7 @@ export default function EquationWorkspace({ onBack }: { onBack: () => void }) {
         <div className="matrix-editor-card">
           <div className="stats-type-tabs">
             <button className={type === "simultaneous" ? "selected" : ""} onClick={() => { setType("simultaneous"); setResults([]); setError(""); }}>Simultaneous <small>Hệ phương trình</small></button>
-            <button className={type === "quadratic" ? "selected" : ""} onClick={() => { setType("quadratic"); setResults([]); setError(""); }}>Polynomial <small>Bậc hai</small></button>
+            <button className={type === "quadratic" ? "selected" : ""} onClick={() => { setType("quadratic"); setResults([]); setError(""); }}>Polynomial <small>Bậc 2–4</small></button>
           </div>
           {type === "simultaneous" ? <>
             <div className="equation-toolbar"><label>Số ẩn<select value={unknowns} onChange={event => { setUnknowns(Number(event.target.value) as 2 | 3 | 4); setResults([]); setError(""); }}><option value={2}>2 ẩn</option><option value={3}>3 ẩn</option><option value={4}>4 ẩn</option></select></label><span>ax + by + cz + dw = e</span></div>
