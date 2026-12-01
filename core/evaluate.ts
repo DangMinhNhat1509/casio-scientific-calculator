@@ -69,6 +69,11 @@ export function evaluateExpression(source: string, angleUnit: AngleUnit = "DEG",
       if (functionName === "ran" && peek()?.kind !== "left") {
         return Math.floor(Math.random() * 1000) / 1000;
       }
+      if (functionName === "ran" && peek()?.kind === "left") {
+        take();
+        if (take()?.kind !== "right") throw new Error("Syntax ERROR");
+        return Math.floor(Math.random() * 1000) / 1000;
+      }
       if (functionName === "pi") return Math.PI;
       if (Object.prototype.hasOwnProperty.call(variables, token.value.toLowerCase()) && token.value !== "e") return variables[token.value.toLowerCase()];
       if (token.value.toLowerCase() === "e" && token.value === "e") return Math.E;
