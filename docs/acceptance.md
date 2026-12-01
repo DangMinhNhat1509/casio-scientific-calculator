@@ -28,6 +28,15 @@ A feature is accepted only when all relevant gates pass.
 - Vector: [3, 4] magnitude = 5, unit vector = [0.6, 0.8], angle to [4, -3] = 90°; RAD mode returns π/2.
 - Vector: mismatched dimensions, 2D cross product and zero-vector normalization return mapped calculator errors.
 
+## Complex regression examples
+- (2 + 3i) + (1 − 4i) = 3 − i.
+- (2 + 3i) × (1 − 4i) = 14 − 5i.
+- (1 + i) ÷ (1 − i) = i; division by 0 returns Math ERROR.
+- Conjg(2 + 3i) = 2 − 3i; Abs(3 + 4i) = 5; Arg(i) = 90° in DEG.
+- √(−4) = 2i; exp(ln(2 + 3i)) returns 2 + 3i within floating-point tolerance.
+- Switching rectangular/polar input and DEG/RAD preserves the represented complex values.
+- Switching rectangular/polar output reformats the current result without recalculating the operation.
+
 ## Phase plan
 - P0: repository, architecture, design tokens, responsive physical-keyboard shell.
 - P1: parser/AST, exact rational arithmetic, display formatting, core scientific functions.
