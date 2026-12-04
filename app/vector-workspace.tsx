@@ -105,10 +105,10 @@ export default function VectorWorkspace({ onBack }: { onBack: () => void }) {
     if(key==="MENU"||key==="ON"){onBack();return;}
     if(key==="SHIFT"){setShiftOn(v=>!v);return;}
     if(key==="ALPHA"){setAlphaOn(v=>!v);return;}
-    if(key==="↑"){setComponentIndex(v=>Math.max(0,v-1));return;}
-    if(key==="↓"){setComponentIndex(v=>Math.min(dimension-1,v+1));return;}
-    if(key==="←"){setSelected(v=>names[Math.max(0,names.indexOf(v)-1)]);return;}
-    if(key==="→"){setSelected(v=>names[Math.min(3,names.indexOf(v)+1)]);return;}
+    if(key==="↑"){const next=Math.max(0,componentIndex-1);setComponentIndex(next);setKeyBuffer(current[next]&&current[next]!=="0"?current[next]:"");return;}
+    if(key==="↓"){const next=Math.min(dimension-1,componentIndex+1);setComponentIndex(next);setKeyBuffer(current[next]&&current[next]!=="0"?current[next]:"");return;}
+    if(key==="←"){const target=names[Math.max(0,names.indexOf(selected)-1)];setSelected(target);setDimension(vectors[target].length===3?3:2);setComponentIndex(0);setKeyBuffer("");return;}
+    if(key==="→"){const target=names[Math.min(3,names.indexOf(selected)+1)];setSelected(target);setDimension(vectors[target].length===3?3:2);setComponentIndex(0);setKeyBuffer("");return;}
     if(key==="AC"){setKeyBuffer("");setVectors(p=>({...p,[selected]:Array.from({length:dimension},()=>"0")}));setError("");return;}
     if(key==="DEL"){const next=(keyBuffer||current[componentIndex]).slice(0,-1)||"0";setKeyBuffer(next);updateComponent(componentIndex,next);return;}
     if(key==="="){execute(activeOperation);return;}
