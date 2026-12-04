@@ -154,7 +154,7 @@ export default function VectorWorkspace({ onBack }: { onBack: () => void }) {
             <button className="key key-alpha" onClick={()=>pressKey("ALPHA")}><span className="key-primary">ALPHA</span></button>
             <div className="direction-pad" aria-label="Phím điều hướng">{["↑","←","→","↓"].map(k=><button key={k} className={`key key-nav direction-${k==="↑"?"up":k==="↓"?"down":k==="←"?"left":"right"}`} onClick={()=>pressKey(k)}>{k}</button>)}<span className="direction-center"/></div>
             <button className="key key-function" onClick={()=>onBack()}><small className="key-shift-label">SETUP</small><span className="key-primary">MENU</span></button><button className="key key-power" onClick={onBack}>ON</button>
-          </div>:<div className={`key-row key-row-${row.length}`} key={ri}>{row.map((key,ki)=><button key={ri+"-"+ki} className={`key key-${key.c}`} onClick={()=>pressKey(key.t)}><span className="key-primary">{key.t}</span></button>)}</div>)}
+          </div>:<div className={`key-row key-row-${row.length}`} key={ri}>{row.map((key,ki)=><button key={ri+"-"+ki} className={`key key-${key.c}`} onClick={()=>pressKey(key.t)}>{key.s && <small className="key-shift-label">{key.s}</small>}{key.a && <small className="key-alpha-label">{key.a}</small>}<span className="key-primary">{key.t}</span></button>)}</div>)}
         </div>
         <div className="calculator-foot"><span>Natural-V.P.A.M.</span><span>2nd edition</span></div>
       </div>
