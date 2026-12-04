@@ -412,3 +412,35 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .vector-device-help>button{margin-top:12px;padding:8px 12px;border:1px solid #cbd5ce;border-radius:4px;background:#fff;color:#46584b;font-size:11px;cursor:pointer}
 @media(max-width:820px){.vector-device-layout{grid-template-columns:minmax(0,390px);justify-content:center;gap:12px}.vector-calculator{max-width:370px}.vector-device-help{max-width:370px;width:100%;padding:0 2px 20px;margin:auto}}
 @media(max-width:460px){.vector-device-page{padding:10px 8px 22px}.vector-device-topbar{margin-bottom:12px}.vector-calculator{padding:15px 12px 13px;border-radius:22px}.vector-lcd{height:260px;padding:5px}.vector-keypad{gap:7px}.vector-keypad .key-row{gap:5px}.vector-keypad .key{height:36px;font-size:9px}.vector-keypad .key-row-top{min-height:47px}.vector-keypad .direction-pad{height:47px}}
+
+
+/* Dense LCD typography: all vector controls remain visible together without scrolling. */
+.vector-lcd{height:250px;overflow:hidden;padding:4px 6px 4px;font-size:7px}
+.vector-lcd-status{min-height:9px;padding-bottom:2px;font-size:6px}
+.vector-lcd-heading{padding:2px 0;font-size:7px}
+.vector-lcd-heading span{font-size:6px}
+.vector-lcd-tabs{gap:2px;margin:1px 0 2px}
+.vector-lcd-tabs button{min-height:14px;padding:1px 2px;font-size:6px}
+.vector-lcd-config{gap:3px;padding:2px 0}
+.vector-lcd-config>span{gap:2px;font-size:6px}
+.vector-lcd-config button{min-height:13px;padding:1px 2px;font-size:6px}
+.vector-lcd-editor{gap:3px;padding:3px 0 2px}
+.vector-lcd-editor label{gap:2px;padding:1px 2px}
+.vector-lcd-editor label span{font-size:6px}
+.vector-lcd-editor input{width:32px;font-size:8px}
+.vector-lcd-glyph,.vector-lcd-glyph svg{width:40px;height:27px}
+.vector-lcd-operations-title{padding:2px 0 1px;font-size:6px}
+.vector-lcd-operand{gap:3px;padding:1px 0 2px;font-size:6px}
+.vector-lcd-operand select,.vector-lcd-operand input{height:14px;padding:1px 2px;font-size:6px}
+.vector-lcd-operand input{width:27px}
+.vector-lcd-operations{gap:2px}
+.vector-lcd-operations button{min-height:21px;gap:3px;padding:2px 3px}
+.vector-lcd-operations button>b{flex-basis:16px;font-size:10px}
+.vector-lcd-operations button>span{font-size:6px}
+.vector-lcd-operations button small{font-size:5px}
+.vector-lcd-result{gap:1px 4px;margin-top:2px;padding:2px 4px}
+.vector-lcd-result>span,.vector-lcd-result>button{font-size:6px}
+.vector-lcd-result>strong{font-size:7px}
+.vector-lcd-result>button{padding:2px 5px}
+.vector-lcd-footer{padding-top:2px;font-size:5px}
+@media(max-width:460px){.vector-lcd{height:250px;padding:4px 5px}}
