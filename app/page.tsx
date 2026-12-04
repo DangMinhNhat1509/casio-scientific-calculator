@@ -97,6 +97,8 @@ export default function Home() {
   const [modifiers, setModifiers] = useState(INITIAL_KEYBOARD_MODIFIERS);
   const shift = modifiers.shift;
   const [history, setHistory] = useState<string[]>([]);
+  const [historyCursor, setHistoryCursor] = useState(-1);
+  const [historyDraft, setHistoryDraft] = useState("");
   const [memory, setMemory] = useState<MemoryState>(EMPTY_MEMORY);
   const [answerMemory, setAnswerMemory] = useState("0");
   const [previousAnswer, setPreviousAnswer] = useState("0");
@@ -190,6 +192,23 @@ export default function Home() {
       const edited = deleteAtCursor(expression, cursorPosition);
       setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setFactorizationValue(null); return;
     }
+    if (k === "↑") {
+      if (history.length) {
+        const next = historyCursor < 0 ? 0 : Math.min(historyCursor + 1, history.length - 1);
+        if (historyCursor < 0) setHistoryDraft(expression);
+        const recalled = history[next].split(" = ")[0];
+        setHistoryCursor(next); setExpression(recalled); setCursorPosition(recalled.length); setError("");
+      }
+      return;
+    }
+    if (k === "↓") {
+      if (historyCursor >= 0) {
+        if (historyCursor === 0) { setExpression(historyDraft); setCursorPosition(historyDraft.length); setHistoryCursor(-1); }
+        else { const next = historyCursor - 1; const recalled = history[next].split(" = ")[0]; setHistoryCursor(next); setExpression(recalled); setCursorPosition(recalled.length); }
+        setError("");
+      }
+      return;
+    }
     if (k === "←" || k === "→") {
       setCursorPosition(moveCursorByStructure(expression, cursorPosition, k === "←" ? "left" : "right"));
       return;
@@ -240,7 +259,7 @@ export default function Home() {
       try { if (expression.trim()) initial = calculateExpression(expression, angle, toExactMemory(memory, answerMemory, previousAnswer)); } catch { /* Keep the current input for editing in the dialog. */ }
       setRemainderInitialDividend(initial); setRemainderPanelOpen(true); return;
     }
-    if (k === "↑" || k === "↓" || k === "ENG" || k === "°′″") return;
+    if (k === "ENG" || k === "°′″") return;
     if (k === "a b/c") {
       const edited = insertFractionTemplate(expression, cursorPosition);
       setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setJustEvaluated(false); setFactorizationValue(null); return;
@@ -276,7 +295,7 @@ export default function Home() {
     const edited = insertAtCursor(justEvaluated && /^[0-9.]$/.test(k) ? "" : expression, insertionPoint, insert);
     setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setJustEvaluated(false); setFactorizationValue(null);
 
-  }, [angle, expression, result, modifiers, justEvaluated, memory, answerMemory, previousAnswer, storeArmed, cursorPosition, menuOpen, factorizationValue, hyperbolicArmed, engineeringOriginal, numberFormat, numberDigits, recallArmed, displayMode]);
+  }, [angle, expression, result, modifiers, justEvaluated, memory, answerMemory, previousAnswer, storeArmed, cursorPosition, menuOpen, factorizationValue, hyperbolicArmed, engineeringOriginal, numberFormat, numberDigits, recallArmed, displayMode, history, historyCursor, historyDraft]);
 
 
   useEffect(() => {
@@ -359,6 +378,8 @@ export default function Home() {
       if (event.key === "Enter" || event.key === "=") { event.preventDefault(); press({ label: "=", kind: "equals" }); }
       else if (event.key === "Backspace") { event.preventDefault(); press({ label: "DEL", kind: "utility" }); }
       else if (event.key === "Delete") { event.preventDefault(); press({ label: "DELETE", kind: "utility" }); }
+      else if (event.key === "ArrowUp") { event.preventDefault(); press({ label: "↑", kind: "nav" }); }
+      else if (event.key === "ArrowDown") { event.preventDefault(); press({ label: "↓", kind: "nav" }); }
       else if (event.key === "ArrowLeft") { event.preventDefault(); press({ label: "←", kind: "nav" }); }
       else if (event.key === "ArrowRight") { event.preventDefault(); press({ label: "→", kind: "nav" }); }
       else if (event.key === "Escape") { event.preventDefault(); press({ label: "AC", kind: "utility" }); }
