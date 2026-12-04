@@ -36,4 +36,39 @@ describe("calculator keyboard modifier controller", () => {
     const second = resolveKeyFunction({ primary: "8", alpha: "N" }, first.modifiers);
     expect(first.value).toBe("M");
     expect(second.value).toBe("N");
-    expect(second.modifiers.alphaLock).toBe(tr¶»§q«^
+    expect(second.modifiers.alphaLock).toBe(true);
+  });
+
+  it("releases Alpha Lock when ALPHA is pressed again", () => {
+    const locked = pressModifier("ALPHA", pressModifier("SHIFT", INITIAL_KEYBOARD_MODIFIERS));
+    expect(pressModifier("ALPHA", locked)).toEqual(INITIAL_KEYBOARD_MODIFIERS);
+  });
+
+  it("resolves red secondary entries while preserving Alpha Lock", () => {
+    const alpha = pressModifier("ALPHA", INITIAL_KEYBOARD_MODIFIERS);
+    const e = resolveKeyFunction({ primary: "ln", shift: "exp", alpha: "e" }, alpha);
+    expect(e.value).toBe("e");
+    expect(e.modifiers).toEqual(INITIAL_KEYBOARD_MODIFIERS);
+
+    const locked = pressModifier("ALPHA", pressModifier("SHIFT", INITIAL_KEYBOARD_MODIFIERS));
+    const previousAnswer = resolveKeyFunction({ primary: "Ans", alpha: "PreAns" }, locked);
+    expect(previousAnswer.value).toBe("PreAns");
+    expect(previousAnswer.modifiers.alphaLock).toBe(true);
+  });
+
+  it("resolves hyperbolic and inverse-hyperbolic secondary functions", () => {
+    expect(hyperbolicFunctionFor("sin")).toBe("sinh");
+    expect(hyperbolicFunctionFor("cos")).toBe("cosh");
+    expect(hyperbolicFunctionFor("tan")).toBe("tanh");
+    expect(hyperbolicFunctionFor("sin", true)).toBe("asinh");
+    expect(hyperbolicFunctionFor("cos", true)).toBe("acosh");
+    expect(hyperbolicFunctionFor("tan", true)).toBe("atanh");
+  });
+
+  it("does not invent alternate functions when a key has no marking", () => {
+    const shifted = pressModifier("SHIFT", INITIAL_KEYBOARD_MODIFIERS);
+    const result = resolveKeyFunction({ primary: "4" }, shifted);
+    expect(result.value).toBe("4");
+    expect(result.modifiers).toEqual(INITIAL_KEYBOARD_MODIFIERS);
+  });
+});
