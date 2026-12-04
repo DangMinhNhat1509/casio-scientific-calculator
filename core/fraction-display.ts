@@ -30,3 +30,29 @@ export function toggleFractionDecimal(value: string): string {
   if (!rational || rational.denominator === 1n || rational.denominator > 10_000n) return value;
   return rational.toFractionString();
 }
+
+
+/** Toggles an improper fraction to mixed form and back without floating-point conversion. */
+export function toggleMixedImproper(value: string): string {
+  const source = value.trim();
+  const mixed = source.match(/^(-?)(\d+)\s+(\d+)\/(\d+)$/);
+  if (mixed) {
+    const sign = mixed[1] === "-" ? -1n : 1n;
+    const whole = BigInt(mixed[2]);
+    const numerator = BigInt(mixed[3]);
+    const denominator = BigInt(mixed[4]);
+    if (denominator === 0n) return value;
+    const improper = (whole * denominator + numerator) * sign;
+    return new Rational(improper, denominator).toFractionString();
+  }
+  const fraction = source.match(/^([+-]?\d+)\/([+-]?\d+)$/);
+  if (!fraction) return value;
+  const numerator = BigInt(fraction[1]);
+  const denominator = BigInt(fraction[2]);
+  if (denominator <= 0n || numerator === 0n || (numerator > -denominator && numerator < denominator)) return value;
+  const whole = numerator / denominator;
+  const remainder = numerator % denominator;
+  if (remainder === 0n) return whole.toString();
+  return (whole < 0n ? "-" : "") + (whole < 0n ? -whole : whole).toString() + " " +
+    (remainder < 0n ? -remainder : remainder).toString() + "/" + denominator.toString();
+}
