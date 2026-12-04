@@ -26,7 +26,7 @@ import { AngleUnit, formatResult } from "@/core/evaluate";
 import { type CoordinateOperation } from "@/core/modes/coordinates";
 import { calculateExpression } from "@/core/evaluator/calculate";
 import { primeFactorization } from "@/core/prime-factorization";
-import { toggleFractionDecimal } from "@/core/fraction-display";
+import { toggleFractionDecimal, toggleMixedImproper } from "@/core/fraction-display";
 import { formatEngineeringNotation } from "@/core/engineering-display";
 import { DEFAULT_NUMBER_FORMAT, formatNumberDisplay, type NumberFormatMode } from "@/core/number-format";
 import { type CalculusOperation } from "@/core/modes/calculus";
@@ -51,8 +51,8 @@ const keyRows: Key[][] = [
     { label: "∫", kind: "function" }, { label: "x", kind: "function" }
   ],
   [
-    { label: "a b/c", kind: "function" }, { label: "√", kind: "function", shift: "cbrt" },
-    { label: "x²", kind: "function", shift: "x³" }, { label: "x^□", kind: "function" },
+    { label: "a b/c", kind: "function", shift: "d/c" }, { label: "√", kind: "function", shift: "cbrt" },
+    { label: "x²", kind: "function", shift: "x³" }, { label: "x^□", kind: "function", shift: "x√" },
     { label: "log", kind: "function", shift: "10^" }, { label: "ln", kind: "function", shift: "exp", alpha: "e" }
   ],
   [
@@ -195,6 +195,7 @@ export default function Home() {
       return;
     }
     if (k === "S⇔D") { setResult(toggleFractionDecimal(engineeringOriginal ?? result)); setEngineeringOriginal(null); return; }
+    if (k === "d/c") { setResult(toggleMixedImproper(result)); return; }
     if (k === "ENG") { if (engineeringOriginal === null) { const formatted = formatEngineeringNotation(result); if (formatted !== result) { setEngineeringOriginal(result); setResult(formatResultForDisplay(formatted, displayMode)); } } return; }
     if (k === "ENG−") { if (engineeringOriginal !== null) { setResult(engineeringOriginal); setEngineeringOriginal(null); } return; }
     if (k === "FACT") {
@@ -246,6 +247,10 @@ export default function Home() {
     }
     if (k === "x^□") {
       const edited = insertPowerTemplate(expression, cursorPosition);
+      setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setJustEvaluated(false); setFactorizationValue(null); return;
+    }
+    if (k === "x√") {
+      const edited = insertFunctionTemplate(expression, cursorPosition, "root");
       setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setJustEvaluated(false); setFactorizationValue(null); return;
     }
     if (k === "√" || k === "sin" || k === "cos" || k === "tan" || k === "log" || k === "ln" || k === "exp" || k === "asin" || k === "acos" || k === "atan" || k === "cbrt" || k === "RanInt#" || k === "Rnd") {

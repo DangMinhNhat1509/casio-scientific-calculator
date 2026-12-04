@@ -9,7 +9,7 @@ const functions: Record<string, (x: number) => number> = {
   sinh: Math.sinh, cosh: Math.cosh, tanh: Math.tanh,
   asinh: Math.asinh, acosh: Math.acosh, atanh: Math.atanh,
   asin: Math.asin, acos: Math.acos, atan: Math.atan,
-  sqrt: Math.sqrt, cbrt: Math.cbrt, abs: Math.abs,
+  sqrt: Math.sqrt, cbrt: Math.cbrt, root: Math.sqrt, abs: Math.abs,
   log: Math.log10, ln: Math.log, exp: Math.exp,
   rnd: value => Number(value.toPrecision(10)),
   int: Math.trunc, intg: Math.floor,
@@ -136,6 +136,16 @@ export function evaluateExpression(source: string, angleUnit: AngleUnit = "DEG",
       if (functionName === "log" && args.length === 2) {
         if (args[0] <= 0 || args[0] > MAX_CALCULATOR_MAGNITUDE || args[1] <= 0 || args[1] === 1) throw new Error("Math ERROR");
         return Math.log(args[0]) / Math.log(args[1]);
+      }
+      if (functionName === "root" && args.length === 2) {
+        const [index, radicand] = args;
+        if (!Number.isInteger(index) || index === 0 || Math.abs(index) > 99 ||
+          Math.abs(radicand) > MAX_CALCULATOR_MAGNITUDE || (radicand < 0 && Math.abs(index) % 2 === 0)) {
+          throw new Error("Math ERROR");
+        }
+        const root = Math.sign(radicand) * Math.pow(Math.abs(radicand), 1 / index);
+        if (!Number.isFinite(root) || Math.abs(root) > MAX_CALCULATOR_MAGNITUDE) throw new Error("Math ERROR");
+        return root;
       }
       if (args.length !== 1) throw new Error("Syntax ERROR");
       let arg = args[0];

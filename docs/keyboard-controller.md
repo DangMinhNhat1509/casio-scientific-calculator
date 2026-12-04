@@ -65,3 +65,6 @@ Do not describe this milestone as full keyboard or hardware parity.
 - Square root, trigonometric, logarithmic, exponential, and random-function keys insert paired parentheses with the cursor inside.
 - Hyperbolic function keys use the same paired-parenthesis template.
 - Directional cursor movement can jump across fraction numerator/denominator boundaries and closing delimiters.
+
+- SHIFT+`x^□` inserts `root()` for indexed roots; the evaluator validates integer indices and negative-radicand domains.
+- SHIFT+`a b/c` toggles improper and mixed fractions using exact integer arithmetic.

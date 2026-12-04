@@ -48,6 +48,12 @@ describe("calculator keyboard modifier controller", () => {
     const shifted = pressModifier("SHIFT", INITIAL_KEYBOARD_MODIFIERS);
     expect(resolveKeyFunction({ primary: "STO", shift: "RCL" }, shifted).value).toBe("RCL");
   });
+  it("resolves fraction conversion and indexed-root SHIFT functions", () => {
+    const shifted = pressModifier("SHIFT", INITIAL_KEYBOARD_MODIFIERS);
+    expect(resolveKeyFunction({ primary: "a b/c", shift: "d/c" }, shifted).value).toBe("d/c");
+    expect(resolveKeyFunction({ primary: "x^□", shift: "x√" }, shifted).value).toBe("x√");
+  });
+
   it("resolves additional yellow SHIFT functions", () => {
     const shifted = pressModifier("SHIFT", INITIAL_KEYBOARD_MODIFIERS);
     expect(resolveKeyFunction({ primary: "x²", shift: "x³" }, shifted).value).toBe("x³");

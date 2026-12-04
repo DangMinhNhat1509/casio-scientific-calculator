@@ -61,6 +61,13 @@ describe("fx-580VN X calculation foundation", () => {
     expect(() => evaluateExpression("cbrt(1e100)")).toThrow("Math ERROR");
     expect(() => evaluateExpression("1e100")).toThrow("Math ERROR");
   });
+  it("evaluates indexed roots and validates their domains", () => {
+    expect(evaluateExpression("root(3,8)")).toBe(2);
+    expect(evaluateExpression("root(2,9)")).toBe(3);
+    expect(evaluateExpression("root(3,-8)")).toBe(-2);
+    expect(() => evaluateExpression("root(2,-9)")).toThrow("Math ERROR");
+    expect(() => evaluateExpression("root(0,8)")).toThrow("Math ERROR");
+  });
   it("rejects division by zero", () => expect(() => evaluateExpression("1/0")).toThrow("Math ERROR"));
   it("evaluates percentage expressions with postfix semantics", () => {
     expect(evaluateExpression("2%")).toBe(0.02);

@@ -203,3 +203,6 @@
 .math-cursor{display:inline-block;width:1px;height:1em;background:#43584b;vertical-align:middle;animation:blink 1s steps(2) infinite}
 .expression .math-display{font-size:18px;line-height:1.25}
 .result-line .math-display{font-size:27px;line-height:1.1}
+
+.math-nth-root{display:inline-flex;align-items:stretch;vertical-align:middle}
+.math-root-index{font-size:.62em;align-self:flex-start;line-height:1;margin-right:.02em}
