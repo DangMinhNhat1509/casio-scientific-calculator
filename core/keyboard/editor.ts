@@ -49,7 +49,7 @@ export function moveCursor(
 
 export function insertFractionTemplate(expression: string, cursor: number) {
   const edited = insertAtCursor(expression, cursor, "()/()");
-  return { expression: edited.expression, cursor: edited.cursor - 5 };
+  return { expression: edited.expression, cursor: edited.cursor - 4 };
 }
 
 export function insertPowerTemplate(expression: string, cursor: number) {
