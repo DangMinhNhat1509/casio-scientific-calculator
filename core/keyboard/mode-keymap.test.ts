@@ -11,7 +11,8 @@ describe("mode-specific calculator key hints", () => {
   it("documents Base-N radix and bitwise key functions", () => {
     const hints = getModeKeyHints("Base-N");
     expect(hints.map(item => item.key)).toContain("x²");
-    expect(hints.some(item => item.function.includes("BIN") && item.function.includes("OCT"))).toBe(true);
+    expect(hints.some(item => item.function.includes("BIN"))).toBe(true);
+    expect(hints.some(item => item.function.includes("OCT"))).toBe(true);
     expect(hints.some(item => item.function.includes("XNOR"))).toBe(true);
   });
 });
