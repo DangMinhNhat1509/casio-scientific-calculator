@@ -9,7 +9,7 @@ type VectorOperand = VectorName | "VctAns";
 type StoredVectors = Record<VectorName, string[]>;
 const names: VectorName[] = ["VctA", "VctB", "VctC", "VctD"];
 const emptyVectors = (): StoredVectors => ({ VctA: ["0", "0"], VctB: ["0", "0"], VctC: ["0", "0"], VctD: ["0", "0"] });
-const keypadRows = [
+type PhysicalKey = { t: string; c: string; s?: string; a?: string };\nconst keypadRows: PhysicalKey[][] = [
   [{t:"SHIFT",c:"shift"},{t:"ALPHA",c:"alpha"},{t:"↑",c:"nav"},{t:"←",c:"nav"},{t:"→",c:"nav"},{t:"↓",c:"nav"},{t:"MENU",c:"function",s:"SETUP"},{t:"ON",c:"power"}],
   [{t:"OPTN",c:"function"},{t:"CALC",c:"function",s:"SOLVE"},{t:"∫",c:"function"},{t:"x",c:"function"}],
   [{t:"a b/c",c:"function",s:"d/c"},{t:"√",c:"function",s:"∛"},{t:"x²",c:"function",s:"x³"},{t:"x^□",c:"function",s:"x√"},{t:"log",c:"function",s:"10^"},{t:"ln",c:"function",s:"exp",a:"e"}],
@@ -153,7 +153,7 @@ export default function VectorWorkspace({ onBack }: { onBack: () => void }) {
             <button className="key key-shift" onClick={()=>pressKey("SHIFT")}><span className="key-primary">SHIFT</span></button>
             <button className="key key-alpha" onClick={()=>pressKey("ALPHA")}><span className="key-primary">ALPHA</span></button>
             <div className="direction-pad" aria-label="Phím điều hướng">{["↑","←","→","↓"].map(k=><button key={k} className={`key key-nav direction-${k==="↑"?"up":k==="↓"?"down":k==="←"?"left":"right"}`} onClick={()=>pressKey(k)}>{k}</button>)}<span className="direction-center"/></div>
-            <button className="key key-function" onClick={()=>onBack()}>MENU</button><button className="key key-power" onClick={onBack}>ON</button>
+            <button className="key key-function" onClick={()=>onBack()}><small className="key-shift-label">SETUP</small><span className="key-primary">MENU</span></button><button className="key key-power" onClick={onBack}>ON</button>
           </div>:<div className={`key-row key-row-${row.length}`} key={ri}>{row.map((key,ki)=><button key={ri+"-"+ki} className={`key key-${key.c}`} onClick={()=>pressKey(key.t)}><span className="key-primary">{key.t}</span></button>)}</div>)}
         </div>
         <div className="calculator-foot"><span>Natural-V.P.A.M.</span><span>2nd edition</span></div>
