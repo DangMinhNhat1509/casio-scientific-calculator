@@ -134,12 +134,23 @@ export default function MathExpressionDisplay({
   value,
   cursor = -1,
   className = "",
+  linear = false,
 }: {
   value: string;
   cursor?: number;
   className?: string;
+  linear?: boolean;
 }) {
   const safeCursor = cursor < 0 ? -1 : Math.max(0, Math.min(cursor, value.length));
+  if (linear) {
+    return (
+      <span className={"math-display " + className}>
+        {safeCursor < 0 ? value : value.slice(0, safeCursor)}
+        {safeCursor >= 0 && <span className="math-cursor">|</span>}
+        {safeCursor < 0 ? "" : value.slice(safeCursor)}
+      </span>
+    );
+  }
   return (
     <span className={"math-display " + className}>
       <span className="math-row">{renderRange(value, 0, value.length, safeCursor, "math")}</span>
