@@ -46,4 +46,31 @@ export function adjustIndependentMemory(
   answer: string,
   operation: "add" | "subtract",
 ): MemoryState {
-  c¶»§q«^
+  const current = parseMemoryValue(memory.m);
+  const operand = parseMemoryValue(answer);
+  const next = operation === "add"
+    ? current.add(operand)
+    : current.subtract(operand);
+  return storeMemoryValue(memory, "m", next.toFractionString());
+}
+
+/**
+ * Finds calculator variables used in an expression without mistaking function
+ * names, scientific notation exponents, or the lowercase e constant for E.
+ */
+export function extractExpressionVariables(expression: string): MemoryVariable[] {
+  const found = new Set<MemoryVariable>();
+  for (const match of expression.matchAll(/[A-Za-z]+/g)) {
+    const token = match[0];
+    if (token.length !== 1) continue;
+    const variable = token.toLowerCase();
+    if (!MEMORY_VARIABLES.includes(variable as MemoryVariable)) continue;
+    const index = match.index ?? 0;
+    const previous = expression[index - 1] ?? "";
+    const following = expression.slice(index + 1);
+    if (token === "E" && /\d/.test(previous) && /^[+-]?\d/.test(following)) continue;
+    if (token === "e") continue;
+    found.add(variable as MemoryVariable);
+  }
+  return MEMORY_VARIABLES.filter(variable => found.has(variable));
+}
