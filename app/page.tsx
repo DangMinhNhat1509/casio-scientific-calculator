@@ -35,11 +35,6 @@ import {
   pressModifier,
   resolveKeyFunction,
 } from "@/core/keyboard/controller";
-import {
-  deleteAtCursor,
-  deleteBeforeCursor,
-  insertAtCursor,
-  moveCursor,
 import { insertAtCursor, deleteBeforeCursor, deleteAtCursor, moveCursor, insertFractionTemplate, insertPowerTemplate, insertFunctionTemplate, moveCursorByStructure } from "@/core/keyboard/editor";
 
 const keyRows: Key[][] = [
