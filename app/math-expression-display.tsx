@@ -35,7 +35,7 @@ function renderRange(
   }
 
   for (let i = start; i < end;) {
-    if (cursor === i) pushCursor(prefix + "-cursor-" + i);
+    if (cursor === i && source[i] !== "^") pushCursor(prefix + "-cursor-" + i);
 
     if (source.startsWith("sqrt(", i) || source.startsWith("cbrt(", i)) {
       const isCube = source.startsWith("cbrt(", i);
@@ -81,6 +81,7 @@ function renderRange(
         while (exponentEnd < end && /[0-9A-Za-z.+-]/.test(source[exponentEnd])) exponentEnd += 1;
       }
       const base = nodes.pop() ?? <span key={prefix + "-empty-base"} className="math-identifier">□</span>;
+      if (cursor === i) pushCursor(prefix + "-cursor-power-" + i);
       const exponentStart = exponentOpen === -1 ? i + 1 : exponentOpen + 1;
       const exponentStop = exponentOpen === -1 ? exponentEnd : (exponentClose === -1 ? end : exponentClose);
       nodes.push(
