@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { type BaseOperation, type NumericBase, calculateBaseOperation, formatBaseValue, parseBaseValue } from "@/core/modes/base-n";
+import ModeKeyHints from "@/app/mode-key-hints";
 
 const bases: { value: NumericBase; label: string; name: string }[] = [
   { value: 2, label: "BIN", name: "Nhị phân" },
@@ -98,6 +99,7 @@ export default function BaseNWorkspace({ onBack }: { onBack: () => void }) {
           <div><span className="eyebrow">CHẾ ĐỘ 03</span><h1>Tính toán cơ số N</h1><p>Nhập số nguyên, thực hiện phép toán và chuyển đổi hệ đếm.</p></div>
           <div className="matrix-ans-badge">32-BIT</div>
         </div>
+        <ModeKeyHints mode="Base-N"/>
         <div className="matrix-editor-card">
           <div className="basen-base-select">
             <span>Hệ số đang dùng</span>
