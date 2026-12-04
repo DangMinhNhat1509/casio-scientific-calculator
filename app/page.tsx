@@ -21,6 +21,7 @@ import RemainderDivisionPanel from "@/app/remainder-division-panel";
 import SolvePanel from "@/app/solve-panel";
 import SetupPanel from "@/app/setup-panel";
 import MathExpressionDisplay from "@/app/math-expression-display";
+import { DEFAULT_DISPLAY_MODE, formatResultForDisplay, isDisplayMode, type DisplayMode } from "@/core/display-mode";
 import { AngleUnit, formatResult } from "@/core/evaluate";
 import { type CoordinateOperation } from "@/core/modes/coordinates";
 import { calculateExpression } from "@/core/evaluator/calculate";
@@ -118,6 +119,7 @@ export default function Home() {
   const [hyperbolicArmed, setHyperbolicArmed] = useState<"normal" | "inverse" | null>(null);
   const [engineeringOriginal, setEngineeringOriginal] = useState<string | null>(null);
   const [numberFormat, setNumberFormat] = useState<NumberFormatMode>(DEFAULT_NUMBER_FORMAT.mode);
+  const [displayMode, setDisplayMode] = useState<DisplayMode>(DEFAULT_DISPLAY_MODE);
   const [numberDigits, setNumberDigits] = useState(DEFAULT_NUMBER_FORMAT.digits);
   const [numberFormatReady, setNumberFormatReady] = useState(false);
   const [setupPanelOpen, setSetupPanelOpen] = useState(false);
@@ -193,7 +195,7 @@ export default function Home() {
       return;
     }
     if (k === "S⇔D") { setResult(toggleFractionDecimal(engineeringOriginal ?? result)); setEngineeringOriginal(null); return; }
-    if (k === "ENG") { if (engineeringOriginal === null) { const formatted = formatEngineeringNotation(result); if (formatted !== result) { setEngineeringOriginal(result); setResult(formatted); } } return; }
+    if (k === "ENG") { if (engineeringOriginal === null) { const formatted = formatEngineeringNotation(result); if (formatted !== result) { setEngineeringOriginal(result); setResult(formatResultForDisplay(formatted, displayMode)); } } return; }
     if (k === "ENG−") { if (engineeringOriginal !== null) { setResult(engineeringOriginal); setEngineeringOriginal(null); } return; }
     if (k === "FACT") {
       if (factorizationValue !== null) {
@@ -269,7 +271,7 @@ export default function Home() {
     const edited = insertAtCursor(justEvaluated && /^[0-9.]$/.test(k) ? "" : expression, insertionPoint, insert);
     setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setJustEvaluated(false); setFactorizationValue(null);
 
-  }, [angle, expression, result, modifiers, justEvaluated, memory, answerMemory, previousAnswer, storeArmed, cursorPosition, menuOpen, factorizationValue, hyperbolicArmed, engineeringOriginal, numberFormat, numberDigits, recallArmed]);
+  }, [angle, expression, result, modifiers, justEvaluated, memory, answerMemory, previousAnswer, storeArmed, cursorPosition, menuOpen, factorizationValue, hyperbolicArmed, engineeringOriginal, numberFormat, numberDigits, recallArmed, displayMode]);
 
 
   useEffect(() => {
@@ -309,15 +311,20 @@ export default function Home() {
           if (parsed.mode && ["NORM1", "NORM2", "FIX", "SCI"].includes(parsed.mode)) setNumberFormat(parsed.mode);
           if (typeof parsed.digits === "number" && Number.isInteger(parsed.digits)) setNumberDigits(Math.max(0, Math.min(9, parsed.digits)));
         }
-      } catch { /* Use the default number format. */ }
+        const savedDisplayMode = window.localStorage.getItem("fx580vnx-display-mode-v1");
+        if (savedDisplayMode && isDisplayMode(savedDisplayMode)) setDisplayMode(savedDisplayMode);
+      } catch { /* Use the default number format and display mode. */ }
       finally { setNumberFormatReady(true); }
     });
     return () => { active = false; };
   }, []);
 
   useEffect(() => {
-    if (numberFormatReady) window.localStorage.setItem("fx580vnx-number-format-v1", JSON.stringify({ mode: numberFormat, digits: numberDigits }));
-  }, [numberFormat, numberDigits, numberFormatReady]);
+    if (numberFormatReady) {
+      window.localStorage.setItem("fx580vnx-number-format-v1", JSON.stringify({ mode: numberFormat, digits: numberDigits }));
+      window.localStorage.setItem("fx580vnx-display-mode-v1", displayMode);
+    }
+  }, [numberFormat, numberDigits, displayMode, numberFormatReady]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -375,9 +382,9 @@ export default function Home() {
       <div className="calculator" aria-label="Máy tính khoa học fx-580VN X">
         <div className="model-line"><span>CASIO</span><b>fx-580VN X</b><small>CLASSWIZ</small></div>
         <div className="display-frame">
-          <div className="display-status"><span>{angle === "DEG" ? "D" : angle === "RAD" ? "R" : "G"}</span><span>{storeArmed ? "STO" : ""}</span><span>{shift ? "SHIFT" : modifiers.alpha ? (modifiers.alphaLock ? "A-LOCK" : "ALPHA") : ""}</span><span>MathI/MathO</span></div>
-          <div className="expression"><MathExpressionDisplay value={expression} cursor={cursorPosition}/></div>
-          <div className="result-line">{error ? <span className="error">{error}</span> : <MathExpressionDisplay value={result}/>}</div>
+          <div className="display-status"><span>{angle === "DEG" ? "D" : angle === "RAD" ? "R" : "G"}</span><span>{storeArmed ? "STO" : ""}</span><span>{shift ? "SHIFT" : modifiers.alpha ? (modifiers.alphaLock ? "A-LOCK" : "ALPHA") : ""}</span><span>{displayMode === "MATH" ? "MathI/MathO" : displayMode === "MATH_DECIMAL" ? "MathI/DecimalO" : displayMode === "LINE" ? "LineI/LineO" : "LineI/DecimalO"}</span></div>
+          <div className="expression"><MathExpressionDisplay value={expression} cursor={cursorPosition} linear={displayMode.startsWith("LINE")}/></div>
+          <div className="result-line">{error ? <span className="error">{error}</span> : <MathExpressionDisplay value={formatResultForDisplay(result, displayMode)} linear={displayMode.startsWith("LINE")}/>}</div>
         </div>
         <div className="keypad">
           {keyRows.map((row, ri) => <div className={`key-row key-row-${row.length}`} key={ri}>{row.map((key, ki) => <button key={ri + "-" + ki} className={`key key-${key.kind} ${(key.label === "SHIFT" && shift) || (key.label === "ALPHA" && modifiers.alpha) || (key.label === "hyp" && hyperbolicArmed !== null) ? "active" : ""}`} onClick={() => press(key)}>{key.shift && <small className="key-shift-label">{key.shift}</small>}{key.alpha && <small className="key-alpha-label">{key.alpha}</small>}<span className="key-primary">{key.label}</span></button>)}</div>)}
@@ -394,10 +401,10 @@ export default function Home() {
     {coordinatePanelOpen && <CoordinateConversionPanel initialOperation={coordinatePanelOperation} angleUnit={angle} onClose={() => setCoordinatePanelOpen(false)} onStore={(x, y) => setMemory(current => storeMemoryValue(storeMemoryValue(current, "x", formatResult(x)), "y", formatResult(y)))} />}
     {sexagesimalPanelOpen && <SexagesimalConversionPanel onClose={() => setSexagesimalPanelOpen(false)} />}
     {constantsPanelOpen && <ConstantsConversionsPanel initialTab={constantsPanelTab} onClose={() => setConstantsPanelOpen(false)} onInsert={value => { const source = justEvaluated ? "" : expression; const point = justEvaluated ? 0 : cursorPosition; const edited = insertAtCursor(source, point, value); setExpression(edited.expression); setCursorPosition(edited.cursor); setJustEvaluated(false); setFactorizationValue(null); setError(""); setConstantsPanelOpen(false); }} />}
-    {calcPanelOpen && <CalcVariablePanel expression={expression} angleUnit={angle} memory={memory} answerMemory={answerMemory} previousAnswer={previousAnswer} onClose={() => setCalcPanelOpen(false)} onCalculate={(value, updatedMemory) => { setPreviousAnswer(answerMemory); setAnswerMemory(value); setResult(formatNumberDisplay(value, { mode: numberFormat, digits: numberDigits })); setMemory(updatedMemory); setHistory(current => [expression + " = " + value, ...current].slice(0, 30)); setJustEvaluated(true); setFactorizationValue(null); setError(""); setCalcPanelOpen(false); }} />}
+    {calcPanelOpen && <CalcVariablePanel expression={expression} angleUnit={angle} memory={memory} answerMemory={answerMemory} previousAnswer={previousAnswer} onClose={() => setCalcPanelOpen(false)} onCalculate={(value, updatedMemory) => { setPreviousAnswer(answerMemory); setAnswerMemory(value); setResult(formatResultForDisplay(formatNumberDisplay(value, { mode: numberFormat, digits: numberDigits }), displayMode)); setMemory(updatedMemory); setHistory(current => [expression + " = " + value, ...current].slice(0, 30)); setJustEvaluated(true); setFactorizationValue(null); setError(""); setCalcPanelOpen(false); }} />}
     {remainderPanelOpen && <RemainderDivisionPanel initialDividend={remainderInitialDividend} onClose={() => setRemainderPanelOpen(false)} onComplete={(display, answer, remainder, dividend, divisor) => { setPreviousAnswer(answerMemory); setAnswerMemory(answer); setResult(display); if (remainder !== undefined) setMemory(current => storeMemoryValue(storeMemoryValue(current, "e", answer), "f", remainder)); setHistory(current => [`${dividend} ÷R ${divisor} = ${display}`, ...current].slice(0, 30)); setJustEvaluated(true); setFactorizationValue(null); setError(""); setRemainderPanelOpen(false); }} />}
     {solvePanelOpen && <SolvePanel expression={expression} angleUnit={angle} initialGuess={memory.x} onClose={() => setSolvePanelOpen(false)} onSolved={(root, display) => { setPreviousAnswer(answerMemory); setAnswerMemory(display); setResult(formatNumberDisplay(display, { mode: numberFormat, digits: numberDigits })); setMemory(current => storeMemoryValue(current, "x", display)); setHistory(current => [`${expression} SOLVE = ${display}`, ...current].slice(0, 30)); setJustEvaluated(true); setFactorizationValue(null); setError(""); setSolvePanelOpen(false); }} />}
-    {setupPanelOpen && <SetupPanel initialMode={numberFormat} initialDigits={numberDigits} onClose={() => setSetupPanelOpen(false)} onApply={(format, digits) => { setNumberFormat(format); setNumberDigits(digits); setSetupPanelOpen(false); }} />}
+    {setupPanelOpen && <SetupPanel initialMode={numberFormat} initialDigits={numberDigits} initialDisplayMode={displayMode} onClose={() => setSetupPanelOpen(false)} onApply={(format, digits, inputOutput) => { setNumberFormat(format); setNumberDigits(digits); setDisplayMode(inputOutput); setSetupPanelOpen(false); }} />}
     <footer className="page-footer"><span>fx-580VN X · Bản mô phỏng trên trình duyệt</span><span>Không phải sản phẩm chính thức của CASIO</span></footer>
   </main>;
 }
