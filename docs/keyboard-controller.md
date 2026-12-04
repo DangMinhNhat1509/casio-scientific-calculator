@@ -55,3 +55,5 @@ Do not describe this milestone as full keyboard or hardware parity.
 - The SHIFT/ALPHA controller tests cover the added red secondary entries and Alpha Lock behavior.
 
 - The yellow SHIFT labels for (x^3), Abs, and (x!) are now visible and insert expressions supported by the exact evaluator.
+
+- SHIFT+STO now enters RCL mode; pressing a red memory-variable key inserts that variable's stored exact value at the current cursor.
