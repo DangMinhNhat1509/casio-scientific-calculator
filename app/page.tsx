@@ -40,7 +40,7 @@ import {
   deleteBeforeCursor,
   insertAtCursor,
   moveCursor,
-} from "@/core/keyboard/editor";
+import { insertAtCursor, deleteBeforeCursor, deleteAtCursor, moveCursor, insertFractionTemplate, insertPowerTemplate, insertFunctionTemplate, moveCursorByStructure } from "@/core/keyboard/editor";
 
 const keyRows: Key[][] = [
   [
@@ -258,22 +258,16 @@ export default function Home() {
     if (k === "×") insert = "*";
     if (k === "÷") insert = "/";
     if (k === "−") insert = "-";
-    if (k === "√") insert = "sqrt(";
     if (k === "x²") insert = "^2";
     if (k === "x³") insert = "^3";
     if (k === "Abs") insert = "abs(";
     if (k === "x!") insert = "!";
     if (k === "x⁻¹") insert = "^-1";
-    if (k === "x^□") insert = "^";
     if (k === "×10ˣ") insert = "*10^";
     if (k === "π") insert = "π";
     if (k === "10^") insert = "10^";
-    if (k === "exp" || k === "asin" || k === "acos" || k === "atan" || k === "cbrt") insert = k + "(";
     if (k === "Ans") insert = "ans";
     if (k === "%") insert = "%";
-    if (k === "RanInt#") insert = "RanInt#(";
-    if (k === "Rnd") insert = "Rnd(";
-    if (k === "sin" || k === "cos" || k === "tan" || k === "log" || k === "ln") insert = k + "(";
     if (k === "(-)") insert = "-";
     const insertionPoint = justEvaluated && /^[0-9.]$/.test(k) ? 0 : cursorPosition;
     const edited = insertAtCursor(justEvaluated && /^[0-9.]$/.test(k) ? "" : expression, insertionPoint, insert);
