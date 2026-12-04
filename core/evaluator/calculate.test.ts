@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { calculateExpression } from "./calculate";
 import { Rational } from "../numeric/rational";
+import { toExactMemory } from "../memory";
 
 describe("integrated calculator result formatting", () => {
   it("keeps common fractions exact", () => {
@@ -21,6 +22,11 @@ describe("integrated calculator result formatting", () => {
   it("keeps negative integer powers exact", () => {
     expect(calculateExpression("2^-3")).toBe("1/8");
   });
+  it("evaluates absolute value, powers, and factorial key expressions exactly", () => {
+    expect(calculateExpression("abs(-7/3)")).toBe("7/3");
+    expect(calculateExpression("5!")).toBe("120");
+    expect(calculateExpression("3^3")).toBe("27");
+  });
   it("routes roots, permutations, and combinations through exact arithmetic", () => {
     expect(calculateExpression("sqrt(81/16)")).toBe("9/4");
     expect(calculateExpression("nPr(10,3)")).toBe("720");
@@ -38,6 +44,10 @@ describe("integrated calculator result formatting", () => {
   it("evaluates stored variables exactly", () => {
     const variables = { a: new Rational(7n, 3n), x: new Rational(4n) };
     expect(calculateExpression("2a+x", "DEG", variables)).toBe("26/3");
+  });
+
+  it("evaluates the red PreAns entry from the previous answer memory", () => {
+    expect(calculateExpression("PreAns", "DEG", toExactMemory({}, "9", "5"))).toBe("5");
   });
   it("distinguishes the stored E variable from Euler's constant", () => {
     expect(calculateExpression("E+1", "DEG", { e: new Rational(4n) })).toBe("5");

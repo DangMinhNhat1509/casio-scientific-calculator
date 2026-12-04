@@ -28,7 +28,7 @@ import { toggleFractionDecimal } from "@/core/fraction-display";
 import { formatEngineeringNotation } from "@/core/engineering-display";
 import { DEFAULT_NUMBER_FORMAT, formatNumberDisplay, type NumberFormatMode } from "@/core/number-format";
 import { type CalculusOperation } from "@/core/modes/calculus";
-import { EMPTY_MEMORY, MEMORY_VARIABLES, MemoryState, storeMemoryValue, toExactMemory } from "@/core/memory";
+import { EMPTY_MEMORY, MEMORY_VARIABLES, MemoryState, adjustIndependentMemory, storeMemoryValue, toExactMemory } from "@/core/memory";
 import {
   INITIAL_KEYBOARD_MODIFIERS,
   hyperbolicFunctionFor,
@@ -55,18 +55,18 @@ const keyRows: Key[][] = [
   ],
   [
     { label: "a b/c", kind: "function" }, { label: "√", kind: "function", shift: "cbrt" },
-    { label: "x²", kind: "function" }, { label: "x^□", kind: "function" },
-    { label: "log", kind: "function", shift: "10^" }, { label: "ln", kind: "function", shift: "exp" }
+    { label: "x²", kind: "function", shift: "x³" }, { label: "x^□", kind: "function" },
+    { label: "log", kind: "function", shift: "10^" }, { label: "ln", kind: "function", shift: "exp", alpha: "e" }
   ],
   [
-    { label: "(-)", kind: "function" }, { label: "°′″", kind: "function" },
-    { label: "x⁻¹", kind: "function" }, { label: "sin", kind: "function", shift: "asin" },
+    { label: "(-)", kind: "function", shift: "Abs" }, { label: "°′″", kind: "function" },
+    { label: "x⁻¹", kind: "function", shift: "x!" }, { label: "sin", kind: "function", shift: "asin" },
     { label: "cos", kind: "function", shift: "acos" }, { label: "tan", kind: "function", shift: "atan" }
   ],
   [
-    { label: "STO", kind: "function" }, { label: "ENG", kind: "function", shift: "ENG−" },
+    { label: "STO", kind: "function", shift: "RCL" }, { label: "ENG", kind: "function", shift: "ENG−" },
     { label: "(", kind: "function", shift: "Pol" }, { label: ")", kind: "function", shift: "Rec" },
-    { label: "S⇔D", kind: "function" }, { label: "M+", kind: "function" }
+    { label: "S⇔D", kind: "function" }, { label: "M+", kind: "function", shift: "M−" }
   ],
   [
     { label: "7", kind: "number", alpha: "A", shift: "CONST" }, { label: "8", kind: "number", alpha: "B", shift: "CONV" },
@@ -85,7 +85,7 @@ const keyRows: Key[][] = [
   ],
   [
     { label: "0", kind: "number", alpha: "M", shift: "Rnd" }, { label: ".", kind: "number", shift: "Ran#", alpha: "RanInt#" },
-    { label: "×10ˣ", kind: "function", shift: "π" }, { label: "Ans", kind: "function" },
+    { label: "×10ˣ", kind: "function", shift: "π" }, { label: "Ans", kind: "function", alpha: "PreAns" },
     { label: "=", kind: "equals", shift: "FACT" }
   ]
 ];
@@ -104,6 +104,7 @@ export default function Home() {
   const [answerMemory, setAnswerMemory] = useState("0");
   const [previousAnswer, setPreviousAnswer] = useState("0");
   const [storeArmed, setStoreArmed] = useState(false);
+  const [recallArmed, setRecallArmed] = useState(false);
   const [memoryReady, setMemoryReady] = useState(false);
   const [justEvaluated, setJustEvaluated] = useState(false);
   const [factorizationValue, setFactorizationValue] = useState<string | null>(null);
@@ -150,6 +151,16 @@ export default function Home() {
       if (k === "1" || k === "MENU" || k === "AC" || k === "=") { setMenuOpen(false); return; }
       if (/^[0-9]$/.test(k)) return;
     }
+    if (recallArmed) {
+      const variable = key.alpha?.toLowerCase();
+      if (variable && MEMORY_VARIABLES.includes(variable as typeof MEMORY_VARIABLES[number])) {
+        const value = memory[variable as typeof MEMORY_VARIABLES[number]];
+        const edited = insertAtCursor(expression, cursorPosition, value);
+        setExpression(edited.expression); setCursorPosition(edited.cursor);
+        setRecallArmed(false); setError(""); setJustEvaluated(false); return;
+      }
+      if (key.label !== "ALPHA") setRecallArmed(false);
+    }
     if (storeArmed && MEMORY_VARIABLES.includes(k.toLowerCase() as typeof MEMORY_VARIABLES[number])) {
       setMemory(current => storeMemoryValue(current, k.toLowerCase() as typeof MEMORY_VARIABLES[number], answerMemory));
       setStoreArmed(false);
@@ -157,10 +168,11 @@ export default function Home() {
       return;
     }
     if (k === "STO") { setStoreArmed(true); return; }
-    if (k === "M+") {
+    if (k === "RCL") { setRecallArmed(true); return; }
+    if (k === "M+" || k === "M−") {
       try {
-        const next = toExactMemory(memory).m.add(toExactMemory({}, answerMemory).ans).toFractionString();
-        setMemory(current => storeMemoryValue(current, "m", next));
+        setMemory(current => adjustIndependentMemory(current, answerMemory, k === "M+" ? "add" : "subtract"));
+        setError("");
       } catch { setError("Math ERROR"); }
       return;
     }
@@ -172,7 +184,7 @@ export default function Home() {
       setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setJustEvaluated(false); setFactorizationValue(null); setEngineeringOriginal(null); setHyperbolicArmed(null); return;
     }
     if (hyperbolicArmed) setHyperbolicArmed(null);
-    if (k === "AC") { setExpression(""); setCursorPosition(0); setResult("0"); setError(""); setJustEvaluated(false); setFactorizationValue(null); setHyperbolicArmed(null); setEngineeringOriginal(null); return; }
+    if (k === "AC") { setExpression(""); setCursorPosition(0); setResult("0"); setError(""); setJustEvaluated(false); setFactorizationValue(null); setHyperbolicArmed(null); setEngineeringOriginal(null); setRecallArmed(false); return; }
     if (k === "DEL") {
       const edited = deleteBeforeCursor(expression, cursorPosition);
       setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setFactorizationValue(null); return;
@@ -214,7 +226,7 @@ export default function Home() {
       } catch (e) { setError(e instanceof Error ? e.message : "Math ERROR"); }
       return;
     }
-    if (k === "ON") { setExpression(""); setCursorPosition(0); setResult("0"); setError(""); setJustEvaluated(false); setFactorizationValue(null); setHyperbolicArmed(null); setEngineeringOriginal(null); return; }
+    if (k === "ON") { setExpression(""); setCursorPosition(0); setResult("0"); setError(""); setJustEvaluated(false); setFactorizationValue(null); setHyperbolicArmed(null); setEngineeringOriginal(null); setRecallArmed(false); return; }
     if (k === "DRG") { setAngle(v => v === "DEG" ? "RAD" : v === "RAD" ? "GRA" : "DEG"); return; }
     if (k === "SETUP") { setSetupPanelOpen(true); return; }
     if (k === "MENU") { setMenuOpen(true); return; }
@@ -238,6 +250,9 @@ export default function Home() {
     if (k === "−") insert = "-";
     if (k === "√") insert = "sqrt(";
     if (k === "x²") insert = "^2";
+    if (k === "x³") insert = "^3";
+    if (k === "Abs") insert = "abs(";
+    if (k === "x!") insert = "!";
     if (k === "x⁻¹") insert = "^-1";
     if (k === "x^□") insert = "^";
     if (k === "×10ˣ") insert = "*10^";
@@ -254,7 +269,7 @@ export default function Home() {
     const edited = insertAtCursor(justEvaluated && /^[0-9.]$/.test(k) ? "" : expression, insertionPoint, insert);
     setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setJustEvaluated(false); setFactorizationValue(null);
 
-  }, [angle, expression, result, modifiers, justEvaluated, memory, answerMemory, previousAnswer, storeArmed, cursorPosition, menuOpen, factorizationValue, hyperbolicArmed, engineeringOriginal, numberFormat, numberDigits]);
+  }, [angle, expression, result, modifiers, justEvaluated, memory, answerMemory, previousAnswer, storeArmed, cursorPosition, menuOpen, factorizationValue, hyperbolicArmed, engineeringOriginal, numberFormat, numberDigits, recallArmed]);
 
 
   useEffect(() => {

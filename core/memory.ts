@@ -40,6 +40,20 @@ export function storeMemoryValue(
   return { ...memory, [variable]: value };
 }
 
+/** Adds or subtracts the current answer from the independent M memory exactly. */
+export function adjustIndependentMemory(
+  memory: MemoryState,
+  answer: string,
+  operation: "add" | "subtract",
+): MemoryState {
+  const current = parseMemoryValue(memory.m);
+  const operand = parseMemoryValue(answer);
+  const next = operation === "add"
+    ? current.add(operand)
+    : current.subtract(operand);
+  return storeMemoryValue(memory, "m", next.toFractionString());
+}
+
 /**
  * Finds calculator variables used in an expression without mistaking function
  * names, scientific notation exponents, or the lowercase e constant for E.

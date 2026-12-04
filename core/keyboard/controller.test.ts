@@ -44,6 +44,29 @@ describe("calculator keyboard modifier controller", () => {
     expect(pressModifier("ALPHA", locked)).toEqual(INITIAL_KEYBOARD_MODIFIERS);
   });
 
+  it("resolves SHIFT+STO as RCL", () => {
+    const shifted = pressModifier("SHIFT", INITIAL_KEYBOARD_MODIFIERS);
+    expect(resolveKeyFunction({ primary: "STO", shift: "RCL" }, shifted).value).toBe("RCL");
+  });
+  it("resolves additional yellow SHIFT functions", () => {
+    const shifted = pressModifier("SHIFT", INITIAL_KEYBOARD_MODIFIERS);
+    expect(resolveKeyFunction({ primary: "x²", shift: "x³" }, shifted).value).toBe("x³");
+    expect(resolveKeyFunction({ primary: "(-)", shift: "Abs" }, shifted).value).toBe("Abs");
+    expect(resolveKeyFunction({ primary: "x⁻¹", shift: "x!" }, shifted).value).toBe("x!");
+  });
+
+  it("resolves red secondary entries while preserving Alpha Lock", () => {
+    const alpha = pressModifier("ALPHA", INITIAL_KEYBOARD_MODIFIERS);
+    const e = resolveKeyFunction({ primary: "ln", shift: "exp", alpha: "e" }, alpha);
+    expect(e.value).toBe("e");
+    expect(e.modifiers).toEqual(INITIAL_KEYBOARD_MODIFIERS);
+
+    const locked = pressModifier("ALPHA", pressModifier("SHIFT", INITIAL_KEYBOARD_MODIFIERS));
+    const previousAnswer = resolveKeyFunction({ primary: "Ans", alpha: "PreAns" }, locked);
+    expect(previousAnswer.value).toBe("PreAns");
+    expect(previousAnswer.modifiers.alphaLock).toBe(true);
+  });
+
   it("resolves hyperbolic and inverse-hyperbolic secondary functions", () => {
     expect(hyperbolicFunctionFor("sin")).toBe("sinh");
     expect(hyperbolicFunctionFor("cos")).toBe("cosh");
