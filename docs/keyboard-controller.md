@@ -53,3 +53,5 @@ Do not describe this milestone as full keyboard or hardware parity.
 - The `M+` key now exposes the yellow SHIFT secondary label `M−` and subtracts the current answer from independent memory M.
 - Independent-memory addition and subtraction use the exact `Rational` implementation; fractions are preserved instead of passing through floating-point arithmetic.
 - The SHIFT/ALPHA controller tests cover the added red secondary entries and Alpha Lock behavior.
+
+- The yellow SHIFT labels for (x^3), Abs, and (x!) are now visible and insert expressions supported by the exact evaluator.
