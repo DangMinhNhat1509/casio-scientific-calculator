@@ -206,3 +206,9 @@
 
 .math-nth-root{display:inline-flex;align-items:stretch;vertical-align:middle}
 .math-root-index{font-size:.62em;align-self:flex-start;line-height:1;margin-right:.02em}
+
+.mode-key-hints{display:flex;flex-direction:column;gap:8px;padding:12px 14px;margin:0 0 16px;border:1px solid var(--line,#dce2e8);border-radius:12px;background:rgba(255,255,255,.58)}
+.mode-key-hints-title{font-size:10px;font-weight:700;letter-spacing:.09em;color:#64748b}
+.mode-key-hints-list{display:flex;flex-wrap:wrap;gap:8px}
+.mode-key-hint{display:flex;align-items:center;gap:7px;min-height:28px;padding:3px 8px;border-radius:7px;background:#f3f5f8;color:#475569;font-size:11px}
+.mode-key-hint kbd{font:600 11px/1.2 inherit;color:#1e293b;background:#fff;border:1px solid #cbd5e1;border-bottom-width:2px;border-radius:4px;padding:3px 5px;white-space:nowrap}
