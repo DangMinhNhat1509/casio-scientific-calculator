@@ -35,12 +35,7 @@ import {
   pressModifier,
   resolveKeyFunction,
 } from "@/core/keyboard/controller";
-import {
-  deleteAtCursor,
-  deleteBeforeCursor,
-  insertAtCursor,
-  moveCursor,
-} from "@/core/keyboard/editor";
+import { insertAtCursor, deleteBeforeCursor, deleteAtCursor, insertFractionTemplate, insertPowerTemplate, insertFunctionTemplate, moveCursorByStructure } from "@/core/keyboard/editor";
 
 const keyRows: Key[][] = [
   [
@@ -179,8 +174,7 @@ export default function Home() {
     if (k === "hyp") { setHyperbolicArmed(shiftWasActive ? "inverse" : "normal"); return; }
     if (hyperbolicArmed && ["sin", "cos", "tan"].includes(k)) {
       const fn = hyperbolicFunctionFor(k as "sin" | "cos" | "tan", hyperbolicArmed === "inverse");
-      const insertionPoint = cursorPosition;
-      const edited = insertAtCursor(expression, insertionPoint, fn + "(");
+      const edited = insertFunctionTemplate(expression, cursorPosition, fn);
       setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setJustEvaluated(false); setFactorizationValue(null); setEngineeringOriginal(null); setHyperbolicArmed(null); return;
     }
     if (hyperbolicArmed) setHyperbolicArmed(null);
@@ -194,7 +188,7 @@ export default function Home() {
       setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setFactorizationValue(null); return;
     }
     if (k === "←" || k === "→") {
-      setCursorPosition(moveCursor(expression, cursorPosition, k === "←" ? "left" : "right"));
+      setCursorPosition(moveCursorByStructure(expression, cursorPosition, k === "←" ? "left" : "right"));
       return;
     }
     if (k === "S⇔D") { setResult(toggleFractionDecimal(engineeringOriginal ?? result)); setEngineeringOriginal(null); return; }
@@ -243,27 +237,32 @@ export default function Home() {
       setRemainderInitialDividend(initial); setRemainderPanelOpen(true); return;
     }
     if (k === "↑" || k === "↓" || k === "ENG" || k === "°′″") return;
+    if (k === "a b/c") {
+      const edited = insertFractionTemplate(expression, cursorPosition);
+      setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setJustEvaluated(false); setFactorizationValue(null); return;
+    }
+    if (k === "x^□") {
+      const edited = insertPowerTemplate(expression, cursorPosition);
+      setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setJustEvaluated(false); setFactorizationValue(null); return;
+    }
+    if (k === "√" || k === "sin" || k === "cos" || k === "tan" || k === "log" || k === "ln" || k === "exp" || k === "asin" || k === "acos" || k === "atan" || k === "cbrt" || k === "RanInt#" || k === "Rnd") {
+      const edited = insertFunctionTemplate(expression, cursorPosition, k === "√" ? "sqrt" : k);
+      setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setJustEvaluated(false); setFactorizationValue(null); return;
+    }
     let insert = /^[A-FXYZM]$/.test(k) ? k : k;
-    if (k === "a b/c") insert = "/";
     if (k === "×") insert = "*";
     if (k === "÷") insert = "/";
     if (k === "−") insert = "-";
-    if (k === "√") insert = "sqrt(";
     if (k === "x²") insert = "^2";
     if (k === "x³") insert = "^3";
     if (k === "Abs") insert = "abs(";
     if (k === "x!") insert = "!";
     if (k === "x⁻¹") insert = "^-1";
-    if (k === "x^□") insert = "^";
     if (k === "×10ˣ") insert = "*10^";
     if (k === "π") insert = "π";
     if (k === "10^") insert = "10^";
-    if (k === "exp" || k === "asin" || k === "acos" || k === "atan" || k === "cbrt") insert = k + "(";
     if (k === "Ans") insert = "ans";
     if (k === "%") insert = "%";
-    if (k === "RanInt#") insert = "RanInt#(";
-    if (k === "Rnd") insert = "Rnd(";
-    if (k === "sin" || k === "cos" || k === "tan" || k === "log" || k === "ln") insert = k + "(";
     if (k === "(-)") insert = "-";
     const insertionPoint = justEvaluated && /^[0-9.]$/.test(k) ? 0 : cursorPosition;
     const edited = insertAtCursor(justEvaluated && /^[0-9.]$/.test(k) ? "" : expression, insertionPoint, insert);

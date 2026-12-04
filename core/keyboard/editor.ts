@@ -46,3 +46,31 @@ export function moveCursor(
     ? Math.max(0, position - 1)
     : Math.min(expression.length, position + 1);
 }
+
+export function insertFractionTemplate(expression: string, cursor: number) {
+  const edited = insertAtCursor(expression, cursor, "()/()");
+  return { expression: edited.expression, cursor: edited.cursor - 4 };
+}
+
+export function insertPowerTemplate(expression: string, cursor: number) {
+  const edited = insertAtCursor(expression, cursor, "^()");
+  return { expression: edited.expression, cursor: edited.cursor - 1 };
+}
+
+export function insertFunctionTemplate(expression: string, cursor: number, name: string) {
+  const edited = insertAtCursor(expression, cursor, name + "()");
+  return { expression: edited.expression, cursor: edited.cursor - 1 };
+}
+
+export function moveCursorByStructure(expression: string, cursor: number, direction: "left" | "right" | "home" | "end"): number {
+  const position = Math.max(0, Math.min(cursor, expression.length));
+  if (direction === "home" || direction === "end") return moveCursor(expression, position, direction);
+  if (direction === "right") {
+    if (expression.slice(position, position + 3) === ")/(") return position + 3;
+    if (expression[position] === ")") return position + 1;
+    return moveCursor(expression, position, direction);
+  }
+  if (expression.slice(position - 4, position - 1) === ")/(") return position - 4;
+  if (expression[position - 1] === ")") return position - 1;
+  return moveCursor(expression, position, direction);
+}

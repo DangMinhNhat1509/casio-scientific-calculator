@@ -57,3 +57,11 @@ Do not describe this milestone as full keyboard or hardware parity.
 - The yellow SHIFT labels for (x^3), Abs, and (x!) are now visible and insert expressions supported by the exact evaluator.
 
 - SHIFT+STO now enters RCL mode; pressing a red memory-variable key inserts that variable's stored exact value at the current cursor.
+
+## Structured input templates
+
+- Fraction entry inserts `()/()` and starts the cursor in the numerator.
+- Power entry inserts `^()` and starts in the exponent.
+- Square root, trigonometric, logarithmic, exponential, and random-function keys insert paired parentheses with the cursor inside.
+- Hyperbolic function keys use the same paired-parenthesis template.
+- Directional cursor movement can jump across fraction numerator/denominator boundaries and closing delimiters.

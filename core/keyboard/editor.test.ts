@@ -4,6 +4,10 @@ import {
   deleteBeforeCursor,
   insertAtCursor,
   moveCursor,
+  insertFractionTemplate,
+  insertPowerTemplate,
+  insertFunctionTemplate,
+  moveCursorByStructure,
 } from "./editor";
 
 describe("calculator expression editor", () => {
@@ -36,5 +40,28 @@ describe("calculator expression editor", () => {
     expect(moveCursor("1234", 2, "home")).toBe(0);
     expect(moveCursor("1234", 2, "end")).toBe(4);
     expect(moveCursor("12", 0, "left")).toBe(0);
+  });
+});
+
+describe("structured expression templates", () => {
+  it("inserts a fraction with the cursor inside the numerator", () => {
+    expect(insertFractionTemplate("2+", 2)).toEqual({ expression: "2+()/()", cursor: 3 });
+  });
+  it("inserts a power with the cursor inside the exponent", () => {
+    expect(insertPowerTemplate("x", 1)).toEqual({ expression: "x^()", cursor: 3 });
+  });
+  it("inserts function parentheses with the cursor inside", () => {
+    expect(insertFunctionTemplate("1+", 2, "sin")).toEqual({ expression: "1+sin()", cursor: 6 });
+  });
+  it("moves between fraction numerator and denominator placeholders", () => {
+    const fraction = insertFractionTemplate("", 0);
+    const numerator = insertAtCursor(fraction.expression, fraction.cursor, "1");
+    expect(moveCursorByStructure(numerator.expression, numerator.cursor, "right")).toBe(5);
+    const denominator = insertAtCursor(numerator.expression, 5, "3");
+    expect(moveCursorByStructure(denominator.expression, denominator.cursor, "left")).toBe(2);
+  });
+  it("moves past a closing delimiter as a single structural step", () => {
+    expect(moveCursorByStructure("sqrt(9)", 6, "right")).toBe(7);
+    expect(moveCursorByStructure("sqrt(9)", 7, "left")).toBe(6);
   });
 });
