@@ -20,6 +20,7 @@ import CalcVariablePanel from "@/app/calc-variable-panel";
 import RemainderDivisionPanel from "@/app/remainder-division-panel";
 import SolvePanel from "@/app/solve-panel";
 import SetupPanel from "@/app/setup-panel";
+import MathExpressionDisplay from "@/app/math-expression-display";
 import { AngleUnit, formatResult } from "@/core/evaluate";
 import { type CoordinateOperation } from "@/core/modes/coordinates";
 import { calculateExpression } from "@/core/evaluator/calculate";
@@ -374,9 +375,9 @@ export default function Home() {
       <div className="calculator" aria-label="Máy tính khoa học fx-580VN X">
         <div className="model-line"><span>CASIO</span><b>fx-580VN X</b><small>CLASSWIZ</small></div>
         <div className="display-frame">
-          <div className="display-status"><span>{angle === "DEG" ? "D" : angle === "RAD" ? "R" : "G"}</span><span>{storeArmed ? "STO" : ""}</span><span>{shift ? "SHIFT" : modifiers.alpha ? (modifiers.alphaLock ? "A-LOCK" : "ALPHA") : ""}</span><span>Math</span></div>
-          <div className="expression">{expression.slice(0, cursorPosition) || (expression.length === 0 ? " " : "")}<i className="cursor"/>{expression.slice(cursorPosition)}</div>
-          <div className="result-line">{error ? <span className="error">{error}</span> : result}</div>
+          <div className="display-status"><span>{angle === "DEG" ? "D" : angle === "RAD" ? "R" : "G"}</span><span>{storeArmed ? "STO" : ""}</span><span>{shift ? "SHIFT" : modifiers.alpha ? (modifiers.alphaLock ? "A-LOCK" : "ALPHA") : ""}</span><span>MathI/MathO</span></div>
+          <div className="expression"><MathExpressionDisplay value={expression} cursor={cursorPosition}/></div>
+          <div className="result-line">{error ? <span className="error">{error}</span> : <MathExpressionDisplay value={result}/>}</div>
         </div>
         <div className="keypad">
           {keyRows.map((row, ri) => <div className={`key-row key-row-${row.length}`} key={ri}>{row.map((key, ki) => <button key={ri + "-" + ki} className={`key key-${key.kind} ${(key.label === "SHIFT" && shift) || (key.label === "ALPHA" && modifiers.alpha) || (key.label === "hyp" && hyperbolicArmed !== null) ? "active" : ""}`} onClick={() => press(key)}>{key.shift && <small className="key-shift-label">{key.shift}</small>}{key.alpha && <small className="key-alpha-label">{key.alpha}</small>}<span className="key-primary">{key.label}</span></button>)}</div>)}
