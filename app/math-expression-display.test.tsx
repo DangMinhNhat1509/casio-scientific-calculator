@@ -21,6 +21,12 @@ describe("MathI/MathO expression display", () => {
     expect(renderToStaticMarkup(<MathExpressionDisplay value="cbrt(8)" />)).toContain("<mroot>");
   });
 
+  it("keeps the cursor inside a multi-digit number", () => {
+    const html = renderToStaticMarkup(<MathExpressionDisplay value="1234" cursor={2} />);
+    expect(html.indexOf("math-cursor")).toBeGreaterThan(html.indexOf("<mn>12</mn>"));
+    expect(html.indexOf("math-cursor")).toBeLessThan(html.indexOf("<mn>34</mn>"));
+  });
+
   it("places the input cursor at the requested character position", () => {
     const html = renderToStaticMarkup(<MathExpressionDisplay value="12+3" cursor={2} />);
     expect(html.indexOf("math-cursor")).toBeLessThan(html.indexOf("<mo>+</mo>"));
