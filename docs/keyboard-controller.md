@@ -68,3 +68,12 @@ Do not describe this milestone as full keyboard or hardware parity.
 
 - SHIFT+`x^□` inserts `root()` for indexed roots; the evaluator validates integer indices and negative-radicand domains.
 - SHIFT+`a b/c` toggles improper and mixed fractions using exact integer arithmetic.
+
+
+## Fraction and paired-field cursor navigation
+
+- Right-arrow at the numerator boundary crosses the fraction separator directly into the denominator field.
+- Left-arrow from within a denominator field returns to the numerator boundary, including when the denominator contains multiple digits or nested expressions.
+- The navigation logic checks the nearest fraction boundary and closing delimiter, so nested fractions do not accidentally jump across an outer field.
+- Right/left navigation leaves exponent and function argument groups through their paired closing parenthesis.
+- This is structural cursor navigation over the existing expression string; evaluator syntax and saved expression data remain unchanged.
