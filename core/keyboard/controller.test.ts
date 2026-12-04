@@ -44,6 +44,10 @@ describe("calculator keyboard modifier controller", () => {
     expect(pressModifier("ALPHA", locked)).toEqual(INITIAL_KEYBOARD_MODIFIERS);
   });
 
+  it("resolves SHIFT+STO as RCL", () => {
+    const shifted = pressModifier("SHIFT", INITIAL_KEYBOARD_MODIFIERS);
+    expect(resolveKeyFunction({ primary: "STO", shift: "RCL" }, shifted).value).toBe("RCL");
+  });
   it("resolves additional yellow SHIFT functions", () => {
     const shifted = pressModifier("SHIFT", INITIAL_KEYBOARD_MODIFIERS);
     expect(resolveKeyFunction({ primary: "x²", shift: "x³" }, shifted).value).toBe("x³");
