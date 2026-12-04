@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { toggleFractionDecimal } from "./fraction-display";
+import { toggleFractionDecimal, toggleMixedImproper } from "./fraction-display";
 
 describe("fx-580VN X S⇔D display toggle", () => {
+  it("toggles improper fractions and mixed numbers without losing exactness", () => {
+    expect(toggleMixedImproper("7/3")).toBe("2 1/3");
+    expect(toggleMixedImproper("-7/3")).toBe("-2 1/3");
+    expect(toggleMixedImproper("2 1/3")).toBe("7/3");
+    expect(toggleMixedImproper("1/2")).toBe("1/2");
+  });
+
   it("converts fractions to decimal", () => {
     expect(toggleFractionDecimal("1/2")).toBe("0.5");
     expect(toggleFractionDecimal("1/3")).toBe("0.333333333333");
