@@ -350,3 +350,65 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .side-panel { padding-top:8px; }
 @media(max-width:820px) { .workspace { grid-template-columns:minmax(0,390px); justify-content:center; gap:22px; } .calculator { max-width:370px; } .side-panel { width:100%; } }
 @media(max-width:460px) { .page { padding:10px 8px 22px; } .calculator { padding:15px 12px 13px; border-radius:22px; } .keypad { gap:7px; } .key-row { gap:5px; } .key { height:36px; font-size:9px; } .key-row-top { min-height:47px; } .direction-pad { height:47px; } .display-frame { height:104px; } .expression { min-height:43px; font-size:14px; } .result-line { font-size:18px; } }
+
+
+/* Vector mode: keep the complete editor and operation set inside the fx-580VN X LCD. */
+.vector-device-page{max-width:1160px}
+.vector-device-topbar{max-width:1050px}
+.vector-device-layout{display:grid;grid-template-columns:minmax(330px,370px) minmax(220px,1fr);align-items:start;justify-content:center;gap:clamp(24px,5vw,64px);max-width:1050px;margin:0 auto}
+.vector-calculator{max-width:370px;width:100%;justify-self:center}
+.vector-lcd-bezel{padding:6px;border:7px solid #101416;border-radius:5px;background:#121719;box-shadow:0 0 0 1px #697477,0 2px 0 #4e585a}
+.vector-lcd{height:270px;overflow:auto;scrollbar-width:thin;scrollbar-color:#7d8b76 transparent;padding:6px 7px 5px;background:linear-gradient(145deg,#cbd3bc,#b7c2a6);color:#1d291e;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:8px;line-height:1.15;box-shadow:inset 0 1px 7px #24332655}
+.vector-lcd-status{display:flex;justify-content:space-between;min-height:12px;font-size:7px;font-weight:800;letter-spacing:.4px;border-bottom:1px solid #73816e66;padding-bottom:3px}
+.vector-lcd-heading{display:flex;justify-content:space-between;align-items:center;gap:4px;padding:4px 0 3px;font-size:8px}
+.vector-lcd-heading span{font-size:7px}
+.vector-lcd-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin:2px 0 4px}
+.vector-lcd button,.vector-lcd select,.vector-lcd input{font:inherit;color:#1c291e}
+.vector-lcd-tabs button,.vector-lcd-config button{min-height:16px;padding:2px 3px;border:1px solid #6c7b68;background:#c5ceb5;border-radius:2px;font-size:7px;font-weight:700}
+.vector-lcd-tabs button.on,.vector-lcd-config button.on{background:#344533;color:#e1e9d8;border-color:#344533}
+.vector-lcd-config{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:3px 0;border-top:1px solid #78856f66;border-bottom:1px solid #78856f66}
+.vector-lcd-config>span{display:flex;align-items:center;gap:2px;font-size:7px;font-weight:800}
+.vector-lcd-config button{min-height:15px;padding:1px 3px}
+.vector-lcd-editor{display:flex;align-items:center;gap:4px;padding:5px 0 4px}
+.vector-lcd-editor label{display:flex;align-items:center;gap:2px;padding:2px 3px;border:1px solid #8b967f;background:#d1d9c5;border-radius:2px}
+.vector-lcd-editor label.focus{outline:1px solid #354b35;background:#e1e8d5}
+.vector-lcd-editor label span{font-size:7px;font-weight:800}
+.vector-lcd-editor input{width:37px;min-width:0;padding:0;border:0;outline:0;background:transparent;font-size:9px;font-weight:700}
+.vector-lcd-glyph{margin-left:auto;width:48px;height:34px;display:flex;align-items:center;justify-content:center}
+.vector-lcd-glyph svg{width:48px;height:34px}
+.vector-lcd-operations-title{display:flex;justify-content:space-between;padding:3px 0 2px;border-top:1px solid #78856f66;font-size:7px;font-weight:900;letter-spacing:.3px}
+.vector-lcd-operations-title span{font-weight:600}
+.vector-lcd-operand{display:flex;align-items:center;gap:4px;padding:2px 0 4px;font-size:7px;font-weight:800}
+.vector-lcd-operand select,.vector-lcd-operand input{height:16px;padding:1px 3px;border:1px solid #7e8a74;border-radius:2px;background:#d9e0ce;font-size:7px}
+.vector-lcd-operand input{width:31px}
+.vector-lcd-operations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+.vector-lcd-operations button{min-width:0;min-height:27px;display:flex;align-items:center;gap:5px;padding:3px 4px;border:1px solid #85917a;border-radius:2px;background:#d3dbc7;text-align:left}
+.vector-lcd-operations button.selected{background:#e1e8d5;border-color:#344b35;box-shadow:inset 0 0 0 1px #52664c}
+.vector-lcd-operations button>b{flex:0 0 20px;font-size:12px;text-align:center}
+.vector-lcd-operations button>span{min-width:0;font-size:7px;font-weight:800;white-space:nowrap}
+.vector-lcd-operations button small{display:block;margin-top:1px;font-size:6px;font-weight:500;opacity:.8}
+.vector-lcd-result{display:grid;grid-template-columns:1fr auto;gap:2px 5px;align-items:center;margin-top:4px;padding:4px 5px;border:1px solid #74816c;background:#bdc9ae}
+.vector-lcd-result>span{font-size:7px;font-weight:900}
+.vector-lcd-result>strong{grid-column:1;min-width:0;overflow-wrap:anywhere;font-size:8px;font-weight:700}
+.vector-lcd-result>button{grid-column:2;grid-row:1/3;align-self:center;padding:3px 6px;border:1px solid #68785f;background:#dbe3d1;font-size:7px;font-weight:900}
+.vector-lcd-result>button:disabled{opacity:.4}
+.vector-lcd-footer{display:flex;justify-content:space-between;padding-top:4px;font-size:6px;font-weight:700;letter-spacing:.2px;opacity:.75}
+.vector-classwiz{height:17px;margin:1px 0 2px;text-align:center;color:#d65b87;font-size:10px;font-weight:900;letter-spacing:3px;text-shadow:0 1px #090a0b}
+.vector-keypad{gap:8px}
+.vector-keypad .key-row{gap:8px}
+.vector-keypad .key-row-top{grid-template-columns:.82fr .82fr 2.35fr .82fr .82fr;gap:7px;min-height:52px;margin-bottom:3px}
+.vector-keypad .key-row-4{grid-template-columns:repeat(4,minmax(0,1fr));width:84%;margin:0 auto}
+.vector-keypad .key-row-6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.vector-keypad .key-row-5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.vector-keypad .key{height:40px}
+.vector-keypad .key-shift,.vector-keypad .key-alpha{height:22px;width:22px}
+.vector-keypad .direction-pad{height:52px}
+.vector-device-help{padding:10px 0;color:#4d5c53;font-size:12px;line-height:1.65}
+.vector-device-help>b{font-size:10px;letter-spacing:1px}
+.vector-device-help p{margin:8px 0;color:#6d7a71}
+.vector-device-help>div{display:flex;flex-direction:column;gap:4px;padding:10px 12px;margin-top:14px;border:1px solid #d5ded7;background:#f8faf8}
+.vector-device-help>div strong{font-size:10px}
+.vector-device-help>div span{font-family:ui-monospace,monospace;font-size:11px;overflow-wrap:anywhere}
+.vector-device-help>button{margin-top:12px;padding:8px 12px;border:1px solid #cbd5ce;border-radius:4px;background:#fff;color:#46584b;font-size:11px;cursor:pointer}
+@media(max-width:820px){.vector-device-layout{grid-template-columns:minmax(0,390px);justify-content:center;gap:12px}.vector-calculator{max-width:370px}.vector-device-help{max-width:370px;width:100%;padding:0 2px 20px;margin:auto}}
+@media(max-width:460px){.vector-device-page{padding:10px 8px 22px}.vector-device-topbar{margin-bottom:12px}.vector-calculator{padding:15px 12px 13px;border-radius:22px}.vector-lcd{height:260px;padding:5px}.vector-keypad{gap:7px}.vector-keypad .key-row{gap:5px}.vector-keypad .key{height:36px;font-size:9px}.vector-keypad .key-row-top{min-height:47px}.vector-keypad .direction-pad{height:47px}}
