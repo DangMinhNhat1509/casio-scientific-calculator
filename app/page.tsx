@@ -392,7 +392,11 @@ export default function Home() {
           <div className="result-line">{error ? <span className="error">{error}</span> : <MathExpressionDisplay value={formatResultForDisplay(result, displayMode)} linear={displayMode.startsWith("LINE")}/>}</div>
         </div>
         <div className="keypad">
-          {keyRows.map((row, ri) => <div className={`key-row key-row-${row.length}`} key={ri}>{row.map((key, ki) => <button key={ri + "-" + ki} className={`key key-${key.kind} ${(key.label === "SHIFT" && shift) || (key.label === "ALPHA" && modifiers.alpha) || (key.label === "hyp" && hyperbolicArmed !== null) ? "active" : ""}`} onClick={() => press(key)}>{key.shift && <small className="key-shift-label">{key.shift}</small>}{key.alpha && <small className="key-alpha-label">{key.alpha}</small>}<span className="key-primary">{key.label}</span></button>)}</div>)}
+          {keyRows.map((row, ri) => ri === 0 ? <div className="key-row key-row-top" key={ri}>
+            {[row[0], row[1]].map((key, ki) => <button key={ki} className={`key key-${key.kind} ${(key.label === "SHIFT" && shift) || (key.label === "ALPHA" && modifiers.alpha) ? "active" : ""}`} onClick={() => press(key)}><span className="key-primary">{key.label}</span></button>)}
+            <div className="direction-pad" aria-label="Phím điều hướng">{row.slice(2, 6).map((key, ki) => <button key={ki} aria-label={key.label} className={`key key-nav direction-${key.label === "↑" ? "up" : key.label === "↓" ? "down" : key.label === "←" ? "left" : "right"}`} onClick={() => press(key)}><span className="key-primary">{key.label}</span></button>)}<span className="direction-center" /></div>
+            {[row[6], row[7]].map((key, ki) => <button key={ki + 6} className={`key key-${key.kind}`} onClick={() => press(key)}><span className="key-primary">{key.label}</span></button>)}
+          </div> : <div className={`key-row key-row-${row.length}`} key={ri}>{row.map((key, ki) => <button key={ri + "-" + ki} className={`key key-${key.kind} ${(key.label === "SHIFT" && shift) || (key.label === "ALPHA" && modifiers.alpha) || (key.label === "hyp" && hyperbolicArmed !== null) ? "active" : ""}`} onClick={() => press(key)}>{key.shift && <small className="key-shift-label">{key.shift}</small>}{key.alpha && <small className="key-alpha-label">{key.alpha}</small>}<span className="key-primary">{key.label}</span></button>)}</div>)}
         </div>
         <div className="calculator-foot"><span>Natural-V.P.A.M.</span><span>2nd edition</span></div>
       </div>
