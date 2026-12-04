@@ -4,6 +4,10 @@ import {
   deleteBeforeCursor,
   insertAtCursor,
   moveCursor,
+  insertFractionTemplate,
+  insertPowerTemplate,
+  insertFunctionTemplate,
+  moveCursorByStructure,
 } from "./editor";
 
 describe("calculator expression editor", () => {
@@ -51,8 +55,10 @@ describe("structured expression templates", () => {
   });
   it("moves between fraction numerator and denominator placeholders", () => {
     const fraction = insertFractionTemplate("", 0);
-    expect(moveCursorByStructure(fraction.expression, 2, "right")).toBe(5);
-    expect(moveCursorByStructure(fraction.expression, 6, "left")).toBe(2);
+    const numerator = insertAtCursor(fraction.expression, fraction.cursor, "1");
+    expect(moveCursorByStructure(numerator.expression, numerator.cursor, "right")).toBe(5);
+    const denominator = insertAtCursor(numerator.expression, 5, "3");
+    expect(moveCursorByStructure(denominator.expression, denominator.cursor, "left")).toBe(2);
   });
   it("moves past a closing delimiter as a single structural step", () => {
     expect(moveCursorByStructure("sqrt(9)", 6, "right")).toBe(7);
