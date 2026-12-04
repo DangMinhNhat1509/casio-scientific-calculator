@@ -488,3 +488,15 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .display-frame .mode-menu-grid button strong{font-size:6px;}
 .display-frame .mode-menu-grid button small{font-size:5px;}
 @media(max-width:760px){.display-frame{height:154px;}}
+
+
+/* Correct five-part top row and place the four navigation keys on a real D-pad. */
+.key-row-top{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,.82fr) minmax(0,2.35fr) minmax(0,.82fr) minmax(0,.82fr);gap:7px;align-items:center;min-height:49px;}
+.direction-pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:1px;align-items:center;justify-items:center;height:47px;min-width:0;padding:3px;border:1px solid #8f9a9d;border-radius:50%;background:linear-gradient(145deg,#d9dedc,#bfc8c5);box-shadow:inset 0 1px 3px #26353b22,0 1px 0 #fff;}
+.direction-pad .key{width:100%;height:100%;min-width:0;min-height:0;padding:0;border-radius:3px;font-size:10px;line-height:1;box-shadow:none;}
+.direction-pad .direction-up{grid-column:2;grid-row:1;}
+.direction-pad .direction-left{grid-column:1;grid-row:2;}
+.direction-pad .direction-right{grid-column:3;grid-row:2;}
+.direction-pad .direction-down{grid-column:2;grid-row:3;}
+.direction-pad .direction-center{grid-column:2;grid-row:2;width:6px;height:6px;border-radius:50%;background:#66736f;box-shadow:inset 0 1px 2px #26352b55;pointer-events:none;}
+@media(max-width:760px){.key-row-top{gap:5px;min-height:46px}.direction-pad{height:44px;padding:2px}.direction-pad .key{font-size:9px}}
