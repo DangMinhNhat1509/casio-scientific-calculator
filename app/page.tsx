@@ -150,6 +150,7 @@ export default function Home() {
       if (k === "0") { setMode("Inequality"); setMenuOpen(false); return; }
       if (k === "1" || k === "MENU" || k === "AC" || k === "=") { setMenuOpen(false); return; }
       if (/^[0-9]$/.test(k)) return;
+      if (["↑", "↓", "←", "→"].includes(k)) return;
     }
     if (recallArmed) {
       const variable = key.alpha?.toLowerCase();
@@ -293,7 +294,7 @@ export default function Home() {
     if (k === "(-)") insert = "-";
     const insertionPoint = justEvaluated && /^[0-9.]$/.test(k) ? 0 : cursorPosition;
     const edited = insertAtCursor(justEvaluated && /^[0-9.]$/.test(k) ? "" : expression, insertionPoint, insert);
-    setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setJustEvaluated(false); setFactorizationValue(null);
+    setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setJustEvaluated(false); setFactorizationValue(null); setHistoryCursor(-1); setHistoryDraft("");
 
   }, [angle, expression, result, modifiers, justEvaluated, memory, answerMemory, previousAnswer, storeArmed, cursorPosition, menuOpen, factorizationValue, hyperbolicArmed, engineeringOriginal, numberFormat, numberDigits, recallArmed, displayMode, history, historyCursor, historyDraft]);
 
