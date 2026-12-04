@@ -37,7 +37,7 @@ import {
   pressModifier,
   resolveKeyFunction,
 } from "@/core/keyboard/controller";
-import { insertAtCursor, deleteBeforeCursor, deleteAtCursor, insertFractionTemplate, insertPowerTemplate, insertFunctionTemplate, moveCursorByStructure } from "@/core/keyboard/editor";
+import { insertAtCursor, deleteBeforeCursor, deleteAtCursor, insertFractionTemplate, insertPowerTemplate, insertFunctionTemplate, insertNthRootTemplate, moveCursorByStructure } from "@/core/keyboard/editor";
 
 const keyRows: Key[][] = [
   [
@@ -250,7 +250,7 @@ export default function Home() {
       setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setJustEvaluated(false); setFactorizationValue(null); return;
     }
     if (k === "x√") {
-      const edited = insertFunctionTemplate(expression, cursorPosition, "root");
+      const edited = insertNthRootTemplate(expression, cursorPosition);
       setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setJustEvaluated(false); setFactorizationValue(null); return;
     }
     if (k === "√" || k === "sin" || k === "cos" || k === "tan" || k === "log" || k === "ln" || k === "exp" || k === "asin" || k === "acos" || k === "atan" || k === "cbrt" || k === "RanInt#" || k === "Rnd") {

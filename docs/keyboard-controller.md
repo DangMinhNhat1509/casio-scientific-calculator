@@ -66,5 +66,14 @@ Do not describe this milestone as full keyboard or hardware parity.
 - Hyperbolic function keys use the same paired-parenthesis template.
 - Directional cursor movement can jump across fraction numerator/denominator boundaries and closing delimiters.
 
-- SHIFT+`x^□` inserts `root()` for indexed roots; the evaluator validates integer indices and negative-radicand domains.
+- SHIFT+`x^□` inserts `root(index, radicand)` with the cursor in the index field; left/right navigation crosses the index/radicand separator, and the evaluator validates integer indices and negative-radicand domains.
 - SHIFT+`a b/c` toggles improper and mixed fractions using exact integer arithmetic.
+
+
+## Structured MathI/MathO indexed-root entry
+
+- The SHIFT + x√ key inserts the complete root(,) template rather than an empty root() call.
+- The cursor starts in the root-index field; after entering the index, the right arrow crosses the argument separator into the radicand field.
+- Left-arrow navigation returns to the index field at the separator.
+- The existing MathI renderer displays the indexed root as a raised index beside the radical sign.
+- The expression remains in the existing evaluator syntax, so no API, persistence format, or calculation engine contract changes are required.
