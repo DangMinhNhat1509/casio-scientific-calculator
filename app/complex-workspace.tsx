@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { type AngleUnit } from "@/core/evaluate";
+import ModeKeyHints from "@/app/mode-key-hints";
 import {
   type ComplexNumber, complex, complexAdd, complexArgument, complexConjugate,
   complexDivide, complexExp, complexLog, complexMagnitude, complexMultiply,
@@ -132,6 +133,7 @@ export default function ComplexWorkspace({ onBack }: { onBack: () => void }) {
           <div><span className="eyebrow">CHẾ ĐỘ 02</span><h1>Tính toán số phức</h1><p>Nhập tọa độ chữ nhật hoặc cực, rồi chọn phép toán.</p></div>
           <div className="matrix-ans-badge">a + bi</div>
         </div>
+        <ModeKeyHints mode="Complex"/>
         <div className="matrix-editor-card complex-input-card">
           <div className="matrix-toolbar">
             <div className="matrix-tabs" role="tablist" aria-label="Dạng nhập số phức">
