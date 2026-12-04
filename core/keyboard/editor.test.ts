@@ -7,6 +7,7 @@ import {
   insertFractionTemplate,
   insertPowerTemplate,
   insertFunctionTemplate,
+  insertNthRootTemplate,
   moveCursorByStructure,
 } from "./editor";
 
@@ -63,5 +64,25 @@ describe("structured expression templates", () => {
   it("moves past a closing delimiter as a single structural step", () => {
     expect(moveCursorByStructure("sqrt(9)", 6, "right")).toBe(7);
     expect(moveCursorByStructure("sqrt(9)", 7, "left")).toBe(6);
+  });
+});
+
+describe("indexed root and structural editing", () => {
+  it("inserts indexed root with cursor in the index field", () => {
+    expect(insertNthRootTemplate("2+", 2)).toEqual({ expression: "2+root(,)", cursor: 5 });
+  });
+  it("moves between multi-character fraction fields", () => {
+    expect(moveCursorByStructure("(12)/(345)", 3, "right")).toBe(6);
+    expect(moveCursorByStructure("(12)/(345)", 8, "left")).toBe(3);
+  });
+  it("removes empty fraction and root templates atomically", () => {
+    expect(deleteBeforeCursor("()/()", 1)).toEqual({ expression: "", cursor: 0 });
+    expect(deleteBeforeCursor("()/()", 4)).toEqual({ expression: "", cursor: 0 });
+    expect(deleteAtCursor("root(,)", 0)).toEqual({ expression: "", cursor: 0 });
+    expect(deleteBeforeCursor("root(,)", 5)).toEqual({ expression: "", cursor: 0 });
+  });
+  it("removes empty paired parentheses together", () => {
+    expect(deleteBeforeCursor("sin()", 4)).toEqual({ expression: "sin", cursor: 3 });
+    expect(deleteAtCursor("sin()", 3)).toEqual({ expression: "sin", cursor: 3 });
   });
 });

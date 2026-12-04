@@ -37,7 +37,7 @@ import {
   pressModifier,
   resolveKeyFunction,
 } from "@/core/keyboard/controller";
-import { insertAtCursor, deleteBeforeCursor, deleteAtCursor, insertFractionTemplate, insertPowerTemplate, insertFunctionTemplate, moveCursorByStructure } from "@/core/keyboard/editor";
+import { insertAtCursor, deleteBeforeCursor, deleteAtCursor, insertFractionTemplate, insertPowerTemplate, insertFunctionTemplate, insertNthRootTemplate, moveCursorByStructure } from "@/core/keyboard/editor";
 
 const keyRows: Key[][] = [
   [
@@ -97,6 +97,8 @@ export default function Home() {
   const [modifiers, setModifiers] = useState(INITIAL_KEYBOARD_MODIFIERS);
   const shift = modifiers.shift;
   const [history, setHistory] = useState<string[]>([]);
+  const [historyCursor, setHistoryCursor] = useState(-1);
+  const [historyDraft, setHistoryDraft] = useState("");
   const [memory, setMemory] = useState<MemoryState>(EMPTY_MEMORY);
   const [answerMemory, setAnswerMemory] = useState("0");
   const [previousAnswer, setPreviousAnswer] = useState("0");
@@ -148,6 +150,7 @@ export default function Home() {
       if (k === "0") { setMode("Inequality"); setMenuOpen(false); return; }
       if (k === "1" || k === "MENU" || k === "AC" || k === "=") { setMenuOpen(false); return; }
       if (/^[0-9]$/.test(k)) return;
+      if (["↑", "↓", "←", "→"].includes(k)) return;
     }
     if (recallArmed) {
       const variable = key.alpha?.toLowerCase();
@@ -181,7 +184,7 @@ export default function Home() {
       setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setJustEvaluated(false); setFactorizationValue(null); setEngineeringOriginal(null); setHyperbolicArmed(null); return;
     }
     if (hyperbolicArmed) setHyperbolicArmed(null);
-    if (k === "AC") { setExpression(""); setCursorPosition(0); setResult("0"); setError(""); setJustEvaluated(false); setFactorizationValue(null); setHyperbolicArmed(null); setEngineeringOriginal(null); setRecallArmed(false); return; }
+    if (k === "AC") { setExpression(""); setCursorPosition(0); setResult("0"); setError(""); setJustEvaluated(false); setFactorizationValue(null); setHyperbolicArmed(null); setEngineeringOriginal(null); setRecallArmed(false); setStoreArmed(false); setModifiers(INITIAL_KEYBOARD_MODIFIERS); return; }
     if (k === "DEL") {
       const edited = deleteBeforeCursor(expression, cursorPosition);
       setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setFactorizationValue(null); return;
@@ -189,6 +192,23 @@ export default function Home() {
     if (k === "DELETE") {
       const edited = deleteAtCursor(expression, cursorPosition);
       setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setFactorizationValue(null); return;
+    }
+    if (k === "↑") {
+      if (history.length) {
+        const next = historyCursor < 0 ? 0 : Math.min(historyCursor + 1, history.length - 1);
+        if (historyCursor < 0) setHistoryDraft(expression);
+        const recalled = history[next].split(" = ")[0];
+        setHistoryCursor(next); setExpression(recalled); setCursorPosition(recalled.length); setError("");
+      }
+      return;
+    }
+    if (k === "↓") {
+      if (historyCursor >= 0) {
+        if (historyCursor === 0) { setExpression(historyDraft); setCursorPosition(historyDraft.length); setHistoryCursor(-1); }
+        else { const next = historyCursor - 1; const recalled = history[next].split(" = ")[0]; setHistoryCursor(next); setExpression(recalled); setCursorPosition(recalled.length); }
+        setError("");
+      }
+      return;
     }
     if (k === "←" || k === "→") {
       setCursorPosition(moveCursorByStructure(expression, cursorPosition, k === "←" ? "left" : "right"));
@@ -224,7 +244,7 @@ export default function Home() {
       } catch (e) { setError(e instanceof Error ? e.message : "Math ERROR"); }
       return;
     }
-    if (k === "ON") { setExpression(""); setCursorPosition(0); setResult("0"); setError(""); setJustEvaluated(false); setFactorizationValue(null); setHyperbolicArmed(null); setEngineeringOriginal(null); setRecallArmed(false); return; }
+    if (k === "ON") { setExpression(""); setCursorPosition(0); setResult("0"); setError(""); setJustEvaluated(false); setFactorizationValue(null); setHyperbolicArmed(null); setEngineeringOriginal(null); setRecallArmed(false); setStoreArmed(false); setModifiers(INITIAL_KEYBOARD_MODIFIERS); return; }
     if (k === "DRG") { setAngle(v => v === "DEG" ? "RAD" : v === "RAD" ? "GRA" : "DEG"); return; }
     if (k === "SETUP") { setSetupPanelOpen(true); return; }
     if (k === "MENU") { setMenuOpen(true); return; }
@@ -240,7 +260,7 @@ export default function Home() {
       try { if (expression.trim()) initial = calculateExpression(expression, angle, toExactMemory(memory, answerMemory, previousAnswer)); } catch { /* Keep the current input for editing in the dialog. */ }
       setRemainderInitialDividend(initial); setRemainderPanelOpen(true); return;
     }
-    if (k === "↑" || k === "↓" || k === "ENG" || k === "°′″") return;
+    if (k === "ENG" || k === "°′″") return;
     if (k === "a b/c") {
       const edited = insertFractionTemplate(expression, cursorPosition);
       setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setJustEvaluated(false); setFactorizationValue(null); return;
@@ -250,7 +270,7 @@ export default function Home() {
       setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setJustEvaluated(false); setFactorizationValue(null); return;
     }
     if (k === "x√") {
-      const edited = insertFunctionTemplate(expression, cursorPosition, "root");
+      const edited = shiftWasActive ? insertNthRootTemplate(expression, cursorPosition) : insertFunctionTemplate(expression, cursorPosition, "root");
       setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setJustEvaluated(false); setFactorizationValue(null); return;
     }
     if (k === "√" || k === "sin" || k === "cos" || k === "tan" || k === "log" || k === "ln" || k === "exp" || k === "asin" || k === "acos" || k === "atan" || k === "cbrt" || k === "RanInt#" || k === "Rnd") {
@@ -274,9 +294,9 @@ export default function Home() {
     if (k === "(-)") insert = "-";
     const insertionPoint = justEvaluated && /^[0-9.]$/.test(k) ? 0 : cursorPosition;
     const edited = insertAtCursor(justEvaluated && /^[0-9.]$/.test(k) ? "" : expression, insertionPoint, insert);
-    setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setJustEvaluated(false); setFactorizationValue(null);
+    setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setJustEvaluated(false); setFactorizationValue(null); setHistoryCursor(-1); setHistoryDraft("");
 
-  }, [angle, expression, result, modifiers, justEvaluated, memory, answerMemory, previousAnswer, storeArmed, cursorPosition, menuOpen, factorizationValue, hyperbolicArmed, engineeringOriginal, numberFormat, numberDigits, recallArmed, displayMode]);
+  }, [angle, expression, result, modifiers, justEvaluated, memory, answerMemory, previousAnswer, storeArmed, cursorPosition, menuOpen, factorizationValue, hyperbolicArmed, engineeringOriginal, numberFormat, numberDigits, recallArmed, displayMode, history, historyCursor, historyDraft]);
 
 
   useEffect(() => {
@@ -359,6 +379,8 @@ export default function Home() {
       if (event.key === "Enter" || event.key === "=") { event.preventDefault(); press({ label: "=", kind: "equals" }); }
       else if (event.key === "Backspace") { event.preventDefault(); press({ label: "DEL", kind: "utility" }); }
       else if (event.key === "Delete") { event.preventDefault(); press({ label: "DELETE", kind: "utility" }); }
+      else if (event.key === "ArrowUp") { event.preventDefault(); press({ label: "↑", kind: "nav" }); }
+      else if (event.key === "ArrowDown") { event.preventDefault(); press({ label: "↓", kind: "nav" }); }
       else if (event.key === "ArrowLeft") { event.preventDefault(); press({ label: "←", kind: "nav" }); }
       else if (event.key === "ArrowRight") { event.preventDefault(); press({ label: "→", kind: "nav" }); }
       else if (event.key === "Escape") { event.preventDefault(); press({ label: "AC", kind: "utility" }); }
@@ -381,8 +403,8 @@ export default function Home() {
   if (mode === "Ratio") return <RatioWorkspace onBack={() => setMode("Calculate")} />;
 
   return <main className="page">
-    <header className="topbar"><div className="brand-mark">CASIO</div><div><strong>fx-580VN X</strong><span>Scientific Calculator</span></div><div className="top-spacer"/><button className="angle-toggle" onClick={() => setAngle(v => v === "DEG" ? "RAD" : v === "RAD" ? "GRA" : "DEG")}>{angle}</button></header>
-    {menuOpen && <div className="mode-menu-backdrop" role="presentation" onClick={() => setMenuOpen(false)}><section className="mode-menu" role="dialog" aria-modal="true" aria-labelledby="mode-menu-title" onClick={event => event.stopPropagation()}><div className="mode-menu-heading"><div><span className="eyebrow">CHỌN CHẾ ĐỘ</span><h2 id="mode-menu-title">MENU</h2></div><button onClick={() => setMenuOpen(false)} aria-label="Đóng menu">×</button></div><div className="mode-menu-grid"><button onClick={() => setMenuOpen(false)}><span>01</span><strong>Tính toán</strong><small>Calculate</small></button><button className="available" onClick={() => { setMode("Complex"); setMenuOpen(false); }}><span>02</span><strong>Số phức</strong><small>Complex</small></button><button className="available" onClick={() => { setMode("Base-N"); setMenuOpen(false); }}><span>03</span><strong>Cơ số N</strong><small>Base-N</small></button><button className="available" onClick={() => { setMode("Matrix"); setMenuOpen(false); }}><span>04</span><strong>Ma trận</strong><small>Matrix</small></button><button className="available" onClick={() => { setMode("Vector"); setMenuOpen(false); }}><span>05</span><strong>Vector</strong><small>Vector</small></button><button className="available" onClick={() => { setMode("Statistics"); setMenuOpen(false); }}><span>06</span><strong>Thống kê</strong><small>Statistics</small></button><button className="available" onClick={() => { setMode("Distribution"); setMenuOpen(false); }}><span>07</span><strong>Phân phối</strong><small>Distribution</small></button><button className="available" onClick={() => { setMode("Table"); setMenuOpen(false); }}><span>08</span><strong>Bảng</strong><small>Table</small></button><button className="available" onClick={() => { setMode("Equation"); setMenuOpen(false); }}><span>09</span><strong>Phương trình</strong><small>Equation/Func</small></button><button className="available" onClick={() => { setMode("Inequality"); setMenuOpen(false); }}><span>10</span><strong>Bất phương trình</strong><small>Inequality</small></button><button className="available" onClick={() => { setMode("Verify"); setMenuOpen(false); }}><span>11</span><strong>Kiểm chứng</strong><small>Verify</small></button><button className="available" onClick={() => { setMode("Ratio"); setMenuOpen(false); }}><span>12</span><strong>Tỉ lệ</strong><small>Ratio</small></button></div></section></div>}
+    <header className="topbar"><div className="brand-mark">CASIO</div><div><strong>fx-580VN X</strong><span>Mô phỏng máy tính khoa học</span></div><div className="top-spacer"/><button className="angle-toggle" onClick={() => setAngle(v => v === "DEG" ? "RAD" : v === "RAD" ? "GRA" : "DEG")}>{angle}</button></header>
+
     <section className="workspace">
       <div className="calculator" aria-label="Máy tính khoa học fx-580VN X">
         <div className="model-line"><span>CASIO</span><b>fx-580VN X</b><small>CLASSWIZ</small></div>
@@ -390,26 +412,31 @@ export default function Home() {
           <div className="display-status"><span>{angle === "DEG" ? "D" : angle === "RAD" ? "R" : "G"}</span><span>{storeArmed ? "STO" : ""}</span><span>{shift ? "SHIFT" : modifiers.alpha ? (modifiers.alphaLock ? "A-LOCK" : "ALPHA") : ""}</span><span>{displayMode === "MATH" ? "MathI/MathO" : displayMode === "MATH_DECIMAL" ? "MathI/DecimalO" : displayMode === "LINE" ? "LineI/LineO" : "LineI/DecimalO"}</span></div>
           <div className="expression"><MathExpressionDisplay value={expression} cursor={cursorPosition} linear={displayMode.startsWith("LINE")}/></div>
           <div className="result-line">{error ? <span className="error">{error}</span> : <MathExpressionDisplay value={formatResultForDisplay(result, displayMode)} linear={displayMode.startsWith("LINE")}/>}</div>
+          {menuOpen && <div className="mode-menu-backdrop" role="presentation" onClick={() => setMenuOpen(false)}><section className="mode-menu" role="dialog" aria-modal="true" aria-labelledby="mode-menu-title" onClick={event => event.stopPropagation()}><div className="mode-menu-heading"><div><span className="eyebrow">CHỌN CHẾ ĐỘ</span><h2 id="mode-menu-title">MENU</h2></div><button onClick={() => setMenuOpen(false)} aria-label="Đóng menu">×</button></div><div className="mode-menu-grid"><button onClick={() => setMenuOpen(false)}><span>01</span><strong>Tính toán</strong><small>Calculate</small></button><button className="available" onClick={() => { setMode("Complex"); setMenuOpen(false); }}><span>02</span><strong>Số phức</strong><small>Complex</small></button><button className="available" onClick={() => { setMode("Base-N"); setMenuOpen(false); }}><span>03</span><strong>Cơ số N</strong><small>Base-N</small></button><button className="available" onClick={() => { setMode("Matrix"); setMenuOpen(false); }}><span>04</span><strong>Ma trận</strong><small>Matrix</small></button><button className="available" onClick={() => { setMode("Vector"); setMenuOpen(false); }}><span>05</span><strong>Vector</strong><small>Vector</small></button><button className="available" onClick={() => { setMode("Statistics"); setMenuOpen(false); }}><span>06</span><strong>Thống kê</strong><small>Statistics</small></button><button className="available" onClick={() => { setMode("Distribution"); setMenuOpen(false); }}><span>07</span><strong>Phân phối</strong><small>Distribution</small></button><button className="available" onClick={() => { setMode("Table"); setMenuOpen(false); }}><span>08</span><strong>Bảng</strong><small>Table</small></button><button className="available" onClick={() => { setMode("Equation"); setMenuOpen(false); }}><span>09</span><strong>Phương trình</strong><small>Equation/Func</small></button><button className="available" onClick={() => { setMode("Inequality"); setMenuOpen(false); }}><span>10</span><strong>Bất phương trình</strong><small>Inequality</small></button><button className="available" onClick={() => { setMode("Verify"); setMenuOpen(false); }}><span>11</span><strong>Kiểm chứng</strong><small>Verify</small></button><button className="available" onClick={() => { setMode("Ratio"); setMenuOpen(false); }}><span>12</span><strong>Tỉ lệ</strong><small>Ratio</small></button></div></section></div>}
+          {functionPanelOpen && <FunctionCalculations initialOperation={functionPanelOperation} angleUnit={angle} onClose={() => setFunctionPanelOpen(false)} />}
+          {coordinatePanelOpen && <CoordinateConversionPanel initialOperation={coordinatePanelOperation} angleUnit={angle} onClose={() => setCoordinatePanelOpen(false)} onStore={(x, y) => setMemory(current => storeMemoryValue(storeMemoryValue(current, "x", formatResult(x)), "y", formatResult(y)))} />}
+          {sexagesimalPanelOpen && <SexagesimalConversionPanel onClose={() => setSexagesimalPanelOpen(false)} />}
+          {constantsPanelOpen && <ConstantsConversionsPanel initialTab={constantsPanelTab} onClose={() => setConstantsPanelOpen(false)} onInsert={value => { const source = justEvaluated ? "" : expression; const point = justEvaluated ? 0 : cursorPosition; const edited = insertAtCursor(source, point, value); setExpression(edited.expression); setCursorPosition(edited.cursor); setJustEvaluated(false); setFactorizationValue(null); setError(""); setConstantsPanelOpen(false); }} />}
+          {calcPanelOpen && <CalcVariablePanel expression={expression} angleUnit={angle} memory={memory} answerMemory={answerMemory} previousAnswer={previousAnswer} onClose={() => setCalcPanelOpen(false)} onCalculate={(value, updatedMemory) => { setPreviousAnswer(answerMemory); setAnswerMemory(value); setResult(formatResultForDisplay(formatNumberDisplay(value, { mode: numberFormat, digits: numberDigits }), displayMode)); setMemory(updatedMemory); setHistory(current => [expression + " = " + value, ...current].slice(0, 30)); setJustEvaluated(true); setFactorizationValue(null); setError(""); setCalcPanelOpen(false); }} />}
+          {remainderPanelOpen && <RemainderDivisionPanel initialDividend={remainderInitialDividend} onClose={() => setRemainderPanelOpen(false)} onComplete={(display, answer, remainder, dividend, divisor) => { setPreviousAnswer(answerMemory); setAnswerMemory(answer); setResult(display); if (remainder !== undefined) setMemory(current => storeMemoryValue(storeMemoryValue(current, "e", answer), "f", remainder)); setHistory(current => [`${dividend} ÷R ${divisor} = ${display}`, ...current].slice(0, 30)); setJustEvaluated(true); setFactorizationValue(null); setError(""); setRemainderPanelOpen(false); }} />}
+          {solvePanelOpen && <SolvePanel expression={expression} angleUnit={angle} initialGuess={memory.x} onClose={() => setSolvePanelOpen(false)} onSolved={(root, display) => { setPreviousAnswer(answerMemory); setAnswerMemory(display); setResult(formatNumberDisplay(display, { mode: numberFormat, digits: numberDigits })); setMemory(current => storeMemoryValue(current, "x", display)); setHistory(current => [`${expression} SOLVE = ${display}`, ...current].slice(0, 30)); setJustEvaluated(true); setFactorizationValue(null); setError(""); setSolvePanelOpen(false); }} />}
+          {setupPanelOpen && <SetupPanel initialMode={numberFormat} initialDigits={numberDigits} initialDisplayMode={displayMode} onClose={() => setSetupPanelOpen(false)} onApply={(format, digits, inputOutput) => { setNumberFormat(format); setNumberDigits(digits); setDisplayMode(inputOutput); setSetupPanelOpen(false); }} />}
         </div>
         <div className="keypad">
-          {keyRows.map((row, ri) => <div className={`key-row key-row-${row.length}`} key={ri}>{row.map((key, ki) => <button key={ri + "-" + ki} className={`key key-${key.kind} ${(key.label === "SHIFT" && shift) || (key.label === "ALPHA" && modifiers.alpha) || (key.label === "hyp" && hyperbolicArmed !== null) ? "active" : ""}`} onClick={() => press(key)}>{key.shift && <small className="key-shift-label">{key.shift}</small>}{key.alpha && <small className="key-alpha-label">{key.alpha}</small>}<span className="key-primary">{key.label}</span></button>)}</div>)}
+          {keyRows.map((row, ri) => ri === 0 ? <div className="key-row key-row-top" key={ri}>
+            {[row[0], row[1]].map((key, ki) => <button key={"top-mod-" + ki} className={`key key-${key.kind} ${(key.label === "SHIFT" && shift) || (key.label === "ALPHA" && modifiers.alpha) ? "active" : ""}`} onClick={() => press(key)}><span className="key-primary">{key.label}</span></button>)}
+            <div className="direction-pad" aria-label="Phím điều hướng">{row.slice(2, 6).map((key, ki) => <button key={"direction-" + ki} aria-label={key.label} className={`key key-nav direction-${key.label === "↑" ? "up" : key.label === "↓" ? "down" : key.label === "←" ? "left" : "right"}`} onClick={() => press(key)}><span className="key-primary">{key.label}</span></button>)}<span className="direction-center" /></div>
+            {[row[6], row[7]].map((key, ki) => <button key={"top-right-" + ki} className={`key key-${key.kind}`} onClick={() => press(key)}>{key.shift && <small className="key-shift-label">{key.shift}</small>}<span className="key-primary">{key.label}</span></button>)}
+          </div> : <div className={`key-row key-row-${row.length}`} key={ri}>{row.map((key, ki) => <button key={ri + "-" + ki} className={`key key-${key.kind} ${(key.label === "SHIFT" && shift) || (key.label === "ALPHA" && modifiers.alpha) || (key.label === "hyp" && hyperbolicArmed !== null) ? "active" : ""}`} onClick={() => press(key)}>{key.shift && <small className="key-shift-label">{key.shift}</small>}{key.alpha && <small className="key-alpha-label">{key.alpha}</small>}<span className="key-primary">{key.label}</span></button>)}</div>)}
         </div>
         <div className="calculator-foot"><span>Natural-V.P.A.M.</span><span>2nd edition</span></div>
       </div>
       <aside className="side-panel">
         <div className="panel-heading"><div><span className="eyebrow">WORKSPACE</span><h1>Lịch sử tính toán</h1></div><button className="clear-history" onClick={() => setHistory([])}>Xóa</button></div>
         {history.length ? <ol className="history-list">{history.map((item, i) => <li key={i}><button onClick={() => { const recalled = item.split(" = ")[0]; setExpression(recalled); setCursorPosition(recalled.length); setError(""); }}><span>{item.split(" = ")[0]}</span><strong>{item.split(" = ")[1]}</strong></button></li>)}</ol> : <div className="empty-history"><div className="history-icon">↶</div><strong>Chưa có phép tính</strong><p>Các phép tính gần đây sẽ xuất hiện ở đây.</p></div>}
-        <div className="memory-panel"><strong>Bộ nhớ biến</strong><div className="memory-grid">{MEMORY_VARIABLES.map(variable => <div key={variable}><span>{variable.toUpperCase()}</span><b>{memory[variable]}</b></div>)}</div><small>Nhấn STO rồi ALPHA + phím có chữ đỏ để lưu kết quả hiện tại.</small></div><div className="panel-note"><span className="note-dot"/> Bản mô phỏng đang phát triển</div>
+        <div className="memory-panel"><strong>Bộ nhớ biến</strong><div className="memory-grid">{MEMORY_VARIABLES.map(variable => <div key={variable}><span>{variable.toUpperCase()}</span><b>{memory[variable]}</b></div>)}</div><small>Nhấn STO rồi ALPHA + phím có chữ đỏ để lưu kết quả hiện tại.</small></div><div className="panel-note"><span className="note-dot"/> Nhập bằng bàn phím máy tính hoặc nhấn trực tiếp các phím mô phỏng</div>
       </aside>
     </section>
-    {functionPanelOpen && <FunctionCalculations initialOperation={functionPanelOperation} angleUnit={angle} onClose={() => setFunctionPanelOpen(false)} />}
-    {coordinatePanelOpen && <CoordinateConversionPanel initialOperation={coordinatePanelOperation} angleUnit={angle} onClose={() => setCoordinatePanelOpen(false)} onStore={(x, y) => setMemory(current => storeMemoryValue(storeMemoryValue(current, "x", formatResult(x)), "y", formatResult(y)))} />}
-    {sexagesimalPanelOpen && <SexagesimalConversionPanel onClose={() => setSexagesimalPanelOpen(false)} />}
-    {constantsPanelOpen && <ConstantsConversionsPanel initialTab={constantsPanelTab} onClose={() => setConstantsPanelOpen(false)} onInsert={value => { const source = justEvaluated ? "" : expression; const point = justEvaluated ? 0 : cursorPosition; const edited = insertAtCursor(source, point, value); setExpression(edited.expression); setCursorPosition(edited.cursor); setJustEvaluated(false); setFactorizationValue(null); setError(""); setConstantsPanelOpen(false); }} />}
-    {calcPanelOpen && <CalcVariablePanel expression={expression} angleUnit={angle} memory={memory} answerMemory={answerMemory} previousAnswer={previousAnswer} onClose={() => setCalcPanelOpen(false)} onCalculate={(value, updatedMemory) => { setPreviousAnswer(answerMemory); setAnswerMemory(value); setResult(formatResultForDisplay(formatNumberDisplay(value, { mode: numberFormat, digits: numberDigits }), displayMode)); setMemory(updatedMemory); setHistory(current => [expression + " = " + value, ...current].slice(0, 30)); setJustEvaluated(true); setFactorizationValue(null); setError(""); setCalcPanelOpen(false); }} />}
-    {remainderPanelOpen && <RemainderDivisionPanel initialDividend={remainderInitialDividend} onClose={() => setRemainderPanelOpen(false)} onComplete={(display, answer, remainder, dividend, divisor) => { setPreviousAnswer(answerMemory); setAnswerMemory(answer); setResult(display); if (remainder !== undefined) setMemory(current => storeMemoryValue(storeMemoryValue(current, "e", answer), "f", remainder)); setHistory(current => [`${dividend} ÷R ${divisor} = ${display}`, ...current].slice(0, 30)); setJustEvaluated(true); setFactorizationValue(null); setError(""); setRemainderPanelOpen(false); }} />}
-    {solvePanelOpen && <SolvePanel expression={expression} angleUnit={angle} initialGuess={memory.x} onClose={() => setSolvePanelOpen(false)} onSolved={(root, display) => { setPreviousAnswer(answerMemory); setAnswerMemory(display); setResult(formatNumberDisplay(display, { mode: numberFormat, digits: numberDigits })); setMemory(current => storeMemoryValue(current, "x", display)); setHistory(current => [`${expression} SOLVE = ${display}`, ...current].slice(0, 30)); setJustEvaluated(true); setFactorizationValue(null); setError(""); setSolvePanelOpen(false); }} />}
-    {setupPanelOpen && <SetupPanel initialMode={numberFormat} initialDigits={numberDigits} initialDisplayMode={displayMode} onClose={() => setSetupPanelOpen(false)} onApply={(format, digits, inputOutput) => { setNumberFormat(format); setNumberDigits(digits); setDisplayMode(inputOutput); setSetupPanelOpen(false); }} />}
     <footer className="page-footer"><span>fx-580VN X · Bản mô phỏng trên trình duyệt</span><span>Không phải sản phẩm chính thức của CASIO</span></footer>
   </main>;
 }

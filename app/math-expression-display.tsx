@@ -8,9 +8,14 @@ function renderRange(
   end: number,
   cursor: number,
   prefix: string,
+  cursorState: { inserted: boolean },
 ): ReactNode[] {
   const nodes: ReactNode[] = [];
-  const pushCursor = (key: string) => nodes.push(<span key={key} className="math-cursor">|</span>);
+  const pushCursor = (key: string) => {
+    if (cursorState.inserted) return;
+    cursorState.inserted = true;
+    nodes.push(<span key={key} className="math-cursor" aria-hidden="true" />);
+  };
 
   const slash = topLevelSlash(source, start, end);
   if (slash !== -1) {
@@ -28,8 +33,8 @@ function renderRange(
     }
     return [
       <span key={prefix + "-fraction"} className="math-fraction">
-        <span className="math-row">{renderRange(source, numeratorStart, numeratorEnd, cursor, prefix + "-num")}</span>
-        <span className="math-row">{renderRange(source, denominatorStart, denominatorEnd, cursor, prefix + "-den")}</span>
+        <span className="math-row">{renderRange(source, numeratorStart, numeratorEnd, cursor, prefix + "-num", cursorState)}</span>
+        <span className="math-row">{renderRange(source, denominatorStart, denominatorEnd, cursor, prefix + "-den", cursorState)}</span>
       </span>,
     ];
   }
@@ -44,9 +49,9 @@ function renderRange(
       if (close !== -1 && comma !== -1 && comma < close) {
         nodes.push(
           <span key={prefix + "-nth-root-" + i} className="math-nth-root">
-            <span className="math-root-index">{renderRange(source, open + 1, comma, cursor, prefix + "-root-index")}</span>
+            <span className="math-root-index">{renderRange(source, open + 1, comma, cursor, prefix + "-root-index", cursorState)}</span>
             <span className="math-root-sign">√</span>
-            <span className="math-root-content">{renderRange(source, comma + 1, close, cursor, prefix + "-root-value")}</span>
+            <span className="math-root-content">{renderRange(source, comma + 1, close, cursor, prefix + "-root-value", cursorState)}</span>
           </span>,
         );
         i = close + 1;
@@ -60,7 +65,7 @@ function renderRange(
       const open = i + nameLength - 1;
       const close = matchingParenthesis(source, open, end);
       const innerEnd = close === -1 ? end : close;
-      const inner = renderRange(source, open + 1, innerEnd, cursor, prefix + "-root");
+      const inner = renderRange(source, open + 1, innerEnd, cursor, prefix + "-root", cursorState);
       nodes.push(isCube
         ? <span key={prefix + "-cbrt-" + i} className="math-cube-root"><span className="math-root-sign">∛</span><span className="math-root-content">{inner}</span></span>
         : <span key={prefix + "-sqrt-" + i} className="math-square-root"><span className="math-root-sign">√</span><span className="math-root-content">{inner}</span></span>);
@@ -76,8 +81,8 @@ function renderRange(
         if (denominatorClose !== -1) {
           nodes.push(
             <span key={prefix + "-template-fraction-" + i} className="math-fraction">
-              <span className="math-row">{renderRange(source, i + 1, close, cursor, prefix + "-template-num")}</span>
-              <span className="math-row">{renderRange(source, denominatorOpen + 1, denominatorClose, cursor, prefix + "-template-den")}</span>
+              <span className="math-row">{renderRange(source, i + 1, close, cursor, prefix + "-template-num", cursorState)}</span>
+              <span className="math-row">{renderRange(source, denominatorOpen + 1, denominatorClose, cursor, prefix + "-template-den", cursorState)}</span>
             </span>,
           );
           i = denominatorClose + 1;
@@ -104,7 +109,7 @@ function renderRange(
       nodes.push(
         <span key={prefix + "-power-" + i} className="math-power">
           <span className="math-base">{base}</span>
-          <sup>{renderRange(source, exponentStart, exponentStop, cursor, prefix + "-exponent")}</sup>
+          <sup>{renderRange(source, exponentStart, exponentStop, cursor, prefix + "-exponent", cursorState)}</sup>
         </span>,
       );
       i = exponentEnd;
@@ -163,14 +168,14 @@ export default function MathExpressionDisplay({
     return (
       <span className={"math-display " + className}>
         {safeCursor < 0 ? value : value.slice(0, safeCursor)}
-        {safeCursor >= 0 && <span className="math-cursor">|</span>}
+        {safeCursor >= 0 && <span className="math-cursor" aria-hidden="true" />}
         {safeCursor < 0 ? "" : value.slice(safeCursor)}
       </span>
     );
   }
   return (
     <span className={"math-display " + className}>
-      <span className="math-row">{renderRange(value, 0, value.length, safeCursor, "math")}</span>
+      <span className="math-row">{renderRange(value, 0, value.length, safeCursor, "math", { inserted: false })}</span>
     </span>
   );
 }
