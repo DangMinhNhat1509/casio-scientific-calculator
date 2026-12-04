@@ -7,6 +7,7 @@ import {
   insertFractionTemplate,
   insertPowerTemplate,
   insertFunctionTemplate,
+  insertNthRootTemplate,
   moveCursorByStructure,
 } from "./editor";
 
@@ -63,5 +64,25 @@ describe("structured expression templates", () => {
   it("moves past a closing delimiter as a single structural step", () => {
     expect(moveCursorByStructure("sqrt(9)", 6, "right")).toBe(7);
     expect(moveCursorByStructure("sqrt(9)", 7, "left")).toBe(6);
+  });
+  it("inserts an indexed-root template with the cursor in the index", () => {
+    expect(insertNthRootTemplate("2+", 2)).toEqual({
+      expression: "2+root(,)",
+      cursor: 7,
+    });
+  });
+
+  it("moves between indexed-root index and radicand fields", () => {
+    const root = insertNthRootTemplate("", 0);
+    const withIndex = insertAtCursor(root.expression, root.cursor, "3");
+    expect(moveCursorByStructure(withIndex.expression, withIndex.cursor, "right")).toBe(7);
+    expect(moveCursorByStructure(withIndex.expression, 7, "left")).toBe(6);
+  });
+
+  it("keeps structural navigation safe for nested templates", () => {
+    const expression = "root(3,root(2,16))";
+    expect(moveCursorByStructure(expression, 6, "right")).toBe(7);
+    expect(moveCursorByStructure(expression, expression.length, "right")).toBe(expression.length);
+    expect(moveCursorByStructure(expression, 0, "left")).toBe(0);
   });
 });
