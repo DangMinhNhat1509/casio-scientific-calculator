@@ -38,3 +38,24 @@ describe("calculator expression editor", () => {
     expect(moveCursor("12", 0, "left")).toBe(0);
   });
 });
+
+describe("structured expression templates", () => {
+  it("inserts a fraction with the cursor inside the numerator", () => {
+    expect(insertFractionTemplate("2+", 2)).toEqual({ expression: "2+()/()", cursor: 3 });
+  });
+  it("inserts a power with the cursor inside the exponent", () => {
+    expect(insertPowerTemplate("x", 1)).toEqual({ expression: "x^()", cursor: 3 });
+  });
+  it("inserts function parentheses with the cursor inside", () => {
+    expect(insertFunctionTemplate("1+", 2, "sin")).toEqual({ expression: "1+sin()", cursor: 6 });
+  });
+  it("moves between fraction numerator and denominator placeholders", () => {
+    const fraction = insertFractionTemplate("", 0);
+    expect(moveCursorByStructure(fraction.expression, 2, "right")).toBe(5);
+    expect(moveCursorByStructure(fraction.expression, 6, "left")).toBe(2);
+  });
+  it("moves past a closing delimiter as a single structural step", () => {
+    expect(moveCursorByStructure("sqrt(9)", 6, "right")).toBe(7);
+    expect(moveCursorByStructure("sqrt(9)", 7, "left")).toBe(6);
+  });
+});
