@@ -1,32 +1,6 @@
 import type { ReactNode } from "react";
 
-function matchingParen(source: string, open: number, end: number): number {
-  let depth = 0;
-  for (let i = open; i < end; i += 1) {
-    if (source[i] === "(") depth += 1;
-    if (source[i] === ")") {
-      depth -= 1;
-      if (depth === 0) return i;
-    }
-  }
-  return -1;
-}
-
-function topLevelSlash(source: string, start: number, end: number): number {
-  let depth = 0;
-  let found = -1;
-  for (let i = start; i < end; i += 1) {
-    if (source[i] === "(") depth += 1;
-    else if (source[i] === ")") depth -= 1;
-    else if (source[i] === "/" && depth === 0) {
-      if (found !== -1) return -1;
-      found = i;
-    } else if ((source[i] === "+" || source[i] === "-") && depth === 0 && i > start) {
-      return -1;
-    }
-  }
-  return found;
-}
+import { matchingParenthesis, topLevelSlash } from "@/core/display/math-display";
 
 function renderRange(
   source: string,
@@ -44,11 +18,11 @@ function renderRange(
     let numeratorEnd = slash;
     let denominatorStart = slash + 1;
     let denominatorEnd = end;
-    if (source[numeratorStart] === "(" && matchingParen(source, numeratorStart, slash) === slash - 1) {
+    if (source[numeratorStart] === "(" && matchingParenthesis(source, numeratorStart, slash) === slash - 1) {
       numeratorStart += 1;
       numeratorEnd -= 1;
     }
-    if (source[denominatorStart] === "(" && matchingParen(source, denominatorStart, end) === end - 1) {
+    if (source[denominatorStart] === "(" && matchingParenthesis(source, denominatorStart, end) === end - 1) {
       denominatorStart += 1;
       denominatorEnd -= 1;
     }
@@ -67,7 +41,7 @@ function renderRange(
       const isCube = source.startsWith("cbrt(", i);
       const nameLength = isCube ? 5 : 5;
       const open = i + nameLength - 1;
-      const close = matchingParen(source, open, end);
+      const close = matchingParenthesis(source, open, end);
       const innerEnd = close === -1 ? end : close;
       const inner = renderRange(source, open + 1, innerEnd, cursor, prefix + "-root");
       nodes.push(isCube
@@ -78,10 +52,10 @@ function renderRange(
     }
 
     if (source[i] === "(") {
-      const close = matchingParen(source, i, end);
+      const close = matchingParenthesis(source, i, end);
       if (close !== -1 && source[close + 1] === "/" && source[close + 2] === "(") {
         const denominatorOpen = close + 2;
-        const denominatorClose = matchingParen(source, denominatorOpen, end);
+        const denominatorClose = matchingParenthesis(source, denominatorOpen, end);
         if (denominatorClose !== -1) {
           nodes.push(
             <span key={prefix + "-template-fraction-" + i} className="math-fraction">
@@ -100,7 +74,7 @@ function renderRange(
 
     if (source[i] === "^") {
       const exponentOpen = source[i + 1] === "(" ? i + 1 : -1;
-      const exponentClose = exponentOpen === -1 ? -1 : matchingParen(source, exponentOpen, end);
+      const exponentClose = exponentOpen === -1 ? -1 : matchingParenthesis(source, exponentOpen, end);
       let exponentEnd = i + 1;
       if (exponentOpen !== -1) exponentEnd = exponentClose === -1 ? end : exponentClose + 1;
       else {
