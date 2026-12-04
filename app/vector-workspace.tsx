@@ -9,7 +9,8 @@ type VectorOperand = VectorName | "VctAns";
 type StoredVectors = Record<VectorName, string[]>;
 const names: VectorName[] = ["VctA", "VctB", "VctC", "VctD"];
 const emptyVectors = (): StoredVectors => ({ VctA: ["0", "0"], VctB: ["0", "0"], VctC: ["0", "0"], VctD: ["0", "0"] });
-type PhysicalKey = { t: string; c: string; s?: string; a?: string };\nconst keypadRows: PhysicalKey[][] = [
+type PhysicalKey = { t: string; c: string; s?: string; a?: string };
+const keypadRows: PhysicalKey[][] = [
   [{t:"SHIFT",c:"shift"},{t:"ALPHA",c:"alpha"},{t:"↑",c:"nav"},{t:"←",c:"nav"},{t:"→",c:"nav"},{t:"↓",c:"nav"},{t:"MENU",c:"function",s:"SETUP"},{t:"ON",c:"power"}],
   [{t:"OPTN",c:"function"},{t:"CALC",c:"function",s:"SOLVE"},{t:"∫",c:"function"},{t:"x",c:"function"}],
   [{t:"a b/c",c:"function",s:"d/c"},{t:"√",c:"function",s:"∛"},{t:"x²",c:"function",s:"x³"},{t:"x^□",c:"function",s:"x√"},{t:"log",c:"function",s:"10^"},{t:"ln",c:"function",s:"exp",a:"e"}],
