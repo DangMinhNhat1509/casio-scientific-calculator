@@ -195,7 +195,7 @@ export default function Home() {
       return;
     }
     if (k === "S⇔D") { setResult(toggleFractionDecimal(engineeringOriginal ?? result)); setEngineeringOriginal(null); return; }
-    if (k === "ENG") { if (engineeringOriginal === null) { const formatted = formatEngineeringNotation(result); if (formatted !== result) { setEngineeringOriginal(result); setResult(formatted); } } return; }
+    if (k === "ENG") { if (engineeringOriginal === null) { const formatted = formatEngineeringNotation(result); if (formatted !== result) { setEngineeringOriginal(result); setResult(formatResultForDisplay(formatted, displayMode)); } } return; }
     if (k === "ENG−") { if (engineeringOriginal !== null) { setResult(engineeringOriginal); setEngineeringOriginal(null); } return; }
     if (k === "FACT") {
       if (factorizationValue !== null) {
