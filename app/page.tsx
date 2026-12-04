@@ -64,7 +64,7 @@ const keyRows: Key[][] = [
     { label: "cos", kind: "function", shift: "acos" }, { label: "tan", kind: "function", shift: "atan" }
   ],
   [
-    { label: "STO", kind: "function" }, { label: "ENG", kind: "function", shift: "ENG−" },
+    { label: "STO", kind: "function", shift: "RCL" }, { label: "ENG", kind: "function", shift: "ENG−" },
     { label: "(", kind: "function", shift: "Pol" }, { label: ")", kind: "function", shift: "Rec" },
     { label: "S⇔D", kind: "function" }, { label: "M+", kind: "function", shift: "M−" }
   ],
@@ -104,6 +104,7 @@ export default function Home() {
   const [answerMemory, setAnswerMemory] = useState("0");
   const [previousAnswer, setPreviousAnswer] = useState("0");
   const [storeArmed, setStoreArmed] = useState(false);
+  const [recallArmed, setRecallArmed] = useState(false);
   const [memoryReady, setMemoryReady] = useState(false);
   const [justEvaluated, setJustEvaluated] = useState(false);
   const [factorizationValue, setFactorizationValue] = useState<string | null>(null);
@@ -150,6 +151,16 @@ export default function Home() {
       if (k === "1" || k === "MENU" || k === "AC" || k === "=") { setMenuOpen(false); return; }
       if (/^[0-9]$/.test(k)) return;
     }
+    if (recallArmed) {
+      const variable = key.alpha?.toLowerCase();
+      if (variable && MEMORY_VARIABLES.includes(variable as typeof MEMORY_VARIABLES[number])) {
+        const value = memory[variable as typeof MEMORY_VARIABLES[number]];
+        const edited = insertAtCursor(expression, cursorPosition, value);
+        setExpression(edited.expression); setCursorPosition(edited.cursor);
+        setRecallArmed(false); setError(""); setJustEvaluated(false); return;
+      }
+      if (key.label !== "ALPHA") setRecallArmed(false);
+    }
     if (storeArmed && MEMORY_VARIABLES.includes(k.toLowerCase() as typeof MEMORY_VARIABLES[number])) {
       setMemory(current => storeMemoryValue(current, k.toLowerCase() as typeof MEMORY_VARIABLES[number], answerMemory));
       setStoreArmed(false);
@@ -157,6 +168,7 @@ export default function Home() {
       return;
     }
     if (k === "STO") { setStoreArmed(true); return; }
+    if (k === "RCL") { setRecallArmed(true); return; }
     if (k === "M+" || k === "M−") {
       try {
         setMemory(current => adjustIndependentMemory(current, answerMemory, k === "M+" ? "add" : "subtract"));
@@ -257,7 +269,7 @@ export default function Home() {
     const edited = insertAtCursor(justEvaluated && /^[0-9.]$/.test(k) ? "" : expression, insertionPoint, insert);
     setExpression(edited.expression); setCursorPosition(edited.cursor); setError(""); setJustEvaluated(false); setFactorizationValue(null);
 
-  }, [angle, expression, result, modifiers, justEvaluated, memory, answerMemory, previousAnswer, storeArmed, cursorPosition, menuOpen, factorizationValue, hyperbolicArmed, engineeringOriginal, numberFormat, numberDigits]);
+  }, [angle, expression, result, modifiers, justEvaluated, memory, answerMemory, previousAnswer, storeArmed, cursorPosition, menuOpen, factorizationValue, hyperbolicArmed, engineeringOriginal, numberFormat, numberDigits, recallArmed]);
 
 
   useEffect(() => {
