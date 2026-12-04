@@ -64,13 +64,35 @@ export function insertFunctionTemplate(expression: string, cursor: number, name:
 
 export function moveCursorByStructure(expression: string, cursor: number, direction: "left" | "right" | "home" | "end"): number {
   const position = Math.max(0, Math.min(cursor, expression.length));
-  if (direction === "home" || direction === "end") return moveCursor(expression, position, direction);
-  if (direction === "right") {
-    if (expression.slice(position, position + 3) === ")/(") return position + 3;
-    if (expression[position] === ")") return position + 1;
+  if (direction === "home" || direction === "end") {
     return moveCursor(expression, position, direction);
   }
-  if (expression.slice(position - 4, position - 1) === ")/(") return position - 4;
-  if (expression[position - 1] === ")") return position - 1;
+
+  if (direction === "right") {
+    // Move from the numerator field into the denominator field in one step.
+    if (expression.slice(position, position + 3) === ")/(") {
+      return position + 3;
+    }
+    // Paired function/power delimiters are skipped when leaving their field.
+    if (expression[position] === ")") {
+      return position + 1;
+    }
+    return moveCursor(expression, position, direction);
+  }
+
+  // Reverse the fraction-field transition even when the denominator contains
+  // multiple characters. Only cross a seam if the cursor is still inside the
+  // denominator field, before its matching closing parenthesis.
+  const seam = expression.lastIndexOf(")/(", position - 1);
+  if (seam >= 0 && position > seam + 3) {
+    const denominatorClose = expression.indexOf(")", seam + 3);
+    if (denominatorClose >= position) {
+      return seam;
+    }
+  }
+
+  if (expression[position - 1] === ")") {
+    return position - 1;
+  }
   return moveCursor(expression, position, direction);
 }

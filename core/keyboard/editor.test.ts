@@ -64,4 +64,20 @@ describe("structured expression templates", () => {
     expect(moveCursorByStructure("sqrt(9)", 6, "right")).toBe(7);
     expect(moveCursorByStructure("sqrt(9)", 7, "left")).toBe(6);
   });
+  it("returns from a multi-character denominator to the numerator field", () => {
+    const expression = "(12)/(345)";
+    expect(moveCursorByStructure(expression, 8, "left")).toBe(3);
+    expect(moveCursorByStructure(expression, 7, "left")).toBe(3);
+  });
+  it("navigates nested fraction fields without crossing the wrong boundary", () => {
+    const expression = "((1)/(2))/(3)";
+    expect(moveCursorByStructure(expression, 7, "left")).toBe(3);
+    expect(moveCursorByStructure(expression, 3, "right")).toBe(6);
+    expect(moveCursorByStructure(expression, 12, "left")).toBe(8);
+  });
+  it("moves out of power and function argument fields at closing delimiters", () => {
+    expect(moveCursorByStructure("x^(123)", 6, "right")).toBe(7);
+    expect(moveCursorByStructure("sin(45)", 6, "right")).toBe(7);
+    expect(moveCursorByStructure("sin(45)", 7, "left")).toBe(6);
+  });
 });
