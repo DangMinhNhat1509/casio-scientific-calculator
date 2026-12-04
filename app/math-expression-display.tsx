@@ -168,7 +168,7 @@ export default function MathExpressionDisplay({
     return (
       <span className={"math-display " + className}>
         {safeCursor < 0 ? value : value.slice(0, safeCursor)}
-        {safeCursor >= 0 && <span className="math-cursor">|</span>}
+        {safeCursor >= 0 && <span className="math-cursor" aria-hidden="true" />}
         {safeCursor < 0 ? "" : value.slice(safeCursor)}
       </span>
     );
