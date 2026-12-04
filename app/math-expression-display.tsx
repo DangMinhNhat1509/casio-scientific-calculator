@@ -55,7 +55,7 @@ function renderRange(
     return [
       <span key={prefix + "-fraction"} className="math-fraction">
         <span className="math-row">{renderRange(source, numeratorStart, numeratorEnd, cursor, prefix + "-num")}</span>
-        <mrow>{renderRange(source, denominatorStart, denominatorEnd, cursor, prefix + "-den")}</mrow>
+        <span className="math-row">{renderRange(source, denominatorStart, denominatorEnd, cursor, prefix + "-den")}</span>
       </span>,
     ];
   }
@@ -85,9 +85,9 @@ function renderRange(
         if (denominatorClose !== -1) {
           nodes.push(
             <span key={prefix + "-template-fraction-" + i} className="math-fraction">
-              <mrow>{renderRange(source, i + 1, close, cursor, prefix + "-template-num")}</mrow>
-              <mrow>{renderRange(source, denominatorOpen + 1, denominatorClose, cursor, prefix + "-template-den")}</mrow>
-            </mfrac>,
+              <span className="math-row">{renderRange(source, i + 1, close, cursor, prefix + "-template-num")}</span>
+              <span className="math-row">{renderRange(source, denominatorOpen + 1, denominatorClose, cursor, prefix + "-template-den")}</span>
+            </span>,
           );
           i = denominatorClose + 1;
           continue;
@@ -123,11 +123,11 @@ function renderRange(
       let stop = i + 1;
       while (stop < end && /[A-Za-z]/.test(source[stop])) stop += 1;
       if (cursor > i && cursor < stop) {
-        nodes.push(<span key={prefix + "-identifier-before-" + i} className="math-identifier">{source.slice(i, cursor)}</mi>);
+        nodes.push(<span key={prefix + "-identifier-before-" + i} className="math-identifier">{source.slice(i, cursor)}</span>);
         pushCursor(prefix + "-cursor-identifier-" + cursor);
-        nodes.push(<span key={prefix + "-identifier-after-" + i} className="math-identifier">{source.slice(cursor, stop)}</mi>);
+        nodes.push(<span key={prefix + "-identifier-after-" + i} className="math-identifier">{source.slice(cursor, stop)}</span>);
       } else {
-        nodes.push(<span key={prefix + "-identifier-" + i} className="math-identifier">{source.slice(i, stop)}</mi>);
+        nodes.push(<span key={prefix + "-identifier-" + i} className="math-identifier">{source.slice(i, stop)}</span>);
       }
       i = stop;
       continue;
@@ -137,17 +137,17 @@ function renderRange(
       let stop = i + 1;
       while (stop < end && /[0-9.]/.test(source[stop])) stop += 1;
       if (cursor > i && cursor < stop) {
-        nodes.push(<span key={prefix + "-number-before-" + i} className="math-number">{source.slice(i, cursor)}</mn>);
+        nodes.push(<span key={prefix + "-number-before-" + i} className="math-number">{source.slice(i, cursor)}</span>);
         pushCursor(prefix + "-cursor-number-" + cursor);
-        nodes.push(<span key={prefix + "-number-after-" + i} className="math-number">{source.slice(cursor, stop)}</mn>);
+        nodes.push(<span key={prefix + "-number-after-" + i} className="math-number">{source.slice(cursor, stop)}</span>);
       } else {
-        nodes.push(<span key={prefix + "-number-" + i} className="math-number">{source.slice(i, stop)}</mn>);
+        nodes.push(<span key={prefix + "-number-" + i} className="math-number">{source.slice(i, stop)}</span>);
       }
       i = stop;
       continue;
     }
 
-    nodes.push(<span key={prefix + "-operator-" + i} className="math-operator">{source[i]}</mo>);
+    nodes.push(<span key={prefix + "-operator-" + i} className="math-operator">{source[i]}</span>);
     i += 1;
   }
 
@@ -167,7 +167,7 @@ export default function MathExpressionDisplay({
   const safeCursor = cursor < 0 ? -1 : Math.max(0, Math.min(cursor, value.length));
   return (
     <span className={"math-display " + className}>
-      <mrow>{renderRange(value, 0, value.length, safeCursor, "math")}</mrow>
+      <span className="math-row">{renderRange(value, 0, value.length, safeCursor, "math")}</span>
     </span>
   );
 }
