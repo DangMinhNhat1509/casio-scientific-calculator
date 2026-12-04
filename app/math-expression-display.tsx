@@ -37,6 +37,23 @@ function renderRange(
   for (let i = start; i < end;) {
     if (cursor === i && source[i] !== "^") pushCursor(prefix + "-cursor-" + i);
 
+    if (source.startsWith("root(", i)) {
+      const open = i + 4;
+      const close = matchingParenthesis(source, open, end);
+      const comma = source.indexOf(",", open + 1);
+      if (close !== -1 && comma !== -1 && comma < close) {
+        nodes.push(
+          <span key={prefix + "-nth-root-" + i} className="math-nth-root">
+            <span className="math-root-index">{renderRange(source, open + 1, comma, cursor, prefix + "-root-index")}</span>
+            <span className="math-root-sign">√</span>
+            <span className="math-root-content">{renderRange(source, comma + 1, close, cursor, prefix + "-root-value")}</span>
+          </span>,
+        );
+        i = close + 1;
+        continue;
+      }
+    }
+
     if (source.startsWith("sqrt(", i) || source.startsWith("cbrt(", i)) {
       const isCube = source.startsWith("cbrt(", i);
       const nameLength = isCube ? 5 : 5;
