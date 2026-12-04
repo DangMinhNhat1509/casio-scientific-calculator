@@ -40,10 +40,22 @@ function renderRange(
 
   const slash = topLevelSlash(source, start, end);
   if (slash !== -1) {
+    let numeratorStart = start;
+    let numeratorEnd = slash;
+    let denominatorStart = slash + 1;
+    let denominatorEnd = end;
+    if (source[numeratorStart] === "(" && matchingParen(source, numeratorStart, slash) === slash - 1) {
+      numeratorStart += 1;
+      numeratorEnd -= 1;
+    }
+    if (source[denominatorStart] === "(" && matchingParen(source, denominatorStart, end) === end - 1) {
+      denominatorStart += 1;
+      denominatorEnd -= 1;
+    }
     return [
       <mfrac key={prefix + "-fraction"}>
-        <mrow>{renderRange(source, start, slash, cursor, prefix + "-num")}</mrow>
-        <mrow>{renderRange(source, slash + 1, end, cursor, prefix + "-den")}</mrow>
+        <mrow>{renderRange(source, numeratorStart, numeratorEnd, cursor, prefix + "-num")}</mrow>
+        <mrow>{renderRange(source, denominatorStart, denominatorEnd, cursor, prefix + "-den")}</mrow>
       </mfrac>,
     ];
   }
@@ -110,7 +122,13 @@ function renderRange(
     if (/[A-Za-z]/.test(source[i])) {
       let stop = i + 1;
       while (stop < end && /[A-Za-z]/.test(source[stop])) stop += 1;
-      nodes.push(<mi key={prefix + "-identifier-" + i}>{source.slice(i, stop)}</mi>);
+      if (cursor > i && cursor < stop) {
+        nodes.push(<mi key={prefix + "-identifier-before-" + i}>{source.slice(i, cursor)}</mi>);
+        pushCursor(prefix + "-cursor-identifier-" + cursor);
+        nodes.push(<mi key={prefix + "-identifier-after-" + i}>{source.slice(cursor, stop)}</mi>);
+      } else {
+        nodes.push(<mi key={prefix + "-identifier-" + i}>{source.slice(i, stop)}</mi>);
+      }
       i = stop;
       continue;
     }
@@ -118,7 +136,13 @@ function renderRange(
     if (/[0-9.]/.test(source[i])) {
       let stop = i + 1;
       while (stop < end && /[0-9.]/.test(source[stop])) stop += 1;
-      nodes.push(<mn key={prefix + "-number-" + i}>{source.slice(i, stop)}</mn>);
+      if (cursor > i && cursor < stop) {
+        nodes.push(<mn key={prefix + "-number-before-" + i}>{source.slice(i, cursor)}</mn>);
+        pushCursor(prefix + "-cursor-number-" + cursor);
+        nodes.push(<mn key={prefix + "-number-after-" + i}>{source.slice(cursor, stop)}</mn>);
+      } else {
+        nodes.push(<mn key={prefix + "-number-" + i}>{source.slice(i, stop)}</mn>);
+      }
       i = stop;
       continue;
     }
