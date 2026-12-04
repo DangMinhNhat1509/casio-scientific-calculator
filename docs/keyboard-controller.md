@@ -68,3 +68,11 @@ Do not describe this milestone as full keyboard or hardware parity.
 
 - SHIFT+`x^□` inserts `root()` for indexed roots; the evaluator validates integer indices and negative-radicand domains.
 - SHIFT+`a b/c` toggles improper and mixed fractions using exact integer arithmetic.
+
+
+## Structured expression editing
+
+- SHIFT + x√ inserts `root(,)` and places the cursor in the root-index field.
+- Left/right cursor navigation crosses fraction numerator/denominator boundaries and paired exponent/function fields.
+- DEL/DELETE remove empty fraction, indexed-root, or paired-parenthesis placeholders as a whole to avoid leaving broken syntax.
+- AC/ON reset the current expression, cursor, result, and temporary SHIFT/ALPHA/STO/RECALL state without clearing stored memory.

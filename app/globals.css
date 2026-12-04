@@ -212,3 +212,81 @@
 .mode-key-hints-list{display:flex;flex-wrap:wrap;gap:8px}
 .mode-key-hint{display:flex;align-items:center;gap:7px;min-height:28px;padding:3px 8px;border-radius:7px;background:#f3f5f8;color:#475569;font-size:11px}
 .mode-key-hint kbd{font:600 11px/1.2 inherit;color:#1e293b;background:#fff;border:1px solid #cbd5e1;border-bottom-width:2px;border-radius:4px;padding:3px 5px;white-space:nowrap}
+
+
+/* fx-580VN X hardware-inspired shell and keypad refinement */
+:root {
+  --ink: #202a31; --muted: #78838a; --line: #d8dee1;
+  --case: #e9edef; --case-edge: #c3cbd0; --lcd: #c8d4b9; --lcd-ink: #26352a;
+}
+html, body { background: #eef1f2; }
+.page { max-width: 1320px; padding: 22px clamp(14px, 3vw, 44px) 32px; }
+.topbar { max-width: 1050px; margin: 0 auto 22px; height: 42px; }
+.brand-mark { background: #1e2b32; border-radius: 3px; letter-spacing: 1.8px; }
+.angle-toggle { border-radius: 4px; min-width: 66px; }
+.workspace { max-width: 990px; grid-template-columns: minmax(0, 510px) minmax(260px, 1fr); gap: clamp(28px, 4vw, 54px); }
+.calculator {
+  max-width: 510px; padding: 18px 21px 14px; border: 1px solid #c6cdd1; border-radius: 17px;
+  background: linear-gradient(155deg, #f4f6f6 0%, #e5e9eb 55%, #dce2e5 100%);
+  box-shadow: 0 18px 42px #26343d1a, 0 4px 10px #26343d10, inset 0 1px 0 #fff;
+}
+.model-line { height: 34px; gap: 9px; color: #202a30; }
+.model-line span { font-size: 17px; font-weight: 900; letter-spacing: 2px; }
+.model-line b { font-size: 16px; font-weight: 700; letter-spacing: .15px; }
+.model-line small { color: #56636a; font-size: 8px; letter-spacing: 1.6px; }
+.display-frame {
+  height: 142px; margin: 8px 1px 17px; padding: 7px 10px 8px; border: 7px solid #aeb8b2;
+  border-radius: 5px; background: linear-gradient(145deg, #d2ddc6, #c4d1b7 72%, #bdcbae);
+  box-shadow: inset 0 2px 9px #1d30231f, 0 1px 0 #fff;
+}
+.display-status { min-height: 13px; font-size: 8px; letter-spacing: .35px; color: #3f5142; }
+.expression { min-height: 59px; padding-top: 7px; font-size: 20px; line-height: 1.35; }
+.result-line { min-height: 27px; font-size: 18px; line-height: 1.25; }
+.keypad { gap: 9px; }
+.key-row { gap: 8px; }
+.key {
+  height: 45px; position: relative; border: 1px solid #aeb8be; border-radius: 5px;
+  background: linear-gradient(180deg, #fbfcfc 0%, #e3e8ea 100%);
+  box-shadow: 0 2px 0 #aab4ba, 0 3px 5px #27343d0d; color: #27333a; font-size: 12px;
+  font-weight: 650; transition: transform .08s ease, box-shadow .08s ease, filter .12s ease;
+}
+.key:hover { filter: brightness(1.035); box-shadow: 0 2px 0 #9da9af, 0 4px 8px #27343d17; }
+.key:active { transform: translateY(2px); box-shadow: 0 0 0 #aab4ba; }
+.key-function, .key-nav, .key-utility {
+  color: #f4f6f6; border-color: #333e44; background: linear-gradient(180deg, #59646a 0%, #3b464d 100%);
+  box-shadow: 0 2px 0 #263139, 0 3px 5px #27343d13;
+}
+.key-operator { background: linear-gradient(180deg, #dce3e6, #c5cfd4); border-color: #a8b4ba; color: #27343a; }
+.key-equals { background: linear-gradient(180deg, #68757c, #45535b); border-color: #34434b; color: #fff; font-size: 16px; }
+.key-shift { background: linear-gradient(180deg, #f8df78, #eac64e); border-color: #d0ad3e; color: #403516; box-shadow: 0 2px 0 #c5a83f, 0 3px 5px #27343d10; }
+.key-alpha { background: linear-gradient(180deg, #e8a5a1, #d47d79); border-color: #c56e6b; color: #fff; box-shadow: 0 2px 0 #b96663, 0 3px 5px #27343d10; }
+.key-shift-label { color: #a27c12; }
+.key-alpha-label { color: #bd514e; }
+.key-function .key-shift-label, .key-nav .key-shift-label, .key-utility .key-shift-label { color: #f4d46c; }
+.key-function .key-alpha-label, .key-nav .key-alpha-label, .key-utility .key-alpha-label { color: #f0a6a2; }
+.key.active { outline: 2px solid #d0a928; outline-offset: 1px; }
+.calculator-foot { padding-top: 12px; color: #5c6970; font-size: 8px; letter-spacing: .8px; }
+.side-panel { padding-top: 8px; }
+.panel-heading { padding-bottom: 12px; border-color: #d4dce0; }
+.panel-heading h1 { font-size: 19px; font-weight: 650; letter-spacing: -.3px; }
+.clear-history, .history-list li button { border-radius: 4px; }
+.memory-panel { border-radius: 5px; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #647f91; outline-offset: 2px; }
+@media (max-width: 820px) {
+  .workspace { grid-template-columns: minmax(0, 1fr); max-width: 510px; gap: 24px; }
+  .calculator { max-width: none; }
+  .side-panel { padding: 0 2px 20px; }
+}
+@media (max-width: 520px) {
+  .page { padding: 12px 10px 22px; }
+  .topbar { margin-bottom: 13px; padding: 0 3px; }
+  .calculator { padding: 14px 11px 12px; border-radius: 13px; }
+  .display-frame { height: 128px; margin-bottom: 14px; padding-inline: 7px; }
+  .expression { font-size: 17px; min-height: 52px; }
+  .result-line { font-size: 16px; }
+  .keypad { gap: 7px; }
+  .key-row { gap: 5px; }
+  .key { height: 40px; border-radius: 4px; font-size: 11px; }
+  .key-function { font-size: 10px; }
+  .key-shift-label, .key-alpha-label { font-size: 7px; }
+}
