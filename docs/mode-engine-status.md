@@ -36,3 +36,8 @@ This is an implementation inventory, not a claim of full fx-580VN X compatibilit
 - Vercel preview and production deployments are currently blocked by the project build-rate-limit response; resume after quota resets or the plan limit changes.
 
 Do not merge or publish this as a completed fx-580VN X emulator until these blockers are closed.
+
+## Mode-specific key references
+
+- Complex mode exposes the ENG → i and ) → ∠ key labels; OPTN provides Conjg, Abs, Arg, ReP, and ImP.
+- Base-N mode exposes DEC (x²), HEX (x^□), BIN (log), and OCT (ln); OPTN provides Neg, Not, AND, OR, XOR, and XNOR.
