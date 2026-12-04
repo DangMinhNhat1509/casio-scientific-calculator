@@ -55,12 +55,12 @@ const keyRows: Key[][] = [
   ],
   [
     { label: "a b/c", kind: "function" }, { label: "√", kind: "function", shift: "cbrt" },
-    { label: "x²", kind: "function" }, { label: "x^□", kind: "function" },
+    { label: "x²", kind: "function", shift: "x³" }, { label: "x^□", kind: "function" },
     { label: "log", kind: "function", shift: "10^" }, { label: "ln", kind: "function", shift: "exp", alpha: "e" }
   ],
   [
-    { label: "(-)", kind: "function" }, { label: "°′″", kind: "function" },
-    { label: "x⁻¹", kind: "function" }, { label: "sin", kind: "function", shift: "asin" },
+    { label: "(-)", kind: "function", shift: "Abs" }, { label: "°′″", kind: "function" },
+    { label: "x⁻¹", kind: "function", shift: "x!" }, { label: "sin", kind: "function", shift: "asin" },
     { label: "cos", kind: "function", shift: "acos" }, { label: "tan", kind: "function", shift: "atan" }
   ],
   [
@@ -238,6 +238,9 @@ export default function Home() {
     if (k === "−") insert = "-";
     if (k === "√") insert = "sqrt(";
     if (k === "x²") insert = "^2";
+    if (k === "x³") insert = "^3";
+    if (k === "Abs") insert = "abs(";
+    if (k === "x!") insert = "!";
     if (k === "x⁻¹") insert = "^-1";
     if (k === "x^□") insert = "^";
     if (k === "×10ˣ") insert = "*10^";
