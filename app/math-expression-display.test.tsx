@@ -29,7 +29,7 @@ describe("MathI/MathO expression display", () => {
 
   it("places the input cursor at the requested character position", () => {
     const html = renderToStaticMarkup(<MathExpressionDisplay value="12+3" cursor={2} />);
-    expect(html.indexOf("math-cursor")).toBeLessThan(html.indexOf("<mo>+</mo>"));
+    expect(html.indexOf("math-cursor")).toBeLessThan(html.indexOf("math-operator"));
   });
 
   it("renders a simple fractional MathO result vertically", () => {
