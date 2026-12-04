@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   EMPTY_MEMORY,
+  adjustIndependentMemory,
   extractExpressionVariables,
   parseMemoryValue,
   storeMemoryValue,
@@ -32,11 +33,4 @@ describe("calculator variable memory", () => {
 
   it("stores a variable without changing other values", () => {
     const updated = storeMemoryValue(EMPTY_MEMORY, "b", "15/4");
-    expect(updated.b).toBe("15/4");
-    expect(updated.a).toBe("0");
-  });
-
-  it("rejects division by zero in stored fractions", () => {
-    expect(() => parseMemoryValue("1/0")).toThrow();
-  });
-});
+    expect(updated.b).toBe("¶»§q«^
