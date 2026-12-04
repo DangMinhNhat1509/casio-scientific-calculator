@@ -10,15 +10,15 @@ type StoredVectors = Record<VectorName, string[]>;
 const names: VectorName[] = ["VctA", "VctB", "VctC", "VctD"];
 const emptyVectors = (): StoredVectors => ({ VctA: ["0", "0"], VctB: ["0", "0"], VctC: ["0", "0"], VctD: ["0", "0"] });
 const keypadRows = [
-  [{t:"SHIFT",c:"shift"},{t:"ALPHA",c:"alpha"},{t:"↑",c:"nav"},{t:"←",c:"nav"},{t:"→",c:"nav"},{t:"↓",c:"nav"},{t:"MENU",c:"function"},{t:"ON",c:"power"}],
-  [{t:"OPTN",c:"function"},{t:"CALC",c:"function"},{t:"∫",c:"function"},{t:"x",c:"function"}],
-  [{t:"a b/c",c:"function"},{t:"√",c:"function"},{t:"x²",c:"function"},{t:"x^□",c:"function"},{t:"log",c:"function"},{t:"ln",c:"function"}],
-  [{t:"(-)",c:"function"},{t:"°′″",c:"function"},{t:"x⁻¹",c:"function"},{t:"sin",c:"function"},{t:"cos",c:"function"},{t:"tan",c:"function"}],
-  [{t:"STO",c:"function"},{t:"ENG",c:"function"},{t:"(",c:"function"},{t:")",c:"function"},{t:"S⇔D",c:"function"},{t:"M+",c:"function"}],
-  [{t:"7",c:"number"},{t:"8",c:"number"},{t:"9",c:"number"},{t:"DEL",c:"utility"},{t:"AC",c:"utility"}],
-  [{t:"4",c:"number"},{t:"5",c:"number"},{t:"6",c:"number"},{t:"×",c:"operator"},{t:"÷",c:"operator"}],
-  [{t:"1",c:"number"},{t:"2",c:"number"},{t:"3",c:"number"},{t:"+",c:"operator"},{t:"−",c:"operator"}],
-  [{t:"0",c:"number"},{t:".",c:"number"},{t:"×10ˣ",c:"function"},{t:"Ans",c:"function"},{t:"=",c:"equals"}],
+  [{t:"SHIFT",c:"shift"},{t:"ALPHA",c:"alpha"},{t:"↑",c:"nav"},{t:"←",c:"nav"},{t:"→",c:"nav"},{t:"↓",c:"nav"},{t:"MENU",c:"function",s:"SETUP"},{t:"ON",c:"power"}],
+  [{t:"OPTN",c:"function"},{t:"CALC",c:"function",s:"SOLVE"},{t:"∫",c:"function"},{t:"x",c:"function"}],
+  [{t:"a b/c",c:"function",s:"d/c"},{t:"√",c:"function",s:"∛"},{t:"x²",c:"function",s:"x³"},{t:"x^□",c:"function",s:"x√"},{t:"log",c:"function",s:"10^"},{t:"ln",c:"function",s:"exp",a:"e"}],
+  [{t:"(-)",c:"function",s:"Abs"},{t:"°′″",c:"function"},{t:"x⁻¹",c:"function",s:"x!"},{t:"sin",c:"function",s:"sin⁻¹"},{t:"cos",c:"function",s:"cos⁻¹"},{t:"tan",c:"function",s:"tan⁻¹"}],
+  [{t:"STO",c:"function",s:"RCL"},{t:"ENG",c:"function",s:"ENG−"},{t:"(",c:"function",s:"Pol"},{t:")",c:"function",s:"Rec"},{t:"S⇔D",c:"function"},{t:"M+",c:"function",s:"M−"}],
+  [{t:"7",c:"number",a:"A",s:"CONST"},{t:"8",c:"number",a:"B",s:"CONV"},{t:"9",c:"number",a:"C"},{t:"DEL",c:"utility"},{t:"AC",c:"utility"}],
+  [{t:"4",c:"number",a:"D"},{t:"5",c:"number",a:"E"},{t:"6",c:"number",a:"F"},{t:"×",c:"operator"},{t:"÷",c:"operator",s:"÷R"}],
+  [{t:"1",c:"number",a:"X"},{t:"2",c:"number",a:"Y"},{t:"3",c:"number",a:"Z"},{t:"+",c:"operator"},{t:"−",c:"operator"}],
+  [{t:"0",c:"number",a:"M",s:"Rnd"},{t:".",c:"number",s:"Ran#",a:"RanInt#"},{t:"×10ˣ",c:"function",s:"π"},{t:"Ans",c:"function",s:"PreAns"},{t:"=",c:"equals",s:"FACT"}],
 ];
 
 function parseVector(values: string[]): Vector { return values.map(value => Rational.fromDecimal(value.trim() || "0")); }
@@ -98,7 +98,7 @@ export default function VectorWorkspace({ onBack }: { onBack: () => void }) {
     if (op==="cross") runVector(`${selected} × ${rightOperand}`,()=>vectorCross(a,b));
     if (op==="abs") runScalar(`Abs(${selected})`,()=>vectorMagnitude(a));
     if (op==="unit") runVector(`UnitV(${selected})`,()=>vectorUnit(a));
-    if (op==="angle") runScalar(`Angle(${selected}, ${rightOperand})`,()=>vectorAngle(a,b,angleUnit==="GRA"?"DEG":angleUnit));
+    if (op==="angle") runScalar(`Angle(${selected}, ${rightOperand})`,()=>{const value=vectorAngle(a,b,angleUnit==="RAD"?"RAD":"DEG");return angleUnit==="GRA"?value*10/9:value;});
   }
   function pressKey(key:string) {
     if(key==="MENU"||key==="ON"){onBack();return;}
@@ -108,7 +108,7 @@ export default function VectorWorkspace({ onBack }: { onBack: () => void }) {
     if(key==="↓"){setComponentIndex(v=>Math.min(dimension-1,v+1));return;}
     if(key==="←"){setSelected(v=>names[Math.max(0,names.indexOf(v)-1)]);return;}
     if(key==="→"){setSelected(v=>names[Math.min(3,names.indexOf(v)+1)]);return;}
-    if(key==="AC"){setKeyBuffer("");updateComponent(componentIndex,"0");return;}
+    if(key==="AC"){setKeyBuffer("");setVectors(p=>({...p,[selected]:Array.from({length:dimension},()=>"0")}));setError("");return;}
     if(key==="DEL"){const next=(keyBuffer||current[componentIndex]).slice(0,-1)||"0";setKeyBuffer(next);updateComponent(componentIndex,next);return;}
     if(key==="="){execute(activeOperation);return;}
     if(/^[0-9.]$/.test(key)||key==="(-)"){
