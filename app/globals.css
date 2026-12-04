@@ -447,7 +447,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 
 
 /* LCD-first interaction: every calculator menu and tool opens inside the physical display. */
-.display-frame{position:relative;isolation:isolate;height:154px;overflow:hidden;}
+.display-frame{position:relative;isolation:isolate;height:166px;overflow:hidden;}
 .expression{height:auto;min-height:62px;padding:5px 1px 3px;display:flex;align-items:center;overflow-x:auto;overflow-y:visible;scrollbar-width:none;}
 .expression::-webkit-scrollbar{display:none;}
 .expression .math-display{line-height:1.45;min-height:1.25em;}
@@ -487,7 +487,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .display-frame .mode-menu-grid button span{font-size:5px;}
 .display-frame .mode-menu-grid button strong{font-size:6px;}
 .display-frame .mode-menu-grid button small{font-size:5px;}
-@media(max-width:760px){.display-frame{height:154px;}}
+@media(max-width:760px){.display-frame{height:166px;}}
 
 
 /* Correct five-part top row and place the four navigation keys on a real D-pad. */
