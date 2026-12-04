@@ -22,6 +22,11 @@ describe("integrated calculator result formatting", () => {
   it("keeps negative integer powers exact", () => {
     expect(calculateExpression("2^-3")).toBe("1/8");
   });
+  it("evaluates absolute value, powers, and factorial key expressions exactly", () => {
+    expect(calculateExpression("abs(-7/3)")).toBe("7/3");
+    expect(calculateExpression("5!")).toBe("120");
+    expect(calculateExpression("3^3")).toBe("27");
+  });
   it("routes roots, permutations, and combinations through exact arithmetic", () => {
     expect(calculateExpression("sqrt(81/16)")).toBe("9/4");
     expect(calculateExpression("nPr(10,3)")).toBe("720");
