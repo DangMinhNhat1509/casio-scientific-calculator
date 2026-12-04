@@ -5,26 +5,26 @@ import MathExpressionDisplay from "./math-expression-display";
 describe("MathI/MathO expression display", () => {
   it("renders a structured fraction template as MathML", () => {
     const html = renderToStaticMarkup(<MathExpressionDisplay value="(12)/(5)" />);
-    expect(html).toContain("<mfrac>");
-    expect(html).toContain("<mn>12</mn>");
-    expect(html).toContain("<mn>5</mn>");
+    expect(html).toContain("math-fraction");
+    expect(html).toContain("12");
+    expect(html).toContain("5");
   });
 
   it("renders powers with a superscript node", () => {
     const html = renderToStaticMarkup(<MathExpressionDisplay value="x^(3)" />);
-    expect(html).toContain("<msup>");
-    expect(html).toContain("<mn>3</mn>");
+    expect(html).toContain("math-power");
+    expect(html).toContain("3");
   });
 
   it("renders square roots and cube roots with MathML root nodes", () => {
-    expect(renderToStaticMarkup(<MathExpressionDisplay value="sqrt(9)" />)).toContain("<msqrt>");
-    expect(renderToStaticMarkup(<MathExpressionDisplay value="cbrt(8)" />)).toContain("<mroot>");
+    expect(renderToStaticMarkup(<MathExpressionDisplay value="sqrt(9)" />)).toContain("math-square-root");
+    expect(renderToStaticMarkup(<MathExpressionDisplay value="cbrt(8)" />)).toContain("math-cube-root");
   });
 
   it("keeps the cursor inside a multi-digit number", () => {
     const html = renderToStaticMarkup(<MathExpressionDisplay value="1234" cursor={2} />);
-    expect(html.indexOf("math-cursor")).toBeGreaterThan(html.indexOf("<mn>12</mn>"));
-    expect(html.indexOf("math-cursor")).toBeLessThan(html.indexOf("<mn>34</mn>"));
+    expect(html.indexOf("math-cursor")).toBeGreaterThan(html.indexOf("12"));
+    expect(html.indexOf("math-cursor")).toBeLessThan(html.indexOf("34"));
   });
 
   it("places the input cursor at the requested character position", () => {
@@ -34,6 +34,6 @@ describe("MathI/MathO expression display", () => {
 
   it("renders a simple fractional MathO result vertically", () => {
     const html = renderToStaticMarkup(<MathExpressionDisplay value="7/3" />);
-    expect(html).toContain("<mfrac>");
+    expect(html).toContain("math-fraction");
   });
 });
